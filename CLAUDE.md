@@ -111,7 +111,8 @@ Sus viajes ya los hizo: trae fotos y recuerdos, no escribe en vivo.
    una carpeta del computador (calidad completa y con ubicación GPS).
 2. Con eso se arman los `lugares` y el mapa. Coordenadas: primero las de la foto original
    (`python3 scripts/leer-ubicacion.py fotos...`), si no las tiene, las del lugar conocido. Solo
-   lugares públicos (atracciones, pueblos, miradores), nunca alojamientos ni casas. Se le muestra
+   lugares públicos (atracciones, pueblos, miradores), nunca casas. Un alojamiento va solo si
+   Roberto lo pide para recomendarlo (ej. Riverside Apartments en Isla de Skye). Se le muestra
    el mapa para que confirme que cada punto está bien antes de seguir.
 3. Se le hacen dos o tres preguntas cortas por foto (qué hacía ahí, qué recuerda, algún dato útil).
 4. Al final, después de las preguntas por foto, se le pregunta por cuatro secciones optativas.

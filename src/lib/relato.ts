@@ -14,6 +14,14 @@ export function dividirBloques(html: string): string[] {
   while (i < html.length) {
     while (i < html.length && /\s/.test(html[i])) i++;
     if (i >= html.length) break;
+    // Comentario HTML (ej. la marca <!-- foto -->): es un bloque propio
+    if (html.startsWith('<!--', i)) {
+      const j = html.indexOf('-->', i);
+      const fin = j === -1 ? html.length : j + 3;
+      bloques.push(html.slice(i, fin));
+      i = fin;
+      continue;
+    }
     if (html[i] !== '<') {
       const j = html.indexOf('<', i);
       const fin = j === -1 ? html.length : j;
@@ -83,9 +91,44 @@ export function agruparFotos(fotos: Foto[]): Grupo[] {
 
 /** Reparte los grupos de fotos de forma pareja a lo largo del texto. */
 export function armarTramos(html: string, fotos: Foto[]): Tramo[] {
-  const bloques = dividirBloques(html);
+  const todos = dividirBloques(html);
   const grupos = agruparFotos(fotos);
+  const esMarca = (b: string) => /^<!--\s*fotos?\s*-->$/i.test(b.trim());
+  const bloques = todos.filter((b) => !esMarca(b) && !b.trim().startsWith('<!--'));
   if (grupos.length === 0) return [{ html: bloques.join('\n') }];
+
+  // Si el texto trae marcas <!-- foto -->, cada grupo de fotos va justo donde está su marca,
+  // en orden (dos verticales seguidas forman un solo grupo y llevan una sola marca).
+  // Sin marcas, las fotos se reparten parejas a lo largo del texto.
+  if (todos.some(esMarca)) {
+    const tramos: Tramo[] = [];
+    let texto: string[] = [];
+    let g = 0;
+    for (const b of todos) {
+      if (esMarca(b)) {
+        if (g < grupos.length) {
+          const grupo = grupos[g++];
+          // Una foto al lado acompaña solo al último párrafo antes de su marca
+          if (grupo.tipo === 'lado' && texto.length > 1) {
+            tramos.push({ html: texto.slice(0, -1).join('\n') });
+            texto = texto.slice(-1);
+          }
+          tramos.push({ html: texto.join('\n'), grupo });
+        }
+        texto = [];
+      } else if (!b.trim().startsWith('<!--')) {
+        texto.push(b);
+      }
+    }
+    // Fotos sin marca: van al final, después del resto del texto
+    if (g < grupos.length) {
+      tramos.push({ html: texto.join('\n'), grupo: grupos[g++] });
+      texto = [];
+      while (g < grupos.length) tramos.push({ html: '', grupo: grupos[g++] });
+    }
+    if (texto.length) tramos.push({ html: texto.join('\n') });
+    return tramos;
+  }
 
   const B = bloques.length;
   const G = grupos.length;
