@@ -35,6 +35,15 @@ bajo el título, van los años del primer al último viaje.
   según el tema; se carga recién cuando el lector llega a él. Las fotos (y la portada, con `portadaLugar`)
   pueden decir en qué `lugar` se sacaron: el pie muestra el número y el nombre, y al tocar el punto
   en el mapa aparece esa foto. Si un rincón no tiene `lugares`, no hay mapa.
+- Un rincón puede llevar un **video corto** dentro del texto (primer caso: el Shotover Jet en
+  Queenstown y Glenorchy). El archivo va en `public/videos/<id-rincon>/`, en MP4 de 720 px de ancho,
+  sin sonido y sin metadatos (`ffmpeg -an -map_metadata -1`), con una imagen fija al lado para
+  mostrar antes del play. En el `index.md` se escribe como HTML:
+  `<figure class="video"><video controls muted loop playsinline preload="metadata" poster="...jpg">
+  <source src="...mp4" type="video/mp4" /></video><figcaption>Pie</figcaption></figure>`.
+  No parte solo: el lector le pone play. Uno o dos clips de 10 a 20 segundos por rincón, no más.
+- Si el nombre del rincón tiene una palabra de 10 letras o más (ej. "Queenstown"), el título se
+  achica un poco en celular para que no se salga de la pantalla (`titulo--largo` en la página del rincón).
 - Vista previa al compartir links (WhatsApp, etc.): cada página lleva una imagen JPEG de 1200x630
   generada con `src/lib/compartir.ts` (en un rincón, su portada). Estadísticas de visitas: Cloudflare
   Web Analytics, con el token en `src/config.ts`.

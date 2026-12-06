@@ -202,3 +202,22 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Video dentro del texto de un rincón (clip corto, sin sonido) */
+.prosa figure.video {
+  margin: 2.5rem auto 0;
+  max-width: 26rem;
+}
+.prosa figure.video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--fondo-2);
+}
+.prosa figure.video figcaption {
+  margin-top: 0.625rem;
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}

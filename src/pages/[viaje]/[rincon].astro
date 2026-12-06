@@ -33,6 +33,9 @@ const anterior = delViaje[n - 1]?.rincon;
 const siguiente = delViaje[n + 1]?.rincon;
 const pais = rincon.data.pais ?? viaje.data.pais;
 const og = await imagenCompartir(rincon.data.portada);
+// Un título con una palabra muy larga (ej. "Queenstown") no cabe en celular con el tamaño normal.
+const palabraMasLarga = Math.max(...rincon.data.nombre.split(/\s+/).map((p) => p.length));
+const tituloLargo = palabraMasLarga >= 10;
 
 // Lugares del recorrido: numeración compartida entre el mapa y los pies de foto.
 const { lugares, numero } = lugaresDe(rincon);
@@ -67,7 +70,7 @@ fotos.forEach((f) => {
 
     <div>
       <header class="encabezado">
-        <h1 class="ancho">{rincon.data.nombre}</h1>
+        <h1 class:list={['ancho', { 'titulo--largo': tituloLargo }]}>{rincon.data.nombre}</h1>
         <p class="meta">
           {pais && <span>{pais}</span>}
           <time datetime={rincon.data.fecha.toISOString().slice(0, 10)}>{fecha(rincon.data.fecha)}</time>
@@ -140,6 +143,9 @@ fotos.forEach((f) => {
     line-height: 0.88;
     letter-spacing: -0.04em;
     margin-left: -0.03em;
+  }
+  .encabezado h1.titulo--largo {
+    font-size: clamp(2.8rem, 10vw, 9.5rem);
   }
   .meta {
     display: flex;
