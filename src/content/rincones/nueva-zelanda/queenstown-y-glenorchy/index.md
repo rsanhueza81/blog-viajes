@@ -65,7 +65,7 @@ borrador: false
 
 Queenstown fue nuestra base por tres días. Desde ahí subimos al cerro a tirarnos en carritos, manejamos por la orilla del lago hasta Glenorchy y terminamos navegando al atardecer en un barco a vapor de más de cien años.
 
-Nos quedamos con la camper en el [Hampshire Holiday Park Queenstown Lakeview](https://hampshireholidayparks.co.nz/). No es solo para campers: también tiene habitaciones y cabañas. Está muy bien ubicado, a pasos del cerro, del Kiwi Park, del muelle, en realidad de todo.
+Nos quedamos con la camper en el [Hampshire Holiday Park Queenstown Lakeview](https://hampshireholidayparks.co.nz/queenstown-lakeview). No es solo para campers: también tiene habitaciones y cabañas. Está muy bien ubicado, a pasos del cerro, del Kiwi Park, del muelle, en realidad de todo.
 
 Al cerro, que se llama Bob's Peak, se sube en la [góndola del Skyline](https://queenstown.skyline.co.nz), y la subida sola ya vale la pena: es muy linda y la ciudad se ve cada vez mejor.
 
