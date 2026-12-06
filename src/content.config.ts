@@ -23,6 +23,8 @@ const rincones = defineCollection({
     z.object({
       nombre: z.string(),
       fecha: z.coerce.date(),
+      // Día en que se publicó en el blog (para buscadores). Opcional.
+      publicado: z.coerce.date().optional(),
       viaje: reference('viajes'),
       // Si el rincón está en otro país que el resto del viaje.
       pais: z.string().optional(),
@@ -46,6 +48,8 @@ const rincones = defineCollection({
           z.object({
             src: image(),
             pie: z.string().optional(),
+            // Descripción de lo que muestra la foto, para buscadores y lectores de pantalla. No se ve.
+            alt: z.string().optional(),
             // Nombre de uno de los `lugares`, opcional.
             lugar: z.string().optional(),
           })

@@ -13,9 +13,13 @@ interface Props {
   imagen?: ImagenCompartir;
   // 'pizarra' (oscuro, portada) o 'arena' (claro, rincones y viajes)
   tema?: 'pizarra' | 'arena';
+  // 'article' en los rincones; el resto es 'website'.
+  tipo?: 'website' | 'article';
+  // Ficha para buscadores (JSON-LD de schema.org). No se ve en la página.
+  datos?: Record<string, unknown>;
 }
 
-const { titulo, descripcion = SITIO.bajada, imagen, tema = 'pizarra' } = Astro.props;
+const { titulo, descripcion = SITIO.bajada, imagen, tema = 'pizarra', tipo = 'website', datos } = Astro.props;
 const tituloPagina = titulo ? `${titulo} | ${SITIO.titulo}` : `${SITIO.titulo}: ${SITIO.bajada}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const ruta = Astro.url.pathname;
@@ -38,7 +42,7 @@ const enInicio = ruta === url();
     <meta property="og:locale" content="es_CL" />
     <meta property="og:title" content={titulo ? `${titulo} | ${SITIO.titulo}` : `${SITIO.titulo}: ${SITIO.bajada}`} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={tipo} />
     <meta property="og:url" content={canonica} />
     {
       imagen && (
@@ -53,6 +57,8 @@ const enInicio = ruta === url();
       )
     }
     <meta name="theme-color" content={tema === 'arena' ? '#d9cfbf' : '#2a3642'} />
+    <link rel="sitemap" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sitemap.xml`} />
+    {datos && <script type="application/ld+json" set:html={JSON.stringify(datos)} />}
   </head>
   <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>

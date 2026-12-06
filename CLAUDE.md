@@ -44,6 +44,11 @@ bajo el título, van los años del primer al último viaje.
   No parte solo: el lector le pone play. Uno o dos clips de 10 a 20 segundos por rincón, no más.
 - Si el nombre del rincón tiene una palabra de 10 letras o más (ej. "Queenstown"), el título se
   achica un poco en celular para que no se salga de la pantalla (`titulo--largo` en la página del rincón).
+- Para buscadores (nada de esto se ve en las páginas): el mapa del sitio se arma solo en
+  `/sitemap.xml` (`src/pages/sitemap.xml.ts`) y `public/robots.txt` apunta a él; cada rincón lleva
+  una ficha JSON-LD de schema.org (`BlogPosting`) armada en la página del rincón, y la portada una
+  de `Blog`. Cada rincón tiene `publicado` (el día en que salió en el blog) y cada foto un `alt`
+  que describe lo que muestra; si falta el `alt`, se usa el `pie`.
 - Vista previa al compartir links (WhatsApp, etc.): cada página lleva una imagen JPEG de 1200x630
   generada con `src/lib/compartir.ts` (en un rincón, su portada). Estadísticas de visitas: Cloudflare
   Web Analytics, con el token en `src/config.ts`.
@@ -81,6 +86,7 @@ descripcion: Una línea sobre el viaje.   # opcional
 ---
 nombre: Sur de Islandia           # va en letras grandes
 fecha: 2025-07-03
+publicado: 2026-12-06             # día en que se publica en el blog
 viaje: islandia              # id del archivo en src/content/viajes
 pais: Islandia                    # opcional, solo si es distinto al del viaje
 resumen: Una o dos frases para buscadores y redes.
@@ -96,6 +102,7 @@ fotos:                            # se intercalan solas en el texto (ver arriba)
   - src: ./02-skogafoss.jpg
     lugar: Skógafoss              # opcional, uno de los nombres de `lugares`
     pie: Pie de foto opcional
+    alt: Qué muestra la foto, en una frase (no se ve; es para buscadores y lectores de pantalla)
 borrador: false                   # true = no se publica
 ---
 

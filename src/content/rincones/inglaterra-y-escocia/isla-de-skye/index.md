@@ -1,6 +1,7 @@
 ---
 nombre: Isla de Skye
 fecha: 2025-05-26
+publicado: 2026-11-28
 viaje: inglaterra-y-escocia
 pais: Escocia
 resumen: Llegamos a Skye bajando desde Orcadas y la recorrimos en tres días, entre castillos, cascadas, agujas de roca, animales sueltos por los campos y el Fairy Glen, que es mágico.
@@ -32,39 +33,55 @@ lugares:
     coordenadas: [57.5826, -6.3253]
 fotos:
   - src: ./01-eilean-donan.jpg
+    alt: "El castillo de Eilean Donan sobre un islote, unido a la orilla por un puente de piedra"
     lugar: Eilean Donan
   - src: ./02-sligachan-puente.jpg
+    alt: "El puente viejo de piedra de Sligachan sobre el río, con un cerro al fondo"
     lugar: Sligachan
     pie: El puente viejo de Sligachan.
   - src: ./03-sligachan-cascada.jpg
+    alt: "Un río con rápidos entre rocas en Sligachan, con montañas al fondo"
     lugar: Sligachan
   - src: ./04-portree.jpg
+    alt: "El puerto de Portree, con casas blancas y de colores frente al agua"
     lugar: Portree
   - src: ./07-dunvegan.jpg
+    alt: "La entrada del castillo de Dunvegan, con su camino de acceso"
     lugar: Dunvegan
   - src: ./08-dunvegan-biblioteca.jpg
+    alt: "La biblioteca del castillo de Dunvegan, con escritorio, chimenea y estantes de libros"
     lugar: Dunvegan
     pie: La biblioteca del castillo.
   - src: ./09-dunvegan-jardines.jpg
+    alt: "Los jardines del castillo de Dunvegan, con setos recortados y una araucaria al fondo"
     lugar: Dunvegan
     pie: Los jardines, con una araucaria al fondo.
   - src: ./10-neist-point.jpg
+    alt: "La península de Neist Point entrando al mar, con su faro en la punta"
     lugar: Neist Point
   - src: ./11-fairy-pools-sendero.jpg
+    alt: "El sendero a las Fairy Pools por un valle verde, con montañas al fondo"
     lugar: Fairy Pools
   - src: ./12-fairy-pools.jpg
+    alt: "Pozas y cascadas pequeñas de las Fairy Pools, con una montaña puntiaguda detrás"
     lugar: Fairy Pools
   - src: ./13-kilt-rock.jpg
+    alt: "El acantilado de Kilt Rock con su cascada cayendo al mar"
     lugar: Kilt Rock
   - src: ./15-quiraing.jpg
+    alt: "Las laderas y riscos del Quiraing al atardecer"
     lugar: Quiraing
   - src: ./16-fairy-glen.jpg
+    alt: "Las colinas cónicas y verdes del Fairy Glen"
     lugar: Fairy Glen
   - src: ./17-fairy-glen-espiral.jpg
+    alt: "Una espiral de piedras sobre el pasto en el Fairy Glen"
     lugar: Fairy Glen
   - src: ./18-vaca-highland.jpg
+    alt: "Una vaca de las Highland, de pelo largo y claro, comiendo pasto seco"
     pie: Una vaca chascona, de las Highland.
   - src: ./19-ovejas.jpg
+    alt: "Una oveja y una cabra en un campo de Skye"
     pie: Ovejas en los campos del norte.
 borrador: false
 ---

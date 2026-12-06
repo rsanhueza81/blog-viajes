@@ -5,6 +5,7 @@ import Relato from '../../components/Relato.astro';
 import Mapa from '../../components/Mapa.astro';
 import { lugaresDe } from '../../lib/lugares';
 import { imagenCompartir } from '../../lib/compartir';
+import { SITIO } from '../../config';
 import {
   fecha,
   rinconesPublicados,
@@ -44,11 +45,29 @@ const fotos = rincon.data.fotos.map((f) => ({ ...f, lugarN: numero(f.lugar) }));
 const fotosMapa = new Map<number, { src: typeof rincon.data.portada; alt: string }>();
 if (portadaN) fotosMapa.set(portadaN, { src: rincon.data.portada, alt: rincon.data.portadaAlt });
 fotos.forEach((f) => {
-  if (f.lugarN && !fotosMapa.has(f.lugarN)) fotosMapa.set(f.lugarN, { src: f.src, alt: f.pie ?? f.lugar ?? '' });
+  if (f.lugarN && !fotosMapa.has(f.lugarN)) fotosMapa.set(f.lugarN, { src: f.src, alt: f.alt ?? f.pie ?? f.lugar ?? '' });
 });
+
+// Ficha del rincón para buscadores: qué es, de quién, cuándo se publicó y con qué foto.
+const direccion = new URL(Astro.url.pathname, Astro.site).href;
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: rincon.data.nombre,
+  description: rincon.data.resumen,
+  inLanguage: SITIO.idioma,
+  url: direccion,
+  mainEntityOfPage: direccion,
+  ...(og && { image: new URL(og.src, Astro.site).href }),
+  ...(rincon.data.publicado && { datePublished: rincon.data.publicado.toISOString().slice(0, 10) }),
+  author: { '@type': 'Person', name: SITIO.autor, url: new URL(url('sobre-mi'), Astro.site).href },
+  publisher: { '@type': 'Person', name: SITIO.autor },
+  isPartOf: { '@type': 'Blog', name: SITIO.titulo, url: new URL(url(), Astro.site).href },
+  ...(pais && { contentLocation: { '@type': 'Place', name: pais } }),
+};
 ---
 
-<Base tema="arena" titulo={rincon.data.nombre} descripcion={rincon.data.resumen} imagen={og}>
+<Base tema="arena" titulo={rincon.data.nombre} descripcion={rincon.data.resumen} imagen={og} tipo="article" datos={datos}>
   <article class="contenedor">
     <Image
       src={rincon.data.portada}

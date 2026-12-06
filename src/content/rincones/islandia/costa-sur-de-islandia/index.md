@@ -1,6 +1,7 @@
 ---
 nombre: Costa Sur de Islandia
 fecha: 2023-04-16
+publicado: 2026-11-22
 viaje: islandia
 resumen: Desde Reykjavík recorrimos en auto la costa sur de Islandia, entre cascadas, playas negras, glaciares y lagunas con hielo.
 portada: ./portada.jpg
@@ -31,27 +32,38 @@ lugares:
     coordenadas: [64.0164, -16.3813]
 fotos:
   - src: ./02-gljufrabui.jpg
+    alt: "La cascada Gljúfrabúi cayendo dentro de una grieta de roca, con una piedra grande al frente"
     lugar: Gljúfrabúi
   - src: ./04-skogafoss.jpg
+    alt: "La cascada Skógafoss, con gente pequeña al pie"
     lugar: Skógafoss
   - src: ./05-avion.jpg
+    alt: "El fuselaje del avión abandonado de Sólheimasandur sobre la arena negra"
     lugar: Avión de Sólheimasandur
   - src: ./06-dyrholaey.jpg
+    alt: "Playa de arena negra y olas vistas desde el mirador de Dyrhólaey, con niebla"
     lugar: Dyrhólaey
   - src: ./07-reynisfjara.jpg
+    alt: "La playa negra de Reynisfjara, con columnas de basalto y rocas puntiagudas en el mar"
     lugar: Reynisfjara
   - src: ./08-falljokull.jpg
+    alt: "Una persona con mochila roja caminando sobre el hielo del glaciar Falljökull"
     lugar: Falljökull
   - src: ./09-svartifoss.jpg
+    alt: "La cascada Svartifoss rodeada de columnas de basalto oscuro"
     lugar: Svartifoss
   - src: ./10-jokulsarlon.jpg
+    alt: "Bloques de hielo flotando en la laguna glaciar Jökulsárlón"
     lugar: Jökulsárlón
   - src: ./11-diamond-beach.jpg
+    alt: "Un bloque de hielo transparente sobre la arena negra de Diamond Beach"
     lugar: Diamond Beach
   - src: ./12-fjallsarlon.jpg
+    alt: "Un zodiac frente a la pared del glaciar en la laguna Fjallsárlón"
     lugar: Fjallsárlón
     pie: El zodiac frente a la pared del glaciar.
   - src: ./03-sobre-skogafoss.jpg
+    alt: "Un río con cascadas pequeñas entre cerros, arriba de Skógafoss"
     lugar: Skógafoss
     pie: Lo que hay arriba de la escalera de Skógafoss.
 ---

@@ -14,7 +14,7 @@ const tramos = armarTramos(html, fotos);
 const grandes = await Promise.all(
   fotos.map((f) => getImage({ src: f.src, width: Math.min(2200, f.src.width), format: 'webp' }))
 );
-const alt = (f: Foto, n: number) => f.pie ?? `Foto ${n + 1} de ${nombre}`;
+const alt = (f: Foto, n: number) => f.alt ?? f.pie ?? `Foto ${n + 1} de ${nombre}`;
 const tamanos = {
   ancha: { widths: [800, 1200, 1600], sizes: '(max-width: 70rem) 100vw, 70rem' },
   lado: { widths: [500, 800, 1100], sizes: '(max-width: 56rem) 100vw, 26rem' },

@@ -9,9 +9,20 @@ import { rinconesPublicados, viajesConRincones } from '../lib/datos';
 const rincones = await rinconesPublicados();
 const viajes = await viajesConRincones();
 const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada) : undefined;
+const descripcion = 'Lugares a los que volvería, con mis fotos, un mapa y lo que recuerdo de cada uno.';
+// Ficha del blog para buscadores.
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: SITIO.titulo,
+  description: descripcion,
+  inLanguage: SITIO.idioma,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  author: { '@type': 'Person', name: SITIO.autor },
+};
 ---
 
-<Base imagen={og} descripcion="Lugares a los que volvería, con mis fotos, un mapa y lo que recuerdo de cada uno.">
+<Base imagen={og} descripcion={descripcion} datos={datos}>
   <div class="contenedor">
     <h1 class="titular ancho">{SITIO.bajada}</h1>
 

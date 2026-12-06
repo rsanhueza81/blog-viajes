@@ -1,6 +1,7 @@
 ---
 nombre: Queenstown y Glenorchy
 fecha: 2026-03-22
+publicado: 2026-12-06
 viaje: nueva-zelanda
 resumen: Tres días con base en Queenstown, entre el luge del cerro, el camino por el lago hasta Glenorchy, un atardecer en un vapor de 1912 y una lancha rápida por el cañón del Shotover.
 portada: ./portada.jpg
@@ -25,40 +26,55 @@ lugares:
     coordenadas: [-45.0266, 168.6566]
 fotos:
   - src: ./01-luge.jpg
+    alt: "La pista del luge en el cerro Bob's Peak, con Queenstown y el lago Wakatipu abajo"
     lugar: Skyline Queenstown
     pie: La pista del luge.
   - src: ./03-sunshine-bay.jpg
+    alt: "Rocas en la orilla del lago Wakatipu cerca de Sunshine Bay, con montañas al frente"
     lugar: Sunshine Bay
   - src: ./04-bennetts-bluff.jpg
+    alt: "El lago Wakatipu con islas y montañas, visto desde el mirador Bennetts Bluff"
     lugar: Bennetts Bluff
   - src: ./05-glenorchy-muelle.jpg
+    alt: "El muelle de madera de Glenorchy entrando al lago, con las montañas al fondo"
     lugar: Muelle de Glenorchy
   - src: ./05-glenorchy-sauces.jpg
+    alt: "Sauces con el tronco dentro del agua en la orilla del lago, en Glenorchy"
     lugar: Muelle de Glenorchy
     pie: Los sauces en el agua, junto al muelle.
   - src: ./06-glenorchy-galpon.jpg
+    alt: "El galpón rojo del muelle de Glenorchy, con el nombre del pueblo pintado"
     lugar: Muelle de Glenorchy
     pie: El galpón rojo.
   - src: ./07-glenorchy-laguna.jpg
+    alt: "Una banca bajo los árboles frente a la laguna de Glenorchy, con montañas detrás"
     lugar: Laguna de Glenorchy
   - src: ./08-earnslaw-proa.jpg
+    alt: "Puesta de sol sobre el lago Wakatipu vista desde la proa del vapor TSS Earnslaw"
     lugar: TSS Earnslaw
   - src: ./09-earnslaw-chimenea.jpg
+    alt: "El puente de mando y la chimenea del vapor TSS Earnslaw con luz de atardecer"
     lugar: TSS Earnslaw
   - src: ./10-earnslaw-noche.jpg
+    alt: "El vapor TSS Earnslaw iluminado de noche en el muelle de Queenstown"
     lugar: TSS Earnslaw
     pie: De vuelta en el muelle, ya de noche.
   - src: ./11-kaka.jpg
+    alt: "Un kākā, loro nativo de Nueva Zelanda, posado en una rama"
     lugar: Kiwi Park
     pie: Un kākā.
   - src: ./12-weka.jpg
+    alt: "Un weka, ave nativa que no vuela, caminando por el suelo"
     lugar: Kiwi Park
     pie: Un weka.
   - src: ./13-fergburger.jpg
+    alt: "Una hamburguesa de Fergburger junto a su bolsa de papel"
     pie: La hamburguesa de Fergburger.
   - src: ./14-skyline-torta.jpg
+    alt: "Un trozo de torta sostenido frente a la vista de Queenstown al atardecer"
     pie: Una torta con vista, en el café del cerro.
   - src: ./15-pub-cordero.jpg
+    alt: "Un plato de cordero servido en el Pub on Wharf"
     pie: El cordero del Pub on Wharf.
 borrador: false
 ---
