@@ -62,8 +62,9 @@ bajo el título, van los años del primer al último viaje.
   va el logo completo, grande y al centro (`logo-pizarra.webp` y `logo-arena.webp`). Todo en
   `src/layouts/Base.astro`. Cambia según el tema: crema con naranjo en Pizarra y verde petróleo con
   naranjo en Arena.
-  El ícono de la pestaña (`favicon-64.png`) y el de la pantalla del celular (`apple-touch-icon.png`)
-  usan solo el dibujo, sin letras, sobre el azul Pizarra.
+  El ícono de la pestaña (`favicon-64.png`) es el dibujo sin letras dentro de un círculo azul Pizarra
+  con borde crema, como el logo. El de la pantalla del celular (`apple-touch-icon.png`) es el dibujo
+  sin letras sobre un cuadrado azul Pizarra.
 - Nombre, bajada y autor del blog: `src/config.ts`.
 - Dominio y ruta base: `astro.config.mjs` (`SITE` y `BASE`).
 
