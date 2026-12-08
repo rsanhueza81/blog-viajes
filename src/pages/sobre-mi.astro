@@ -1,7 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { imagenCompartir } from '../lib/compartir';
 import { rinconesPublicados } from '../lib/datos';
+import estante from '../assets/sobre-mi/estante-guias.jpg';
+import mochila from '../assets/sobre-mi/mochila-ilustracion.jpg';
 
 // Sin retrato por ahora: al compartir se usa la portada del rincón más reciente, como en la portada.
 const rincones = await rinconesPublicados();
@@ -19,6 +22,20 @@ const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada) 
         todavía quiero descubrir.
       </p>
       <p>
+        Y aunque paso el día entre tecnología e inteligencia artificial, mis viajes se siguen armando con libros.
+        Por más apps y mapas que haya hoy, cada viaje parte abriendo las guías del destino. Con los años se fueron
+        juntando y ya ocupan su propio estante.
+      </p>
+      <figure class="imagen">
+        <Image
+          src={estante}
+          alt="Estante con guías de viaje de distintos países y recuerdos de viajes, bajo un mapa del mundo"
+          widths={[500, 800, 1100, 1448]}
+          sizes="(max-width: 48rem) 100vw, 46rem"
+          loading="lazy"
+        />
+      </figure>
+      <p>
         Viajar es algo que trato de hacer desde hace años, a lugares a veces muy distintos entre sí. Aquí junto mis rincones favoritos. Algunos son muy conocidos y otros no tanto, y hay de todo:
         naturaleza, cultura, historia. Lo que tienen en común es que me dejaron con ganas de volver.
       </p>
@@ -33,6 +50,15 @@ const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada) 
         recuerdos y las decisiones, y la IA hizo el resto. Lo cuento porque sin esa ayuda este sitio seguiría
         siendo una idea.
       </p>
+      <figure class="imagen imagen--cierre">
+        <Image
+          src={mochila}
+          alt="Dibujo en tinta de una mochila, botas de trekking, bastones, binoculares, una cámara y una guía de viaje"
+          widths={[500, 800, 1100]}
+          sizes="(max-width: 48rem) 100vw, 34rem"
+          loading="lazy"
+        />
+      </figure>
     </div>
     </div>
   </div>
@@ -43,5 +69,19 @@ const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada) 
     margin: 3.5rem 0 3rem;
     font-size: clamp(2.75rem, 7vw, 6.5rem);
     line-height: 0.92;
+  }
+  .imagen {
+    margin: 2.5rem 0;
+  }
+  .imagen :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+  /* Dibujo de cierre: más chico y al centro */
+  .imagen--cierre {
+    max-width: 34rem;
+    margin: 3.5rem auto 0;
   }
 </style>
