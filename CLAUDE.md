@@ -57,9 +57,11 @@ bajo el título, van los años del primer al último viaje.
   plan gratis hasta 100 suscriptores). El blog no guarda correos. El aviso de cada rincón nuevo lo
   envía Roberto a mano desde Buttondown, con el texto que se le entrega al publicar. No hay envío
   automático: Roberto no lo quiere por ahora.
-- Logo "Rincones de Roberto": en `public/marca/`, en WebP de 240 px. Va chico al lado del nombre
-  en la cabecera y grande al centro del pie (`src/layouts/Base.astro`). Cambia según el tema:
-  `logo-pizarra.webp` (crema con naranjo) y `logo-arena.webp` (verde petróleo con naranjo).
+- Logo "Rincones de Roberto": en `public/marca/`, en WebP. En la cabecera va solo el dibujo, sin
+  círculo ni letras, al lado del nombre (`cabecera-pizarra.webp` y `cabecera-arena.webp`); en el pie
+  va el logo completo, grande y al centro (`logo-pizarra.webp` y `logo-arena.webp`). Todo en
+  `src/layouts/Base.astro`. Cambia según el tema: crema con naranjo en Pizarra y verde petróleo con
+  naranjo en Arena.
   El ícono de la pestaña (`favicon-64.png`) y el de la pantalla del celular (`apple-touch-icon.png`)
   usan solo el dibujo, sin letras, sobre el azul Pizarra.
 - Nombre, bajada y autor del blog: `src/config.ts`.

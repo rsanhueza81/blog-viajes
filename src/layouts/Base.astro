@@ -29,6 +29,8 @@ const enInicio = ruta === url();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Logo según el tema: crema con naranjo sobre Pizarra, verde petróleo con naranjo sobre Arena.
 const logo = `${base}/marca/logo-${tema}.webp`;
+// En la cabecera va solo el dibujo, sin las letras.
+const logoCabecera = `${base}/marca/cabecera-${tema}.webp`;
 ---
 
 <!doctype html>
@@ -67,7 +69,7 @@ const logo = `${base}/marca/logo-${tema}.webp`;
   <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>
     <header class="contenedor cabecera">
-      <a class="marca ancho" href={url()}><img class="marca__logo" src={logo} width="56" height="56" alt="" />{SITIO.titulo}</a>
+      <a class="marca ancho" href={url()}><img class="marca__logo" src={logoCabecera} width="99" height="60" alt="" />{SITIO.titulo}</a>
       <nav aria-label="Principal">
         <a href={url()} aria-current={enInicio ? 'page' : undefined}>Rincones</a>
         <a href={url('viajes')} aria-current={enViajes ? 'page' : undefined}>Viajes</a>
@@ -139,8 +141,8 @@ const logo = `${base}/marca/logo-${tema}.webp`;
     color: var(--texto-suave);
   }
   .marca__logo {
-    width: 3.5rem;
-    height: 3.5rem;
+    width: auto;
+    height: 3.75rem;
   }
   .pie__logo {
     display: block;
