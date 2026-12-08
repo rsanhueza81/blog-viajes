@@ -42,6 +42,9 @@ bajo el título, van los años del primer al último viaje.
   `<figure class="video"><video controls muted loop playsinline preload="metadata" poster="...jpg">
   <source src="...mp4" type="video/mp4" /></video><figcaption>Pie</figcaption></figure>`.
   No parte solo: el lector le pone play. Uno o dos clips de 10 a 20 segundos por rincón, no más.
+- El texto de los rincones va justificado y corta las palabras largas con guion según las reglas
+  del español (`.prosa > p` en `src/styles/global.css`). Los nombres con enlace no se cortan, porque
+  suelen estar en otro idioma.
 - Si el nombre del rincón tiene una palabra de 10 letras o más (ej. "Queenstown"), el título se
   achica un poco en celular para que no se salga de la pantalla (`titulo--largo` en la página del rincón).
 - Para buscadores (nada de esto se ve en las páginas): el mapa del sitio se arma solo en

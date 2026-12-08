@@ -127,6 +127,18 @@ h3 {
 .prosa > * + * {
   margin-top: 1.2em;
 }
+/* Párrafos justificados. Las palabras largas se cortan con guion (la página está en español)
+   para que no queden huecos grandes entre palabras en la columna angosta del celular. */
+.prosa > p {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+/* Los nombres con enlace (lugares, empresas) suelen estar en otro idioma: no se cortan */
+.prosa > p a {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
 .prosa--inicio > p:first-child {
   font-size: 1.75rem;
   line-height: 1.4;
