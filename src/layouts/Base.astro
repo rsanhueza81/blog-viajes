@@ -31,6 +31,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const logo = `${base}/marca/logo-${tema}.webp`;
 // En la cabecera va solo el dibujo, sin las letras.
 const logoCabecera = `${base}/marca/cabecera-${tema}.webp`;
+// Subir este número cada vez que cambie el ícono, para que los navegadores dejen de usar el guardado.
+const versionIcono = '2';
 ---
 
 <!doctype html>
@@ -42,8 +44,10 @@ const logoCabecera = `${base}/marca/cabecera-${tema}.webp`;
     <title>{tituloPagina}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
-    <link rel="icon" href={`${base}/marca/favicon-64.png`} type="image/png" sizes="64x64" />
-    <link rel="apple-touch-icon" href={`${base}/marca/apple-touch-icon.png`} />
+    <link rel="icon" href={`${base}/favicon.ico?v=${versionIcono}`} sizes="48x48" />
+    <link rel="icon" href={`${base}/marca/favicon-32.png?v=${versionIcono}`} type="image/png" sizes="32x32" />
+    <link rel="icon" href={`${base}/marca/favicon-64.png?v=${versionIcono}`} type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href={`${base}/marca/apple-touch-icon.png?v=${versionIcono}`} />
     <meta property="og:site_name" content={SITIO.titulo} />
     <meta property="og:locale" content="es_CL" />
     <meta property="og:title" content={titulo ? `${titulo} | ${SITIO.titulo}` : `${SITIO.titulo}: ${SITIO.bajada}`} />
