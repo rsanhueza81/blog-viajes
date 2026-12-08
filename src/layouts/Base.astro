@@ -26,6 +26,9 @@ const ruta = Astro.url.pathname;
 const enViajes = ruta.startsWith(url('viajes'));
 const enSobreMi = ruta.startsWith(url('sobre-mi'));
 const enInicio = ruta === url();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Logo según el tema: crema con naranjo sobre Pizarra, verde petróleo con naranjo sobre Arena.
+const logo = `${base}/marca/logo-${tema}.webp`;
 ---
 
 <!doctype html>
@@ -37,7 +40,8 @@ const enInicio = ruta === url();
     <title>{tituloPagina}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}/marca/favicon-64.png`} type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href={`${base}/marca/apple-touch-icon.png`} />
     <meta property="og:site_name" content={SITIO.titulo} />
     <meta property="og:locale" content="es_CL" />
     <meta property="og:title" content={titulo ? `${titulo} | ${SITIO.titulo}` : `${SITIO.titulo}: ${SITIO.bajada}`} />
@@ -63,7 +67,7 @@ const enInicio = ruta === url();
   <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>
     <header class="contenedor cabecera">
-      <a class="marca ancho" href={url()}>{SITIO.titulo}</a>
+      <a class="marca ancho" href={url()}><img class="marca__logo" src={logo} width="56" height="56" alt="" />{SITIO.titulo}</a>
       <nav aria-label="Principal">
         <a href={url()} aria-current={enInicio ? 'page' : undefined}>Rincones</a>
         <a href={url('viajes')} aria-current={enViajes ? 'page' : undefined}>Viajes</a>
@@ -75,6 +79,7 @@ const enInicio = ruta === url();
     </main>
     <Suscribir />
     <footer class="pie">
+      <img class="pie__logo" src={logo} width="112" height="112" alt="Rincones de Roberto" loading="lazy" />
       <div class="contenedor pie__fila">
         <span>{SITIO.titulo}, de {SITIO.autor}</span>
         <a href={url('viajes')}>Todos los viajes</a>
@@ -103,6 +108,9 @@ const enInicio = ruta === url();
     padding-block: 1.75rem;
   }
   .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
     font-size: 1.625rem;
     text-decoration: none;
     letter-spacing: -0.01em;
@@ -129,6 +137,16 @@ const enInicio = ruta === url();
     border-top: 1px solid var(--regla);
     font-size: 0.875rem;
     color: var(--texto-suave);
+  }
+  .marca__logo {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .pie__logo {
+    display: block;
+    width: 7rem;
+    height: 7rem;
+    margin: 2.5rem auto 0;
   }
   .pie__fila {
     display: flex;
