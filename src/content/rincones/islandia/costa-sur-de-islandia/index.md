@@ -92,7 +92,7 @@ Ojo con las olas: son peligrosas. De repente llega una mucho más adentro que la
 
 No te acerques a la orilla ni le des la espalda al mar, y hazle caso a las luces de advertencia que hay en la playa.
 
-Lo siguiente fueron los glaciares. Subimos al Falljökull con Arctic Adventures, en su tour Glacier Explorer, que sale de Skaftafell. Son varias horas de subida con un guía.
+Lo siguiente fueron los glaciares. Subimos al Falljökull con Arctic Adventures, en su tour [Glacier Explorer](https://adventures.is/iceland/day-tours/glacier-tours/glacier-tours-on-vatnajokull/glacier-explorer/), que sale de Skaftafell. Son varias horas de subida con un guía.
 
 Nos comentaban que no es recomendable subir sin guía, porque el glaciar va cambiando y hay mucho riesgo. Ellos van constantemente y saben por dónde ir.
 
@@ -116,7 +116,7 @@ Caminamos hasta ahí desde la laguna. Verla con los bloques de hielo era muy atr
 
 Pero creo que lo mejor de todo fue el paseo en zodiac por Fjallsárlón.
 
-Es otra laguna, más chica, también al pie de un glaciar. Lo hicimos con Fjallsárlón Iceberg Boat Tours.
+Es otra laguna, más chica, también al pie de un glaciar. Lo hicimos con [Fjallsárlón Iceberg Boat Tours](https://fjallsarlon.is/fjallsarlon-glacier-lagoon-iceberg-boat-tour).
 
 Te pasan un traje y un chaleco salvavidas, y el bote va entre los hielos hasta acercarse a la pared del glaciar. Son unos 45 minutos.
 
