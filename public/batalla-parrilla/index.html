@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Batalla de la Parrilla</title>
+<meta name="claude:search" content="Trivia de rock para jugar entre amigos antes del festival Santiago Rocks 2026. Cada persona responde 30 preguntas en su celular, con 20 segundos por pregunta, y al final muestra su puntaje. Incluye una pantalla de podio donde el anfitrión anota los puntajes. Estética oscura de afiche de concierto, tipo quiz o Kahoot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: afiche de concierto nocturno. Una columna angosta para el pulgar; respuestas ancladas abajo. Un solo tema, oscuro por decisión. */
+:root{
+  color-scheme:dark;
+  --negro:#0c0b0d; --carbon:#19171b; --humo:#2a262d; --ceniza:#a39aa8; --hueso:#f4efe6;
+  --rojo:#e5322d; --naranja:#ff7a1a; --oro:#ffc233; --verde:#33d17a;
+  --display:"Bebas Neue","Arial Narrow",Impact,sans-serif;
+  --texto:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--negro);color:var(--hueso);font-family:var(--texto);font-size:17px;line-height:1.4;
+  background-image:radial-gradient(60% 45% at 15% 0%,rgba(229,50,45,.28),transparent 70%),radial-gradient(50% 40% at 90% 5%,rgba(255,194,51,.16),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);
+  background-attachment:fixed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:520px;min-height:100%;margin:0 auto;padding:20px 18px 28px;display:flex;flex-direction:column;gap:18px}
+#app.ancho{max-width:760px}
+h1,h2,.display{font-family:var(--display);font-weight:400;letter-spacing:.02em;line-height:.95;margin:0;text-wrap:balance}
+.eyebrow{font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--oro)}
+.fuego{background:linear-gradient(180deg,var(--oro),var(--naranja) 55%,var(--rojo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.titulo{font-size:clamp(58px,19vw,96px)}
+.muted{color:var(--ceniza)}
+.card{background:var(--carbon);border:1px solid var(--humo);border-radius:18px;padding:18px}
+.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.empuja{margin-top:auto}
+.col{display:flex;flex-direction:column;gap:12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.btn{display:block;width:100%;padding:16px 18px;border-radius:14px;font-family:var(--display);font-size:26px;letter-spacing:.05em;text-align:center;
+  background:linear-gradient(180deg,var(--naranja),var(--rojo));color:#fff;box-shadow:0 8px 24px rgba(229,50,45,.35);transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.4;box-shadow:none;cursor:not-allowed}
+.btn.sec{background:var(--humo);box-shadow:none;color:var(--hueso)}
+.link{color:var(--oro);text-decoration:underline;font-weight:600;padding:8px 0;display:inline-block}
+input[type=text],input[type=number]{width:100%;padding:14px;border-radius:12px;border:1px solid var(--humo);background:#111013;color:var(--hueso);font:inherit;font-size:18px}
+label{font-weight:600;font-size:14px;color:var(--ceniza);display:block;margin-bottom:6px}
+.bandas{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;padding:0;margin:0}
+.bandas li{font-family:var(--display);font-size:19px;letter-spacing:.04em;padding:3px 10px;border:1px solid var(--humo);border-radius:999px;color:var(--hueso)}
+.avatares{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.avatar{aspect-ratio:1;border-radius:16px;background:#111013;border:2px solid var(--humo);font-size:30px;display:grid;place-items:center}
+.avatar[aria-pressed=true]{border-color:var(--oro);background:rgba(255,194,51,.12);box-shadow:0 0 0 3px rgba(255,194,51,.2)}
+.hud{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.hud .pts{font-family:var(--display);font-size:30px;color:var(--oro);font-variant-numeric:tabular-nums}
+.progreso{height:6px;border-radius:99px;background:var(--humo);overflow:hidden}
+.progreso i{display:block;height:100%;background:linear-gradient(90deg,var(--rojo),var(--oro));border-radius:99px;transition:width .3s}
+.reloj{display:flex;align-items:center;gap:14px}
+.reloj .num{width:64px;height:64px;flex:none;border-radius:50%;border:3px solid var(--oro);display:grid;place-items:center;font-family:var(--display);font-size:34px;color:var(--oro);font-variant-numeric:tabular-nums}
+.reloj .barra{flex:1;height:14px;border-radius:99px;background:var(--humo);overflow:hidden}
+.reloj .barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--naranja),var(--oro));border-radius:99px}
+.reloj.apuro .num{border-color:var(--rojo);color:var(--rojo);animation:pulso .5s infinite alternate}
+.reloj.apuro .barra i{background:var(--rojo)}
+@keyframes pulso{to{transform:scale(1.08)}}
+.chip{display:inline-block;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:6px;color:#111}
+.chip.facil{background:var(--verde)}.chip.media{background:var(--oro)}.chip.dificil{background:var(--rojo);color:#fff}
+.pregunta{font-size:22px;font-weight:700;line-height:1.25;margin:10px 0 0;text-wrap:balance}
+.opciones{display:flex;flex-direction:column;gap:10px}
+.op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 14px;border-radius:14px;background:var(--carbon);border:2px solid var(--humo);font-size:18px;font-weight:600;min-height:62px;transition:transform .1s,border-color .15s}
+.op:active{transform:scale(.985)}
+.op b{flex:none;width:38px;height:38px;border-radius:10px;background:var(--humo);display:grid;place-items:center;font-family:var(--display);font-size:24px;color:var(--oro);font-weight:400}
+.op.ok{border-color:var(--verde);background:rgba(51,209,122,.14)}
+.op.mal{border-color:var(--rojo);background:rgba(229,50,45,.16)}
+.op.apagada{opacity:.5}
+.veredicto{font-size:44px}
+.veredicto.ok{color:var(--verde)}.veredicto.mal{color:var(--rojo)}
+.suma{font-family:var(--display);font-size:30px;color:var(--oro)}
+.entra{animation:entra .28s ease-out}
+@keyframes entra{from{transform:translateY(10px);opacity:.3}}
+.puntaje{font-size:clamp(96px,34vw,170px);line-height:.85;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats div{background:var(--carbon);border:1px solid var(--humo);border-radius:14px;padding:12px 6px}
+.stats b{display:block;font-family:var(--display);font-weight:400;font-size:32px;color:var(--oro);font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ceniza);font-weight:600}
+.rank{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.rank li{display:flex;align-items:center;gap:12px;background:var(--carbon);border:1px solid var(--humo);border-left:5px solid var(--humo);border-radius:14px;padding:10px 12px}
+.rank li.p1{border-left-color:var(--oro);background:rgba(255,194,51,.1)}.rank li.p2{border-left-color:#cfd3d8}.rank li.p3{border-left-color:#d2843f}
+.rank .pos{font-family:var(--display);font-size:34px;width:34px;text-align:center;color:var(--ceniza)}
+.rank .p1 .pos{color:var(--oro)}
+.rank .quien{flex:1;min-width:0}
+.rank .quien strong{display:block;font-size:19px;overflow-wrap:anywhere}
+.rank .quien small{color:var(--oro);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.rank .p{font-family:var(--display);font-size:34px;color:var(--naranja);font-variant-numeric:tabular-nums}
+.rank .x{width:36px;height:36px;border-radius:10px;background:var(--humo);color:var(--ceniza);font-weight:700}
+.form3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form3 .full{grid-column:1/-1}
+.aviso{font-size:14px;color:var(--oro);min-height:1.4em;margin:0}
+#confeti{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="confeti" aria-hidden="true"></canvas>
+<main id="app"></main>
+<script id="banco" type="application/json">[{"a": "Los Auténticos Decadentes", "d": "facil", "q": "¿Cuál de estas canciones es de Los Auténticos Decadentes?", "o": ["La pachanga", "Abarajame", "Mágico", "La guitarra"], "c": 3, "e": "El himno oficial del que no quiere trabajar ni estudiar, y del que llega tarde a prender el carbón."}, {"a": "Los Auténticos Decadentes", "d": "media", "q": "«La guitarra» y «El murguero» son parte del disco de 1995 que los llevó a toda Latinoamérica. ¿Cuál es?", "o": ["Mi vida loca", "El milagro argentino", "Fiesta monstruo", "Hoy trasnoche"], "c": 0, "e": "«Mi vida loca» fue su cuarto disco y el pasaporte para salir de Argentina. En 2025 celebraron sus 30 años."}, {"a": "Los Tres", "d": "media", "q": "¿Qué banda mexicana les rindió tributo en 2002 con el disco «Vale callampa»?", "o": ["Café Tacvba", "Molotov", "Maná", "Caifanes"], "c": 0, "e": "Café Tacvba eligió canciones de Los Tres y popularizó «Déjate caer» en México."}, {"a": "Los Tres", "d": "dificil", "q": "En 2003, Álvaro Henríquez se sumó como invitado a otra banda histórica chilena, cuyo repertorio también sonará el domingo. ¿Cuál?", "o": ["Los Jaivas", "Congreso", "Los Prisioneros", "Los Bunkers"], "c": 2, "e": "Tras la salida de Narea, Henríquez grabó con Los Prisioneros un disco de covers. Y ahora Narea y Los Tres comparten cartel."}, {"a": "Joe Vasconcellos", "d": "facil", "q": "¿Cuál de estas canciones es de Joe Vasconcellos?", "o": ["Tren al sur", "Todos juntos", "Mágico", "Déjate caer"], "c": 2, "e": "«Mágico» es el clásico de Joe. Las otras tres también van a sonar el domingo, pero con otros dueños."}, {"a": "Illya Kuryaki and the Valderramas", "d": "media", "q": "La parte «Valderramas» del nombre es un homenaje a…", "o": ["Carlos «El Pibe» Valderrama, futbolista colombiano", "Un barrio de Buenos Aires", "Un director de cine mexicano", "Una familia de luchadores"], "c": 0, "e": "El Pibe y su melena rubia: el 10 de Colombia quedó inmortalizado en el nombre de un dúo argentino."}, {"a": "Los Tres", "d": "media", "q": "En 1995 fueron la primera banda chilena invitada a grabar un MTV Unplugged. ¿En qué ciudad lo hicieron?", "o": ["Ciudad de México", "Buenos Aires", "Los Ángeles", "Miami"], "c": 3, "e": "Lo grabaron en Miami el 14 de septiembre de 1995 y metieron cuecas de Roberto Parra en pleno MTV."}, {"a": "Vilma Palma e Vampiros", "d": "dificil", "q": "«Auto rojo» viene en su segundo disco (1993), que tiene un número por título. ¿Cuál?", "o": ["1040", "3980", "2112", "5150"], "c": 1, "e": "«3980» también trae «Mojada» y «Te quiero tanto». Y «2112» y «5150» son discos de Rush y Van Halen, por si acaso."}, {"a": "Los Jaivas", "d": "dificil", "q": "¿Qué escritor presentó el especial de TV que Los Jaivas grabaron en las ruinas de Machu Picchu en 1981?", "o": ["Gabriel García Márquez", "Mario Vargas Llosa", "Julio Cortázar", "Octavio Paz"], "c": 1, "e": "Mario Vargas Llosa hizo de anfitrión del especial grabado en las mismas ruinas. Telonero de lujo."}, {"a": "Joe Vasconcellos", "d": "media", "q": "Antes de ser solista, a comienzos de los 80, Joe fue vocalista de una banda chilena de fusión. ¿Cuál?", "o": ["Los Jaivas", "Illapu", "Inti-Illimani", "Congreso"], "c": 3, "e": "Cantó en Congreso entre 1980 y 1984 y grabó «Viaje por la cresta del mundo» y «Ha llegado carta»."}, {"a": "GIT / GYT", "d": "dificil", "q": "Antes de GIT, Alfredo Toth fue bajista de una banda fundacional del rock argentino. ¿Cuál?", "o": ["Almendra", "Manal", "Los Gatos", "Sui Generis"], "c": 2, "e": "Los Gatos, los de «La balsa». Toth lleva más de medio siglo arriba de los escenarios."}, {"a": "2 Minutos", "d": "dificil", "q": "El nombre «2 Minutos» está inspirado en una canción de una banda que no tiene nada de punk. ¿Cuál?", "o": ["Ramones", "The Clash", "Sex Pistols", "Depeche Mode"], "c": 3, "e": "Viene de «Two Minute Warning» de Depeche Mode. «2 Minutos de Advertencia» quedaba muy largo para rayarlo en las paredes."}, {"a": "Illya Kuryaki and the Valderramas", "d": "facil", "q": "Dante Spinetta es hijo de una leyenda del rock argentino. ¿De quién?", "o": ["Charly García", "León Gieco", "Luis Alberto Spinetta", "Litto Nebbia"], "c": 2, "e": "El Flaco Spinetta. Con ese apellido, lo raro habría sido que saliera contador."}, {"a": "Joe Vasconcellos", "d": "media", "q": "«Mágico» y «Las seis» son parte del disco de 1995 que lo hizo despegar. ¿Cuál es?", "o": ["Toque", "Verde cerca", "Transformación", "Esto es sólo una canción"], "c": 0, "e": "«Toque» fue el quiebre: batucadas, ritmos brasileños y radios sonando todo el día."}, {"a": "Los Auténticos Decadentes", "d": "media", "q": "¿Quién compuso «La guitarra»?", "o": ["Cucho Parisi", "Nito Montecchia", "Jorge Serrano", "Moska Lorenzo"], "c": 2, "e": "Jorge «Perro Viejo» Serrano, que también firma «Amor». Medio cancionero decadente salió de su cuaderno."}, {"a": "2 Minutos", "d": "facil", "q": "¿Qué género toca 2 Minutos?", "o": ["Ska", "Punk rock", "Reggae", "Cumbia"], "c": 1, "e": "Punk rock de barrio, sin filtro, desde 1987. Tres acordes y a otra cosa."}, {"a": "Claudio Narea / Los Prisioneros", "d": "media", "q": "El 1 de octubre de 1993 MTV Latino inició sus transmisiones con un video de Los Prisioneros. ¿Cuál?", "o": ["Tren al sur", "We are sudamerican rockers", "Sexo", "Maldito sudaca"], "c": 1, "e": "«We are sudamerican rockers» fue el primer video en la historia de MTV Latino. Nada mal para tres cabros de San Miguel."}, {"a": "Vilma Palma e Vampiros", "d": "facil", "q": "¿De qué ciudad argentina es Vilma Palma e Vampiros?", "o": ["Córdoba", "Mendoza", "La Plata", "Rosario"], "c": 3, "e": "Rosarinos de tomo y lomo, igual que Fito Páez y Messi. Debutaron en vivo en 1990."}, {"a": "GIT / GYT", "d": "facil", "q": "¿Qué significa la sigla GIT?", "o": ["Guitarras, Instrumentos y Teclados", "Gran Invasión Trasandina", "Las iniciales de Guyot, Iturri y Toth", "Grupo Independiente de Tigre"], "c": 2, "e": "Guyot, Iturri y Toth. Y sonaba parecido a «hit», que tampoco les vino mal."}, {"a": "Claudio Narea / Los Prisioneros", "d": "dificil", "q": "Antes de llamarse Los Prisioneros, la banda tuvo otro nombre, bautizado por Narea. ¿Cuál?", "o": ["Los Pinochet Boys", "Los Vinchukas", "Los Electrodomésticos", "Los Vidrios Quebrados"], "c": 1, "e": "Los Vinchukas: un insecto del norte, en guiño a los «escarabajos» de Liverpool."}, {"a": "Joe Vasconcellos", "d": "media", "q": "El papá de Joe era diplomático. ¿De qué país?", "o": ["Portugal", "Brasil", "Italia", "Angola"], "c": 1, "e": "Padre brasileño y madre chilena. De ahí viene tanta batucada con sabor local."}, {"a": "Los Jaivas", "d": "facil", "q": "¿En qué ciudad nacieron Los Jaivas en 1963?", "o": ["Valparaíso", "Viña del Mar", "Concepción", "Santiago"], "c": 1, "e": "Los hermanos Parra y sus compañeros de liceo partieron tocando en Viña del Mar. Más de 60 años después, siguen arriba del escenario."}, {"a": "Vilma Palma e Vampiros", "d": "media", "q": "¿De dónde salió el nombre «Vilma Palma e Vampiros»?", "o": ["De una tía del cantante", "De un grafiti en la persiana de una mueblería cerrada", "De una película de terror clase B", "De una profesora de música del colegio"], "c": 1, "e": "Empleados despedidos rayaron «Vilma Palma e Hijos, Vampiros de los Obreros». Con los años se borró un pedazo y quedó el nombre de la banda."}, {"a": "Los Tres", "d": "facil", "q": "¿Quién es el vocalista de Los Tres?", "o": ["Jorge González", "Álvaro Henríquez", "Beto Cuevas", "Claudio Valenzuela"], "c": 1, "e": "Álvaro Henríquez, voz, guitarra y principal compositor de la banda."}, {"a": "GIT / GYT", "d": "dificil", "q": "En el Festival de Viña de 1987, «el año del rock latino», GIT compartió protagonismo con otra banda argentina. ¿Cuál?", "o": ["Virus", "Soda Stereo", "Los Abuelos de la Nada", "Los Enanitos Verdes"], "c": 1, "e": "Soda Stereo y GIT agotaron entradas en la Quinta Vergara junto a los chilenos Upa! y Cinema."}, {"a": "Illya Kuryaki and the Valderramas", "d": "media", "q": "«Abarajame» pertenece a su disco más exitoso, de 1995. ¿Cómo se llama?", "o": ["Leche", "Versus", "Fabrico cuero", "Chaco"], "c": 3, "e": "«Chaco» lo grabaron con sus ahorros y lo sacaron por su propio sello. Les salió el negocio redondo."}, {"a": "Claudio Narea / Los Prisioneros", "d": "facil", "q": "¿De qué comuna de Santiago salieron Los Prisioneros?", "o": ["Maipú", "La Florida", "Ñuñoa", "San Miguel"], "c": 3, "e": "González, Narea y Tapia se conocieron en primero medio en el Liceo 6 de San Miguel."}, {"a": "2 Minutos", "d": "dificil", "q": "En 2022 regrabaron «Ya no sos igual» junto a Trueno y una banda punk alemana. ¿Cuál?", "o": ["Die Toten Hosen", "Rammstein", "Scorpions", "Die Ärzte"], "c": 0, "e": "Die Toten Hosen, viejos fanáticos del punk argentino, se sumaron sin pensarlo dos veces."}, {"a": "Vilma Palma e Vampiros", "d": "media", "q": "¿Cómo le dicen a Mario Gómez, la voz de Vilma Palma?", "o": ["Mosca", "Cucho", "Pájaro", "Gato"], "c": 2, "e": "El «Pájaro» Gómez. Mosca, Cucho y Gato también son de este cartel, pero de otras bandas."}, {"a": "Los Jaivas", "d": "media", "q": "«Todos juntos» y «Mira niñita» vienen en el disco de 1973 que todos conocen, por su portada, como…", "o": ["El Volantín", "Aconcagua", "Canción del Sur", "La Ventana"], "c": 3, "e": "Oficialmente se llama «Los Jaivas» a secas. La portada muestra la ventana de una pieza de la casa de calle Viana, en Viña, donde vivían todos."}]</script>
+<script>
+(function(){
+"use strict";
+var Q=JSON.parse(document.getElementById("banco").textContent);
+var SEG=20, N=Q.length, CLAVE="batalla-parrilla-2026", CLAVE_PODIO="batalla-parrilla-2026-podio";
+var AVATARES=["🎸","🥁","🎤","🤘","🔥","💀","🥩","⚡"];
+var BANDAS=["Los Jaivas","Los Tres","Claudio Narea toca Los Prisioneros","Los Auténticos Decadentes","Illya Kuryaki and the Valderramas","Joe Vasconcellos","Vilma Palma e Vampiros","GYT","2 Minutos"];
+var NIVEL={facil:"Fácil",media:"Intermedia",dificil:"Difícil"};
+var app=document.getElementById("app"), tic=null;
+
+/* ---------- guardado en este celular ---------- */
+function leer(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var S=leer(CLAVE)||null;      // partida del jugador
+var P=leer(CLAVE_PODIO)||[];  // puntajes anotados por el anfitrión
+function salvar(){guardar(CLAVE,S)}
+
+/* ---------- reglas de puntaje (función pura) ---------- */
+function puntos(correcta,msUsados,rachaPrevia){
+  if(!correcta||msUsados>SEG*1000) return {base:0,vel:0,racha:0,total:0,rachaNueva:0};
+  var vel=Math.round(50*Math.max(0,SEG*1000-msUsados)/(SEG*1000));
+  var r=rachaPrevia+1, bono=(r%3===0)?50:0;
+  return {base:100,vel:vel,racha:bono,total:100+vel+bono,rachaNueva:r};
+}
+window.__puntos=puntos;
+
+/* ---------- utilidades de DOM ---------- */
+function h(tag,attrs,kids){
+  var e=document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==="class") e.className=attrs[k];
+    else if(k==="text") e.textContent=attrs[k];
+    else if(k.slice(0,2)==="on") e.addEventListener(k.slice(2),attrs[k]);
+    else e.setAttribute(k,attrs[k]);
+  }
+  (kids||[]).forEach(function(c){ if(c!=null) e.appendChild(typeof c==="string"?document.createTextNode(c):c) });
+  return e;
+}
+function pinta(nodos,ancho){
+  clearInterval(tic); tic=null;
+  app.className=ancho?"ancho":""; app.textContent="";
+  nodos.forEach(function(n){ if(n) app.appendChild(n) });
+  window.scrollTo(0,0);
+}
+function baraja(n){var a=[];for(var i=0;i<n;i++)a.push(i);for(var j=n-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[k];a[k]=t}return a}
+
+/* ---------- pantallas del jugador ---------- */
+function portada(){
+  pinta([
+    h("div",{class:"col"},[
+      h("div",{class:"eyebrow",text:"Santiago Rocks 2026 · domingo 13 de diciembre"}),
+      h("h1",{class:"titulo fuego",text:"La Batalla de la Parrilla"}),
+      h("p",{class:"muted",style:"margin:0;font-size:19px",text:"¿Quién es el verdadero rockstar de la parrilla?"})
+    ]),
+    h("div",{class:"card col"},[
+      h("div",{class:"eyebrow",text:"El cartel que entra en la prueba"}),
+      h("ul",{class:"bandas"},BANDAS.map(function(b){return h("li",{text:b})}))
+    ]),
+    h("div",{class:"card"},[
+      h("p",{style:"margin:0",text:N+" preguntas, "+SEG+" segundos cada una. 100 puntos por acierto, hasta 50 más por rapidez y 50 extra cada tres seguidas. Se juega una sola vez."})
+    ]),
+    h("div",{class:"col empuja"},[
+      h("button",{class:"btn",text:"¡Que empiece el rock!",onclick:registro}),
+      h("a",{class:"link",href:"#podio",style:"text-align:center",text:"Soy el anfitrión: armar el podio"})
+    ])
+  ]);
+}
+
+function registro(){
+  var elegido=AVATARES[0], aviso=h("p",{class:"aviso",role:"status"});
+  var nombre=h("input",{type:"text",id:"nombre",maxlength:"18",autocomplete:"off",placeholder:"Ej: Chico Punk"});
+  var grilla=h("div",{class:"avatares",role:"group","aria-label":"Avatar"},AVATARES.map(function(a){
+    var b=h("button",{class:"avatar",type:"button","aria-pressed":a===elegido?"true":"false",text:a,onclick:function(){
+      elegido=a; [].forEach.call(grilla.children,function(c){c.setAttribute("aria-pressed",c===b?"true":"false")});
+    }});
+    return b;
+  }));
+  pinta([
+    h("div",{class:"col"},[h("div",{class:"eyebrow",text:"Paso único"}),h("h2",{style:"font-size:54px",text:"Súbete al escenario"})]),
+    h("div",{class:"card col"},[
+      h("div",null,[h("label",{for:"nombre",text:"Tu nombre o apodo"}),nombre]),
+      h("div",null,[h("label",{text:"Tu avatar"}),grilla]),
+      aviso
+    ]),
+    h("div",{class:"col empuja"},[
+      h("p",{class:"muted",style:"margin:0;font-size:15px",text:"Apenas entres parte el reloj de la primera pregunta."}),
+      h("button",{class:"btn",text:"Entrar a tocar",onclick:function(){
+        var n=nombre.value.trim();
+        if(n.length<2){aviso.textContent="Escribe un nombre de al menos 2 letras.";nombre.focus();return}
+        S={nombre:n,avatar:elegido,i:0,score:0,ok:0,racha:0,mejor:0,ms:0,fase:"pregunta",cur:null,ult:null,fin:false};
+        salvar(); jugar();
+      }})
+    ])
+  ]);
+}
+
+function jugar(){
+  if(S.fin) return final();
+  if(S.fase==="resultado"&&S.ult) return resultado();
+  var q=Q[S.i];
+  if(!S.cur||S.cur.i!==S.i){ S.cur={i:S.i,t0:Date.now(),orden:baraja(q.o.length)}; salvar(); }
+  var num=h("div",{class:"num",text:String(SEG)}), barra=h("i"), reloj=h("div",{class:"reloj"},[num,h("div",{class:"barra"},[barra])]);
+  var cerrado=false;
+  function responder(idx){
+    if(cerrado) return; cerrado=true; clearInterval(tic);
+    var usados=Math.min(Date.now()-S.cur.t0,SEG*1000+1);
+    var bien=idx===q.c&&usados<=SEG*1000;
+    var p=puntos(bien,usados,S.racha);
+    S.score+=p.total; S.ms+=Math.min(usados,SEG*1000); S.racha=p.rachaNueva; if(bien)S.ok++; if(S.racha>S.mejor)S.mejor=S.racha;
+    S.ult={i:S.i,elegida:idx,bien:bien,agotado:idx===-1,p:p,orden:S.cur.orden};
+    S.fase="resultado"; salvar(); resultado();
+  }
+  var letras="ABCD";
+  var ops=h("div",{class:"opciones empuja"},S.cur.orden.map(function(idx,k){
+    return h("button",{class:"op",type:"button",onclick:function(){responder(idx)}},[h("b",{text:letras[k]}),h("span",{text:q.o[idx]})]);
+  }));
+  pinta([
+    h("div",{class:"col"},[
+      h("div",{class:"hud"},[h("span",{class:"eyebrow",text:"Pregunta "+(S.i+1)+" de "+N}),h("span",{class:"pts",text:S.score+" pts"})]),
+      h("div",{class:"progreso"},[h("i",{style:"width:"+(S.i/N*100)+"%"})])
+    ]),
+    reloj,
+    h("div",{class:"card entra"},[h("span",{class:"chip "+q.d,text:NIVEL[q.d]}),h("p",{class:"pregunta",text:q.q})]),
+    ops
+  ]);
+  function tick(){
+    var queda=SEG*1000-(Date.now()-S.cur.t0);
+    if(queda<=0){num.textContent="0";barra.style.width="0%";responder(-1);return}
+    num.textContent=String(Math.ceil(queda/1000)); barra.style.width=(queda/(SEG*10))+"%";
+    reloj.className="reloj"+(queda<=5000?" apuro":"");
+  }
+  tick(); if(!cerrado) tic=setInterval(tick,100);
+}
+
+function resultado(){
+  var u=S.ult, q=Q[u.i], letras="ABCD";
+  var frase=u.agotado?"Menos conversación y más rock.":u.bien?(S.racha>=3?"¡Estás en llamas!":"¡Tremendo solo de guitarra!"):"Te falta escuchar más discos.";
+  var titulo=u.agotado?"Se acabó el tiempo":u.bien?"¡Correcto!":"Incorrecto";
+  var detalle=u.bien?("+"+u.p.total+" pts  ·  100 + "+u.p.vel+" de velocidad"+(u.p.racha?" + 50 por racha":"")):"0 puntos";
+  var ultima=u.i>=N-1;
+  if(u.bien&&u.p.racha) confeti(40);
+  pinta([
+    h("div",{class:"hud"},[h("span",{class:"eyebrow",text:"Pregunta "+(u.i+1)+" de "+N}),h("span",{class:"pts",text:S.score+" pts"})]),
+    h("div",{class:"col entra"},[
+      h("h2",{class:"veredicto "+(u.bien?"ok":"mal"),text:titulo}),
+      h("div",{class:"suma",text:detalle}),
+      h("p",{class:"muted",style:"margin:0;font-weight:600",text:frase+(S.racha>=2?"  Racha: "+S.racha+" seguidas.":"")})
+    ]),
+    h("div",{class:"opciones"},u.orden.map(function(idx,k){
+      var cls="op"+(idx===q.c?" ok":idx===u.elegida?" mal":" apagada");
+      return h("div",{class:cls},[h("b",{text:letras[k]}),h("span",{text:q.o[idx]+(idx===q.c?"  ✓":idx===u.elegida?"  ✗":"")})]);
+    })),
+    h("div",{class:"card"},[h("div",{class:"eyebrow",text:"El dato · "+q.a}),h("p",{style:"margin:8px 0 0",text:q.e})]),
+    h("button",{class:"btn empuja",text:ultima?"Ver mi resultado":"Siguiente pregunta",onclick:function(){
+      if(ultima){S.fin=true;S.fase="fin"} else {S.i=u.i+1;S.fase="pregunta";S.cur=null}
+      salvar(); jugar();
+    }})
+  ]);
+}
+
+function final(){
+  var pct=Math.round(S.ok/N*100), seg=Math.round(S.ms/1000);
+  var titulo=pct>=80?"Cabeza de cartel":pct>=60?"Rockero de tomo y lomo":pct>=40?"Público de cancha":"Telonero en práctica";
+  var texto="🎸 La Batalla de la Parrilla · Santiago Rocks 2026\n"+S.avatar+" "+S.nombre+": "+S.score+" puntos\n"+S.ok+" de "+N+" correctas · mejor racha "+S.mejor+" · "+seg+" s";
+  var aviso=h("p",{class:"aviso",role:"status",style:"text-align:center"});
+  confeti(140);
+  pinta([
+    h("div",{class:"col",style:"text-align:center"},[
+      h("div",{class:"eyebrow",text:"Resultado final"}),
+      h("div",{style:"font-size:52px",text:S.avatar}),
+      h("h2",{style:"font-size:44px;overflow-wrap:anywhere",text:S.nombre}),
+      h("div",{class:"display puntaje fuego",text:String(S.score)}),
+      h("div",{class:"eyebrow",text:"puntos · "+titulo})
+    ]),
+    h("div",{class:"stats"},[
+      h("div",null,[h("b",{text:S.ok+"/"+N}),h("span",{text:"Aciertos"})]),
+      h("div",null,[h("b",{text:String(S.mejor)}),h("span",{text:"Mejor racha"})]),
+      h("div",null,[h("b",{text:seg+" s"}),h("span",{text:"Tiempo"})])
+    ]),
+    h("div",{class:"card",style:"text-align:center"},[h("p",{style:"margin:0;font-weight:600",text:"Muéstrale esta pantalla al anfitrión para que anote tu puntaje y tus aciertos."})]),
+    h("div",{class:"col empuja"},[
+      h("button",{class:"btn",text:"Copiar mi resultado",onclick:function(){
+        try{navigator.clipboard.writeText(texto).then(function(){aviso.textContent="Copiado. Pégalo en el grupo."},function(){aviso.textContent="No se pudo copiar. Saca un pantallazo."})}
+        catch(e){aviso.textContent="No se pudo copiar. Saca un pantallazo."}
+      }}),
+      aviso
+    ])
+  ]);
+}
+
+/* ---------- podio del anfitrión ---------- */
+function ordenado(){return P.slice().sort(function(a,b){return b.pts-a.pts||b.ok-a.ok||a.t-b.t})}
+function podio(){
+  var aviso=h("p",{class:"aviso",role:"status"});
+  var fn=h("input",{type:"text",id:"p-nombre",maxlength:"18",autocomplete:"off"});
+  var fp=h("input",{type:"number",id:"p-puntos",inputmode:"numeric",min:"0",max:String(N*200)});
+  var fo=h("input",{type:"number",id:"p-aciertos",inputmode:"numeric",min:"0",max:String(N)});
+  var lista=h("ol",{class:"rank"}), borrarTodo;
+  function titulos(i,n){return i===0?"Leyenda del Rock":i===1?"Guitar Hero":i===2?"Rockstar de la Parrilla":(i===n-1&&n>=4)?"Telonero Oficial":""}
+  function refresca(){
+    guardar(CLAVE_PODIO,P); lista.textContent="";
+    var o=ordenado();
+    if(!o.length) lista.appendChild(h("li",null,[h("span",{class:"muted",text:"Todavía no hay puntajes. Anota el primero arriba."})]));
+    o.forEach(function(r,i){
+      var t=titulos(i,o.length);
+      lista.appendChild(h("li",{class:i<3?"p"+(i+1):""},[
+        h("span",{class:"pos",text:String(i+1)}),
+        h("span",{class:"quien"},[h("strong",{text:r.n}),h("small",{text:(t?t+" · ":"")+r.ok+" aciertos"})]),
+        h("span",{class:"p",text:String(r.pts)}),
+        h("button",{class:"x",type:"button","aria-label":"Quitar a "+r.n,text:"✕",onclick:function(){P=P.filter(function(x){return x!==r});refresca()}})
+      ]));
+    });
+  }
+  function agrega(){
+    var n=fn.value.trim(), pts=parseInt(fp.value,10), ok=parseInt(fo.value,10);
+    if(n.length<2){aviso.textContent="Falta el nombre.";fn.focus();return}
+    if(!(pts>=0)||pts>N*200){aviso.textContent="El puntaje debe estar entre 0 y "+(N*200)+".";fp.focus();return}
+    if(!(ok>=0)||ok>N){aviso.textContent="Los aciertos van de 0 a "+N+".";fo.focus();return}
+    var antes=ordenado()[0];
+    P=P.filter(function(x){return x.n.toLowerCase()!==n.toLowerCase()}); P.push({n:n,pts:pts,ok:ok,t:Date.now()});
+    var ahora=ordenado()[0];
+    aviso.textContent=(antes&&ahora.n!==antes.n)?"¡Tenemos un nuevo líder! "+ahora.n+" toma la punta.":"Anotado.";
+    fn.value="";fp.value="";fo.value="";refresca();fn.focus();
+  }
+  var armado=false;
+  borrarTodo=h("button",{class:"link",type:"button",text:"Borrar todos los puntajes",onclick:function(){
+    if(!armado){armado=true;borrarTodo.textContent="Toca de nuevo para confirmar el borrado";return}
+    armado=false;borrarTodo.textContent="Borrar todos los puntajes";P=[];refresca();aviso.textContent="Podio vacío.";
+  }});
+  pinta([
+    h("div",{class:"col"},[
+      h("div",{class:"eyebrow",text:"Pantalla del anfitrión"}),
+      h("h1",{class:"fuego",style:"font-size:clamp(52px,13vw,88px)",text:"El rey de la parrilla"}),
+      h("p",{class:"muted",style:"margin:0",text:"Anota el puntaje y los aciertos que cada uno te muestre en su celular. Si empatan en puntos, gana quien tenga más aciertos."})
+    ]),
+    h("div",{class:"card col"},[
+      h("div",{class:"form3"},[
+        h("div",{class:"full"},[h("label",{for:"p-nombre",text:"Nombre"}),fn]),
+        h("div",null,[h("label",{for:"p-puntos",text:"Puntos"}),fp]),
+        h("div",null,[h("label",{for:"p-aciertos",text:"Aciertos"}),fo])
+      ]),
+      h("button",{class:"btn",type:"button",text:"Anotar",onclick:agrega}),
+      aviso
+    ]),
+    lista,
+    h("div",{class:"col"},[
+      h("button",{class:"btn sec",type:"button",text:"Coronar al ganador",onclick:function(){
+        var o=ordenado(); if(!o.length){aviso.textContent="Primero anota algún puntaje.";return}
+        aviso.textContent="🏆 "+o[0].n+" es Leyenda del Rock con "+o[0].pts+" puntos."; confeti(220); window.scrollTo(0,0);
+      }}),
+      h("div",{class:"fila",style:"justify-content:space-between"},[borrarTodo,h("a",{class:"link",href:"#jugar",text:"Ir a jugar"})])
+    ])
+  ],true);
+  refresca();
+}
+
+/* ---------- confeti propio ---------- */
+function confeti(n){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  var c=document.getElementById("confeti"), x=c.getContext("2d"); if(!x) return;
+  var W=c.width=innerWidth, H=c.height=innerHeight, col=["#e5322d","#ff7a1a","#ffc233","#f4efe6"], ps=[];
+  for(var i=0;i<n;i++) ps.push({x:W/2+(Math.random()-.5)*W*.5,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,s:5+Math.random()*7,c:col[i%4],r:Math.random()*6});
+  var t0=performance.now();
+  (function f(t){
+    x.clearRect(0,0,W,H); var vivo=false;
+    ps.forEach(function(p){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;if(p.y<H+20)vivo=true;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+    if(vivo&&t-t0<4500) requestAnimationFrame(f); else x.clearRect(0,0,W,H);
+  })(t0);
+}
+
+/* ---------- arranque ---------- */
+function ruta(){
+  if(location.hash==="#podio") return podio();
+  if(S&&S.nombre) return jugar();
+  portada();
+}
+window.addEventListener("hashchange",ruta);
+ruta();
+})();
+</script>
+</body>
+</html>
