@@ -102,6 +102,8 @@ borrador: false
 
 Cuatro días en Andalucía con base en Málaga: una ciudad de contrastes frente al mar, una caminata colgados de la roca en el Caminito del Rey, un día en Ronda y, para cerrar, la Alhambra. Cuatro lugares muy distintos entre sí, y cualquiera de ellos justificaba el desvío.
 
+Todo el tramo lo hicimos en auto.
+
 ## Málaga
 
 Recorrimos el centro a pie. Málaga es una ciudad de contrastes: la [calle Larios](https://www.google.com/maps/search/?api=1&query=Calle+Marqu%C3%A9s+de+Larios+M%C3%A1laga), peatonal, comercial y muy concurrida, llena de marcas conocidas, convive a pocas cuadras con una catedral hermosa y con los restos del Teatro Romano, a los pies de la Alcazaba. Para comer, el centro nos pareció algo caro para la calidad que ofrece.
@@ -150,6 +152,8 @@ El resto se hace caminando: el Puente Nuevo, la Plaza del Socorro, las calles bl
 
 ## La Alhambra
 
+La Alhambra se convirtió en mi favorito del viaje. Venía de conocer el Real Alcázar de Sevilla, que me había encantado, pero la Alhambra merece la pena totalmente: por sus detalles, sus jardines y el entorno.
+
 Lo primero, y lo más importante: la entrada se reserva con bastante anticipación, en la [venta oficial de entradas de la Alhambra](https://tickets.alhambra-patronato.es/). Hay distintos tipos, según los recintos y jardines que quieras recorrer. Nosotros tomamos la general, que incluye todo, con ingreso rápido, y es muy recomendable. Entramos a las 12:30 y estuvimos unas seis horas.
 
 El recinto tiene varias zonas: los Palacios Nazaríes, el Generalife con sus jardines, la Alcazaba y el Palacio de Carlos V, que cuando llegamos ya estaba cerrando. El detalle de cada una está en la [web del Patronato de la Alhambra](https://www.alhambra-patronato.es).
@@ -196,6 +200,10 @@ Buenos cócteles, buena música y un ambiente muy relajado: lo pasamos increíbl
 
 <!-- foto -->
 
+## Lo que quedó pendiente
+
+Nos faltó conocer el centro histórico de Granada. Lamentablemente no alcanzamos, y había cosas como la Catedral, la Capilla Real, el Albaicín y el Monasterio de la Cartuja.
+
 ## ¿Volvería?
 
-Sí. Me gustó mucho todo el recorrido, y en especial la Alhambra: volvería con más tiempo. No quedaron tantos pendientes.
+Sí. Me gustó mucho todo el recorrido, y en especial la Alhambra: volvería con más tiempo, también para conocer el centro de Granada.
