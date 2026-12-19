@@ -8,7 +8,7 @@ import { rinconesPublicados, viajesConRincones } from '../lib/datos';
 
 const rincones = await rinconesPublicados();
 const viajes = await viajesConRincones();
-const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada) : undefined;
+const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada, rincones[0].rincon.data.portadaRecorte) : undefined;
 const descripcion = 'Lugares a los que volvería, con mis fotos, un mapa y lo que recuerdo de cada uno.';
 // Ficha del blog para buscadores.
 const datos = {

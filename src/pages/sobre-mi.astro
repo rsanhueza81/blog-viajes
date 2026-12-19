@@ -8,7 +8,7 @@ import mochila from '../assets/sobre-mi/mochila-ilustracion.jpg';
 
 // Sin retrato por ahora: al compartir se usa la portada del rincón más reciente, como en la portada.
 const rincones = await rinconesPublicados();
-const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada) : undefined;
+const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada, rincones[0].rincon.data.portadaRecorte) : undefined;
 ---
 
 <Base imagen={og} titulo="Sobre mí" descripcion="Soy Roberto, valdiviano radicado en Santiago de Chile. Aquí junto los rincones a los que volvería.">

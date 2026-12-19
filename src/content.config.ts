@@ -33,6 +33,8 @@ const rincones = defineCollection({
       portadaAlt: z.string().default(''),
       // Lugar de la portada (nombre de uno de los `lugares`), opcional.
       portadaLugar: z.string().optional(),
+      // Qué parte de la portada conservar en la imagen al compartir (1200x630). Útil si es vertical.
+      portadaRecorte: z.enum(['center', 'top', 'bottom']).default('center'),
       // Lugares específicos del rincón, en el orden del recorrido: forman el mapa.
       lugares: z
         .array(

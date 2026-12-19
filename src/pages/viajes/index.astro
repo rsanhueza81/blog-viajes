@@ -6,7 +6,7 @@ import { imagenCompartir } from '../../lib/compartir';
 
 const viajes = await viajesConRincones();
 const ultimo = viajes[0]?.rincones.at(-1)?.rincon;
-const og = ultimo ? await imagenCompartir(ultimo.data.portada) : undefined;
+const og = ultimo ? await imagenCompartir(ultimo.data.portada, ultimo.data.portadaRecorte) : undefined;
 ---
 
 <Base tema="arena" imagen={og} titulo="Viajes" descripcion="Todos los viajes, cada uno con sus rincones">

@@ -33,7 +33,7 @@ const n = delViaje.findIndex((r) => r.rincon.id === rincon.id);
 const anterior = delViaje[n - 1]?.rincon;
 const siguiente = delViaje[n + 1]?.rincon;
 const pais = rincon.data.pais ?? viaje.data.pais;
-const og = await imagenCompartir(rincon.data.portada);
+const og = await imagenCompartir(rincon.data.portada, rincon.data.portadaRecorte);
 // Un título con una palabra muy larga (ej. "Queenstown") no cabe en celular con el tamaño normal.
 const palabraMasLarga = Math.max(...rincon.data.nombre.split(/\s+/).map((p) => p.length));
 const tituloLargo = palabraMasLarga >= 10;
