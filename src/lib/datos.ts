@@ -44,7 +44,11 @@ export function lugarYMes({ rincon, viaje }: RinconConViaje): string {
   return pais ? `${pais}, ${mes}` : mayuscula(mes);
 }
 
-/** Rincones publicados con su viaje, del más nuevo al más antiguo. */
+// Día en que el rincón salió en el blog; si no lo tiene, la fecha del viaje.
+const diaPublicado = (r: Rincon) => (r.data.publicado ?? r.data.fecha).valueOf();
+
+/** Rincones publicados con su viaje: primero el último que se publicó en el blog
+ *  (no el del viaje más reciente). Si empatan, primero el del viaje más nuevo. */
 export async function rinconesPublicados(): Promise<RinconConViaje[]> {
   const [todos, viajes] = await Promise.all([
     getCollection('rincones', (r) => import.meta.env.DEV || !r.data.borrador),
@@ -53,7 +57,11 @@ export async function rinconesPublicados(): Promise<RinconConViaje[]> {
   const porId = new Map(viajes.map((v) => [v.id, v]));
   return todos
     .map((rincon) => ({ rincon, viaje: porId.get(rincon.data.viaje.id)! }))
-    .sort((a, b) => b.rincon.data.fecha.valueOf() - a.rincon.data.fecha.valueOf());
+    .sort(
+      (a, b) =>
+        diaPublicado(b.rincon) - diaPublicado(a.rincon) ||
+        b.rincon.data.fecha.valueOf() - a.rincon.data.fecha.valueOf()
+    );
 }
 
 /** Viajes con sus rincones en orden cronológico; el viaje más reciente primero. */
