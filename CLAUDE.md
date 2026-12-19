@@ -107,7 +107,7 @@ resumen: Una o dos frases para buscadores y redes.
 portada: ./portada.jpg
 portadaAlt: Descripción breve de la foto principal
 portadaLugar: Seljalandsfoss      # opcional, uno de los nombres de `lugares`
-portadaRecorte: top               # opcional (center, top o bottom): qué parte de la portada queda en la imagen al compartir; útil si es vertical
+portadaRecorte: top               # opcional (center, top o bottom): qué parte de la portada queda en la imagen al compartir y en el mosaico de la portada del blog; útil si es vertical
 lugares:                          # opcional; en el orden del recorrido, arman el mapa
   - nombre: Seljalandsfoss
     coordenadas: [63.6156, -19.9886]   # [latitud, longitud]

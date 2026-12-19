@@ -52,6 +52,7 @@ const patron = tamanos(rincones.length);
               widths={tamano === 'completa' ? [800, 1400, 2000] : grande ? [700, 1100, 1600] : [500, 800, 1100]}
               sizes={tamano === 'completa' ? '(max-width: 85rem) 100vw, 85rem' : grande ? '(max-width: 48rem) 100vw, 50vw' : '(max-width: 48rem) 50vw, 25vw'}
               loading={i < 3 ? 'eager' : 'lazy'}
+              style={item.rincon.data.portadaRecorte !== 'center' ? `object-position: center ${item.rincon.data.portadaRecorte}` : undefined}
             />
             <span class="tile__texto">
               <span class="tile__nombre semiancho">{item.rincon.data.nombre}</span>
