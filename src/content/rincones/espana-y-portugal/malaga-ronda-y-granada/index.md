@@ -188,6 +188,8 @@ El [Museo Picasso Málaga](https://www.museopicassomalaga.org) tiene una colecci
 
 Cuando fuimos había además una exposición temporal de María Blanchard, pintora española contemporánea de Picasso, que nos llamó la atención.
 
+La historia del museo y más obras están en la página del [Museo Picasso Málaga en la sección Museos](/museos/museo-picasso-malaga/).
+
 <!-- foto -->
 
 ## Una anécdota
