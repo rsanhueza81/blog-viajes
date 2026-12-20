@@ -204,6 +204,8 @@ const tamanos = {
   .tramo--ancha img {
     max-height: 80vh;
     object-fit: cover;
+    /* si hay que recortar, se recorta de arriba: abajo va la marca de autor */
+    object-position: center bottom;
   }
 
   /* Foto del ancho de la columna de texto */
@@ -224,6 +226,8 @@ const tamanos = {
   .tramo--par img {
     aspect-ratio: 4 / 5;
     object-fit: cover;
+    /* si hay que recortar, se recorta de arriba: abajo va la marca de autor */
+    object-position: center bottom;
   }
 
   /* Foto al lado del texto: flota a la derecha de la columna, sobresaliendo hacia el margen,
@@ -237,6 +241,8 @@ const tamanos = {
   .tramo--lado img {
     max-height: 85vh;
     object-fit: cover;
+    /* si hay que recortar, se recorta de arriba: abajo va la marca de autor */
+    object-position: center bottom;
   }
 
   @media (max-width: 56rem) {
