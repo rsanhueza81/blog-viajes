@@ -91,6 +91,11 @@ descripcion: Una línea sobre el viaje.   # opcional
 1. Preparar las fotos SIEMPRE con el script, nunca subir las originales del celular:
    `node scripts/preparar-fotos.mjs src/content/rincones/<viaje>/<rincon> foto1.jpg foto2.jpg ...`
    Endereza, achica a 2400 px y borra los metadatos, incluida la ubicación GPS.
+   También les pone la marca de autor: un cerro con sol y las iniciales RST, chica, en la esquina
+   inferior derecha (`scripts/marca.mjs`). El color sale solo: blanca con sombra, o gris oscuro si esa
+   esquina de la foto es muy clara. Con `--sin-marca` no la pone: usarlo en fotos de obras de otros
+   (ej. los cuadros del Museo Picasso). Las fotos publicadas antes de la marca se marcaron con
+   `scripts/marcar-publicadas.mjs`, que anota las ya marcadas en `scripts/marca/marcadas.json`.
    El repo es público, así que esto no es opcional.
    Si vienen en HEIC (iPhone), sharp no las lee: convertirlas antes a JPEG con
    `pip install pillow-heif` y Pillow, y después pasarlas por el script.
