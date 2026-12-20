@@ -1,0 +1,122 @@
+---
+// Sección Museos: una página por museo, para quien quiere profundizar más que en el rincón.
+// Para agregar uno: crear su página en esta carpeta, sus fotos en src/assets/museos/<id>/
+// (preparadas con --sin-marca si son obras de otros) y sumarlo a la lista de abajo y al sitemap.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/datos';
+import { imagenCompartir } from '../../lib/compartir';
+
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../../assets/museos/*/*.jpg', { eager: true });
+const foto = (ruta: string) => {
+  const k = Object.keys(fotos).find((r) => r.endsWith(ruta));
+  if (!k) throw new Error(`Falta la foto ${ruta}`);
+  return fotos[k].default;
+};
+
+const museos = [
+  {
+    id: 'museo-picasso-malaga',
+    nombre: 'Museo Picasso Málaga',
+    donde: 'Málaga, España',
+    resumen:
+      'La historia del museo, cuatro obras para detenerse y una selección de la colección, más la muestra de María Blanchard.',
+    portada: foto('museo-picasso-malaga/16-jacqueline-sentada.jpg'),
+    alt: 'Jacqueline sentada, de Pablo Picasso',
+  },
+];
+
+const og = await imagenCompartir(museos[0].portada, 'top');
+---
+
+<Base tema="arena" imagen={og} titulo="Museos" descripcion="Los museos de mis viajes, para quien quiere profundizar: historia, obras y cómo llegar.">
+  <div class="contenedor">
+    <h1 class="titular ancho">Museos</h1>
+    <ul class="museos">
+      {museos.map((m) => (
+        <li class="museo">
+          <a class="museo__foto" href={url(`museos/${m.id}`)} tabindex="-1" aria-hidden="true">
+            <Image src={m.portada} alt="" widths={[400, 700]} sizes="(max-width: 48rem) 100vw, 22rem" loading="lazy" />
+          </a>
+          <div>
+            <h2 class="museo__nombre semiancho"><a href={url(`museos/${m.id}`)}>{m.nombre}</a></h2>
+            <p class="museo__meta">{m.donde}</p>
+            <p class="museo__desc">{m.resumen}</p>
+            <p class="museo__ver"><a href={url(`museos/${m.id}`)}>Ver el museo →</a></p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .titular {
+    margin: 3.5rem 0 3.5rem;
+    font-size: clamp(2.75rem, 7vw, 6.5rem);
+    line-height: 0.92;
+  }
+  .museos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+  .museo {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+  .museo__foto :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top;
+    background: var(--fondo-2);
+  }
+  .museo__nombre {
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .museo__nombre a {
+    text-decoration: none;
+  }
+  .museo__nombre a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .museo__meta {
+    margin: 0.5rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+  }
+  .museo__desc {
+    margin: 0.75rem 0 0;
+    max-width: 34rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--texto-cuerpo);
+  }
+  .museo__ver {
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .museo__ver a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 48rem) {
+    .museo {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+</style>

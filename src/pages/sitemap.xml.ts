@@ -18,6 +18,8 @@ export const GET: APIRoute = async ({ site }) => {
     })),
     { ruta: url('viajes'), fecha: ultimo },
     ...viajes.map(({ viaje }) => ({ ruta: urlViaje(viaje) })),
+    { ruta: url('museos') },
+    { ruta: url('museos/museo-picasso-malaga') },
     { ruta: url('sobre-mi') },
   ];
 

@@ -71,6 +71,14 @@ bajo el título, van los años del primer al último viaje.
   `favicon-32.png` y `favicon-64.png`. Si se cambia, subir `versionIcono` en `Base.astro` para que
   los navegadores no sigan mostrando el guardado. El de la pantalla del celular (`apple-touch-icon.png`) es el dibujo
   sin letras sobre un cuadrado azul Pizarra.
+- Sección **Museos** (en el menú, entre Viajes y Sobre mí): una página por museo para quien quiere
+  profundizar más que en el rincón. La lista está en `src/pages/museos/index.astro` y cada museo es
+  una página propia en esa carpeta (primer caso: `museo-picasso-malaga.astro`), con una descripción,
+  cómo llegar con coordenadas, unas pocas obras destacadas con texto y una grilla con el resto. Sus
+  fotos van en `src/assets/museos/<id>/`, recortadas al interior del cuadro (sin marco) y preparadas
+  con `--sin-marca`, porque son obras de otros. Para agregar un museo: crear su página, sumarlo a la
+  lista del índice y a `src/pages/sitemap.xml.ts`. Los nombres y fechas de las obras salen de las
+  cartelas fotografiadas o de la web del museo, nunca de memoria.
 - Nombre, bajada y autor del blog: `src/config.ts`.
 - Dominio y ruta base: `astro.config.mjs` (`SITE` y `BASE`).
 

@@ -24,6 +24,7 @@ const tituloPagina = titulo ? `${titulo} | ${SITIO.titulo}` : `${SITIO.titulo}: 
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const ruta = Astro.url.pathname;
 const enViajes = ruta.startsWith(url('viajes'));
+const enMuseos = ruta.startsWith(url('museos'));
 const enSobreMi = ruta.startsWith(url('sobre-mi'));
 const enInicio = ruta === url();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -77,6 +78,7 @@ const versionIcono = '2';
       <nav aria-label="Principal">
         <a href={url()} aria-current={enInicio ? 'page' : undefined}>Rincones</a>
         <a href={url('viajes')} aria-current={enViajes ? 'page' : undefined}>Viajes</a>
+        <a href={url('museos')} aria-current={enMuseos ? 'page' : undefined}>Museos</a>
         <a href={url('sobre-mi')} aria-current={enSobreMi ? 'page' : undefined}>Sobre mí</a>
       </nav>
     </header>
@@ -123,7 +125,8 @@ const versionIcono = '2';
   }
   nav {
     display: flex;
-    gap: 1.75rem;
+    /* Con cuatro secciones, en celulares angostos el espacio se achica para que quepan en una línea. */
+    gap: clamp(1.1rem, 5.5vw, 1.75rem);
     font-size: 0.9375rem;
     font-weight: 500;
   }

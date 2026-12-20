@@ -1,0 +1,320 @@
+---
+// Página de museo: una descripción corta y la selección de obras, para quien quiere profundizar.
+// Las fotos de obras van sin marca de autor (scripts/preparar-fotos.mjs --sin-marca).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { imagenCompartir } from '../../lib/compartir';
+import { urlGoogleMaps } from '../../lib/lugares';
+import { url } from '../../lib/datos';
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/museos/museo-picasso-malaga/*.jpg', { eager: true });
+const foto = (n: string) => {
+  const k = Object.keys(archivos).find((r) => r.includes(`/${n}-`));
+  if (!k) throw new Error(`Falta la foto ${n}`);
+  return archivos[k].default;
+};
+
+const picasso = [
+  ['02', 'Partitura musical y guitarra', 'París, 19 de abril de 1921'],
+  ['07', 'Mujer', 'Cannes, verano de 1927'],
+  ['08', 'Mujer en un sillón rojo', 'París, 25 de diciembre de 1931'],
+  ['09', 'Mujer con follaje', 'Boisgeloup, 1934. Yeso barnizado'],
+  ['11', 'Mujer sentada', 'París, 10 de octubre de 1943'],
+  ['12', 'Naturaleza muerta con jarra, vaso y naranja', 'París, 19 de julio de 1944'],
+  ['14', 'Naturaleza muerta con cráneo y tres erizos', 'París, 6 de enero de 1947'],
+  ['15', 'Gallo y cuchillo sobre una mesa', 'París, 21 de febrero de 1947'],
+  ['17', 'Desnudo acostado y gato', 'Mougins, 1964'],
+].map(([n, titulo, dato]) => ({ img: foto(n), titulo, dato, autor: 'Pablo Picasso' }));
+
+const blanchard = [
+  ['18', 'Bretona', '1910'],
+  ['19', 'La comulgante', '1914'],
+  ['20', 'La dama del abanico', '1913–1916'],
+].map(([n, titulo, dato]) => ({ img: foto(n), titulo, dato, autor: 'María Blanchard' }));
+
+const mapa = urlGoogleMaps(36.7217, -4.4183);
+const og = await imagenCompartir(foto('16'), 'top');
+const rincon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/espana-y-portugal/malaga-ronda-y-granada/`;
+---
+
+<Base tema="arena" imagen={og} titulo="Museo Picasso Málaga" descripcion="Una selección de lo que vimos en el Museo Picasso Málaga, ordenada por año, y la muestra de María Blanchard.">
+  <div class="contenedor">
+    <p class="antetitulo"><a href={url('museos')}>Museos</a> · <a href={rincon}>Málaga, Ronda y Granada</a></p>
+    <h1 class="titular ancho">Museo Picasso Málaga</h1>
+    <div class="prosa prosa--inicio intro">
+      <p>
+        La colección del Museo Picasso Málaga es variada, con obras de sus distintas épocas, y el recorrido es
+        tranquilo y sin tanta gente. Cuando fuimos había además una exposición temporal de María Blanchard, pintora
+        española contemporánea de Picasso, que nos llamó la atención.
+      </p>
+    </div>
+
+    <h2 class="seccion semiancho">El museo</h2>
+    <div class="prosa intro">
+      <p>
+        Abrió en octubre de 2003 en el Palacio de Buenavista, un palacio del siglo XVI en pleno centro histórico de
+        Málaga. Picasso quería que su obra se pudiera ver en la ciudad donde nació, y eso se cumplió treinta años
+        después de su muerte gracias a su nuera, Christine Ruiz-Picasso, y a su nieto Bernard, que donaron más de
+        200 obras. Son piezas que se habían quedado en la familia.
+      </p>
+    </div>
+
+    <h2 class="seccion semiancho">Cómo llegar</h2>
+    <div class="prosa intro">
+      <p>
+        Está en el Palacio de Buenavista, calle San Agustín 8, en el centro histórico de Málaga. Nosotros llegamos
+        caminando, como parte del recorrido por el centro.
+      </p>
+      <p class="llegar">
+        Coordenadas: 36.7217, -4.4183 · <a href={mapa}>Ver en Google Maps</a>
+      </p>
+    </div>
+
+    <h2 class="seccion semiancho">Quién fue Picasso</h2>
+    <div class="prosa intro">
+      <p>
+        Pablo Ruiz Picasso nació en Málaga en 1881 y murió en Mougins, en el sur de Francia, en 1973. Se fue de la
+        ciudad siendo niño y casi toda su carrera la hizo en Francia. Es uno de los creadores del cubismo y el autor
+        del Guernica. Al recorrer el museo se nota cuánto cambió de estilo a lo largo de su vida: de una sala a
+        otra parece otro pintor.
+      </p>
+    </div>
+
+    <h2 class="seccion semiancho">Cuatro obras para detenerse</h2>
+    <div class="prosa intro">
+      <p>Cuatro momentos de Picasso, en orden. Cuesta creer que sean del mismo pintor.</p>
+    </div>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('01')} alt="Mujer desnuda de pie, de Pablo Picasso" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Mujer desnuda de pie</h3>
+        <p class="dato">Cadaqués o París, 1910</p>
+        <p>
+          Es de 1910, en pleno cubismo. Picasso empezó esta serie de desnudos de pie en julio de ese año en Cadaqués y la siguió al volver a París. Esta es un boceto pequeño al óleo: el cuerpo está descompuesto en planos y líneas, casi sin color, y hay que mirar un rato para encontrar a la mujer.
+        </p>
+      </div>
+    </div>
+    <div class="destacada destacada--inversa">
+      <figure>
+        <Image src={foto('05')} alt="Las tres Gracias, de Pablo Picasso" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Las tres Gracias</h3>
+        <p class="dato">París, 1923</p>
+        <p>
+          Trece años después pintaba así: tres figuras de cuerpo entero, casi como estatuas, sobre un tema de la Antigüedad clásica. Es de su etapa clásica y una de las obras más conocidas del museo, que la ha prestado a otras exposiciones, como «Picasso/Chanel» en el Thyssen de Madrid en 2022.
+        </p>
+        <p>
+          Está pintada en grises, casi sin color.
+        </p>
+      </div>
+    </div>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('10')} alt="Mujer con los brazos levantados, de Pablo Picasso" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Mujer con los brazos levantados</h3>
+        <p class="dato">París, 1936</p>
+        <p>
+          Es de 1936, el año en que Picasso empezó su relación con Dora Maar, una fotógrafa cercana al grupo surrealista. Es también la imagen que el propio museo usa en la portada del folleto de su colección, y una de las más coloridas de esta selección.
+        </p>
+      </div>
+    </div>
+    <div class="destacada destacada--inversa">
+      <figure>
+        <Image src={foto('16')} alt="Jacqueline sentada, de Pablo Picasso" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Jacqueline sentada</h3>
+        <p class="dato">París, 8 de octubre de 1954</p>
+        <p>
+          Jacqueline Roque fue la última compañera de Picasso. Se conocieron en 1954 en un taller de cerámica en Vallauris y él empezó a pintarla casi de inmediato. Este cuadro es de octubre de ese año, parte de una serie que hizo en pocos días en su taller de París.
+        </p>
+        <p>
+          Ella está sentada, abrazándose las rodillas, y la cara mezcla el perfil con la vista de frente. El fondo son tres zonas de colores primarios: azul arriba, amarillo al medio y rojo abajo.
+        </p>
+      </div>
+    </div>
+
+    <h2 class="seccion semiancho">La colección</h2>
+    <div class="obras">
+      {picasso.map((o) => (
+        <figure class="obra">
+          <Image src={o.img} alt={`${o.titulo}, de ${o.autor}`} widths={[400, 700, 1000]} sizes="(max-width: 48rem) 100vw, (max-width: 75rem) 50vw, 26rem" loading="lazy" />
+          <figcaption>
+            <strong>{o.titulo}</strong>
+            <span>{o.dato}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <h2 class="seccion semiancho">María Blanchard</h2>
+    <div class="prosa intro">
+      <p>
+        María Blanchard nació en Santander en 1881, el mismo año que Picasso, y murió en París en 1932. Llegó a París
+        en 1909, se hizo muy amiga de Juan Gris y pintó cubismo durante varios años, para después volver a una
+        pintura de figuras.
+      </p>
+      <p>
+        La muestra que vimos, «María Blanchard. Pintora a pesar del cubismo», reunía 85 obras. De las tres que
+        dejo aquí, La comulgante es la más conocida: la pintó hacia 1914, la expuso en París en 1921 y se considera
+        el cuadro que marcó el giro en su carrera.
+      </p>
+    </div>
+    <div class="obras">
+      {blanchard.map((o) => (
+        <figure class="obra">
+          <Image src={o.img} alt={`${o.titulo}, de ${o.autor}`} widths={[400, 700, 1000]} sizes="(max-width: 48rem) 100vw, (max-width: 75rem) 50vw, 26rem" loading="lazy" />
+          <figcaption>
+            <strong>{o.titulo}</strong>
+            <span>{o.dato}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <p class="fuentes">
+      Todas las fotos de esta página las tomamos nosotros durante la visita, en junio de 2024.
+    </p>
+    <p class="fuentes fuentes--segunda">
+      Los datos del museo y de las obras salen del
+      <a href="https://www.museopicassomalaga.org">Museo Picasso Málaga</a> y de la prensa de la muestra de María Blanchard.
+    </p>
+    <p class="volver"><a href={rincon}>← Volver al rincón Málaga, Ronda y Granada</a></p>
+  </div>
+</Base>
+
+<style>
+  .antetitulo {
+    margin: 3rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+  }
+  .antetitulo a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  .titular {
+    margin: 0.75rem 0 2.5rem;
+    font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+    line-height: 0.95;
+  }
+  .intro {
+    max-width: var(--ancho-texto);
+  }
+  .seccion {
+    margin: 4rem 0 1.5rem;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+  .obras {
+    columns: 3;
+    column-gap: 2rem;
+  }
+  .obra {
+    break-inside: avoid;
+    margin: 0 0 2.25rem;
+  }
+  .obra :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .obra figcaption {
+    margin-top: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .obra figcaption span {
+    color: var(--texto-suave);
+  }
+  .destacada {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    margin: 0 0 3rem;
+  }
+  .destacada--inversa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  }
+  .destacada--inversa figure {
+    order: 2;
+  }
+  .destacada figure {
+    margin: 0;
+  }
+  .destacada :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .destacada h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .destacada .dato {
+    margin: 0.35rem 0 1rem;
+    font-family: var(--fuente);
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+    text-align: left;
+  }
+  .fuentes {
+    margin: 3rem 0 0;
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  .fuentes--segunda {
+    margin-top: 0.5rem;
+  }
+  .llegar {
+    font-family: var(--fuente);
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+  .llegar a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  .fuentes a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 48rem) {
+    .destacada,
+    .destacada--inversa {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .destacada--inversa figure {
+      order: 0;
+    }
+  }
+  .volver {
+    margin: 1.5rem 0 1rem;
+    font-weight: 600;
+  }
+  .volver a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 75rem) {
+    .obras {
+      columns: 2;
+    }
+  }
+  @media (max-width: 48rem) {
+    .obras {
+      columns: 1;
+    }
+  }
+</style>
