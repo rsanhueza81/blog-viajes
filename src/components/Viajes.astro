@@ -7,9 +7,11 @@ import { cuantos, rangoViaje, urlViaje, type RinconConViaje, type Viaje } from '
 interface Props {
   viajes: { viaje: Viaje; rincones: RinconConViaje[] }[];
   nivel?: 'h2' | 'h3';
+  /** Muestra la descripción de cada viaje. Solo en la sección Viajes; en la portada no va. */
+  conDescripcion?: boolean;
 }
 
-const { viajes, nivel = 'h3' } = Astro.props;
+const { viajes, nivel = 'h3', conDescripcion = false } = Astro.props;
 const Titulo = nivel;
 ---
 
@@ -24,7 +26,7 @@ const Titulo = nivel;
           <p class="viaje__meta">
             {rangoViaje(viaje)}, {cuantos(rincones.length)}
           </p>
-          {viaje.data.descripcion && <p class="viaje__desc">{viaje.data.descripcion}</p>}
+          {conDescripcion && viaje.data.descripcion && <p class="viaje__desc">{viaje.data.descripcion}</p>}
           <p class="viaje__ver">
             <a href={urlViaje(viaje)}>Ver los rincones de este viaje →</a>
           </p>
