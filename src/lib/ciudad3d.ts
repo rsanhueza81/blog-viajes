@@ -48,6 +48,13 @@ const PALETA = {
   },
 } as const;
 
+// Desde qué acercamiento se ven los edificios.
+const CERCA = 12.3;
+// Los edificios se piden dos niveles más finos que el resto del mapa (512 / 4 = 128 px por tesela),
+// para que lo lejano también tenga volumen y no solo lo que está en primer plano.
+const FINO = 4;
+// Manhattan y sus orillas: tope para no bajar edificios que casi no se ven.
+const ZONA = [-74.06, 40.68, -73.915, 40.825];
 const RUMBO = 29; // Las avenidas de Manhattan quedan verticales
 const M_LAT = 111320;
 
@@ -131,21 +138,20 @@ function estilo(lugares: LugarCiudad[], e: Estado) {
   const visible = ['!=', ['coalesce', ['get', 'hide_3d'], false], true];
   const alto = ['coalesce', ['get', 'render_height'], 8];
   const piso = ['coalesce', ['get', 'render_min_height'], 0];
-  // Los edificios crecen desde el suelo al acercarse. En vista plana quedan como siluetas.
-  const crecer = (v: unknown) => (e.volumen ? ['interpolate', ['linear'], ['zoom'], 12.9, 0, 13.7, v] : 0.5);
-  const base = (v: unknown) => (e.volumen ? ['interpolate', ['linear'], ['zoom'], 12.9, 0, 13.7, v] : 0);
+  // Los edificios aparecen de a poco al acercarse. En vista plana quedan como siluetas.
+  const aparecer = (hasta: number) => ['interpolate', ['linear'], ['zoom'], CERCA, 0, CERCA + 0.6, hasta];
   const bloques = (id: string, filtro: unknown, color: unknown, opacidad = 1) => ({
     id,
     type: 'fill-extrusion',
-    source: mapa,
+    source: 'bloques',
     'source-layer': 'building',
-    minzoom: 13,
+    minzoom: CERCA,
     filter: ['all', visible, filtro],
     paint: {
       'fill-extrusion-color': color,
-      'fill-extrusion-base': base(piso),
-      'fill-extrusion-height': crecer(alto),
-      'fill-extrusion-opacity': opacidad,
+      'fill-extrusion-base': e.volumen ? piso : 0,
+      'fill-extrusion-height': e.volumen ? alto : 0.5,
+      'fill-extrusion-opacity': aparecer(opacidad),
     },
   });
   const via = (id: string, clases: string[], minzoom: number, color: string, ancho: [number, number], extra = {}) => ({
@@ -173,6 +179,9 @@ function estilo(lugares: LugarCiudad[], e: Estado) {
         attribution:
           '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       },
+      // Los edificios van en una fuente aparte, solo con el nivel de detalle 14. En el 13 vienen fundidos
+      // por manzana y sin altura: se veían planos y pintados como si fueran un edificio de referencia.
+      bloques: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', minzoom: 14, maxzoom: 14, bounds: ZONA },
       parque: { type: 'geojson', data: parque },
       figuras: { type: 'geojson', data: figuras },
       haces: { type: 'geojson', data: haces },
@@ -201,7 +210,7 @@ function estilo(lugares: LugarCiudad[], e: Estado) {
       via('avenidas', grandes, 9, p.avenida, [0.7, 9], { 'line-opacity': 0.9 }),
       // Los nombres de calles van bajo los edificios, como pintados en el suelo.
       { id: 'nombres', type: 'symbol', source: mapa, 'source-layer': 'transportation_name', minzoom: 14.8, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': p.texto, 'text-halo-color': p.bordeTexto, 'text-halo-width': 1.4 } },
-      { id: 'sombra', type: 'fill', source: mapa, 'source-layer': 'building', minzoom: 13.4, paint: { 'fill-color': p.sombra, 'fill-opacity': e.volumen ? p.sombraOp : 0, 'fill-antialias': false, 'fill-translate-anchor': 'map', 'fill-translate': ['interpolate', ['exponential', 1.7], ['zoom'], 13, ['literal', [1.5, -1]], 17, ['literal', [16, -10]]] } },
+      { id: 'sombra', type: 'fill', source: 'bloques', 'source-layer': 'building', minzoom: 13.4, paint: { 'fill-color': p.sombra, 'fill-opacity': e.volumen ? p.sombraOp : 0, 'fill-antialias': false, 'fill-translate-anchor': 'map', 'fill-translate': ['interpolate', ['exponential', 1.7], ['zoom'], 13, ['literal', [1.5 / FINO, -1 / FINO]], 17, ['literal', [16 / FINO, -10 / FINO]]] } },
       { id: 'brillo', type: 'circle', source: 'puntos', paint: { 'circle-color': p.brillo, 'circle-blur': 1, 'circle-opacity': p.brilloOp, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map', 'circle-radius': ['interpolate', ['exponential', 1.8], ['zoom'], 11, 16, 17, 230] } },
       // Los destacados van antes que el resto, para que se vean a través de los vecinos cuando estos se aclaran.
       ...conEdificio.map((l) => bloques(`b-${l.id}`, cerca(l), l.referencia ? p.referencia : p.lugar)),
@@ -283,6 +292,16 @@ export function crearCiudad(
   });
   m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
+  m.on('style.load', () => {
+    const f = m.getSource('bloques');
+    if (!f) return;
+    Object.assign(f, {
+      tileSize: 512 / FINO,
+      // Con el mapa inclinado: detalle completo hasta 3,6 veces la distancia al centro; más allá lo tapa la bruma.
+      calculateTileZoom: (_zoom: number, plano: number, alto: number, centro: number) => (Math.hypot(plano, alto) < centro * 3.6 ? 14 : 0),
+    });
+  });
+
   // Bruma: un velo del color del cielo sobre lo lejano. Va sobre el dibujo y bajo los puntos.
   const bruma = document.createElement('div');
   bruma.className = 'bruma';
@@ -326,7 +345,7 @@ export function crearCiudad(
       marca.setOffset([x1 - x0, y1 - y0]);
     });
     bruma.style.opacity = String(Math.min(1, Math.max(0, (m.getPitch() - 30) / 30)));
-    caja.classList.toggle('cerca', m.getZoom() > 13.2);
+    caja.classList.toggle('cerca', m.getZoom() > CERCA + 0.5);
   };
   m.on('move', acomodar);
   m.on('resize', acomodar);
