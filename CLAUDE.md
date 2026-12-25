@@ -88,6 +88,11 @@ bajo el título, van los años del primer al último viaje.
   - Lo propio de cada ciudad: `src/lib/ciudades/<ciudad>.ts` (lugares en el orden del rincón, límites, giro, figuras) y
     `<ciudad>-rutas.json` (tramos a pie, los arma `scripts/rutas-ciudad.mjs`). Formato en `tipos.ts`; piezas para
     figuras hechas a mano en `figuras.ts`. Si falta un tramo o una foto, el build falla y dice cuál.
+  - Monumentos en 3D hechos en Blender (`modelos` en la escena de la ciudad): archivo `.glb` en `src/assets/modelos/`,
+    en metros y solo con formas; los colores de noche y de día salen de `src/lib/modelos3d.ts` según el nombre de cada
+    pieza. Se bajan después del mapa y esconden los bloques de su `planta`; si fallan, quedan los bloques de siempre.
+    `mira` en el lugar es el giro para que se vea la fachada. El primero es The Met (129 KB): alturas, techos y parte de
+    atrás son aproximados. Se arma con `scripts/modelos/met.py` (Blender como módulo de Python). Meta: menos de 300 KB.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`.
   - La portada de cada ciudad es siempre una captura de su propio mapa, de noche, sin puntos ni botones, y en la misma
     proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.

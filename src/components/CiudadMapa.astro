@@ -15,7 +15,7 @@ const { lugares, caminos, escena, ejemplo = false } = ciudad;
 
 // Errores que conviene ver al compilar y no en el celular del lector.
 const ids = new Set(lugares.map((l) => l.id));
-[...escena.areas, ...escena.figuras].forEach((x) => {
+[...escena.areas, ...escena.figuras, ...(escena.modelos ?? [])].forEach((x) => {
   if (!ids.has(x.lugar)) throw new Error(`${ciudad.nombre}: hay un área o figura de "${x.lugar}", que no está en lugares.`);
 });
 recorrido.forEach((a, i) => {

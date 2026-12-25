@@ -23,8 +23,23 @@ export type LugarCiudad = {
   embarque?: { punto: [number, number]; nombre: string };
   // Está dentro de otro lugar: no se ofrecen uno al otro como "lo más cerca".
   dentroDe?: string;
+  // Hacia dónde mirar al abrirlo, en grados, si su fachada no se ve con el giro de la ciudad.
+  mira?: number;
   // Puntos dentro del edificio: los bloques que quedan a menos de `radio` metros se destacan.
   edificio?: { puntos: [number, number][]; radio: number };
+};
+
+/** Un monumento modelado en Blender que reemplaza a los bloques simples del mapa. */
+export type Modelo = {
+  lugar: string;
+  archivo: string;
+  // Dónde va el origen del modelo (el centro de su frente) y hacia dónde corre ese frente, en grados.
+  punto: [number, number];
+  rumbo: number;
+  // Contorno del edificio, en metros desde el origen: [a lo largo del frente, hacia el fondo].
+  // Ahí se esconden los bloques del mapa, y tocarlo abre la ficha.
+  planta: [number, number][];
+  alto: number;
 };
 
 /** Lo propio de cada ciudad para dibujar el mapa. */
@@ -38,6 +53,7 @@ export type Escena = {
   // Parques o plazas que se pintan enteros. Tocarlos abre la ficha de `lugar`.
   areas: { lugar: string; borde: number[][] }[];
   figuras: Figura[];
+  modelos?: Modelo[];
 };
 
 export type Modo = 'noche' | 'dia';
@@ -71,15 +87,26 @@ const coleccion = (features: unknown[]) => ({ type: 'FeatureCollection' as const
 /** Trazado de un tramo: por las calles y, si corresponde, en ferry. */
 export type Tramo = { calle: number[][]; ferry: number[][] };
 
-type Estado = { modo: Modo; aclarar: boolean; tramo: Tramo[] };
+// `listos`: modelos ya cargados. Mientras no llegan (o si fallan) se ven los bloques de siempre.
+type Estado = { modo: Modo; aclarar: boolean; tramo: Tramo[]; listos: Set<Modelo> };
+
+/** Contorno de un modelo en [lon, lat]. */
+function enMapa({ punto: [lon, lat], rumbo, planta }: Modelo) {
+  const a = (rumbo * Math.PI) / 180;
+  const mLat = 111320;
+  const mLon = mLat * Math.cos((lat * Math.PI) / 180);
+  return [...planta, planta[0]].map(([x, y]) => [lon + (x * Math.sin(a) - y * Math.cos(a)) / mLon, lat + (x * Math.cos(a) + y * Math.sin(a)) / mLat]);
+}
 
 function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
   const p = PALETA[e.modo];
   const mapa = 'openmaptiles';
-  const conEdificio = lugares.filter((l) => l.edificio);
+  const modelos = [...e.listos];
+  const conEdificio = lugares.filter((l) => l.edificio && !modelos.some((x) => x.lugar === l.id));
+  const plantas = modelos.map((x) => ({ type: 'Polygon', coordinates: [enMapa(x)] }));
   // Un bloque pertenece a un lugar si está pegado a alguno de sus puntos.
   const cerca = (l: LugarCiudad) => ['<', ['distance', { type: 'MultiPoint', coordinates: l.edificio!.puntos }], l.edificio!.radio];
-  const visible = ['!=', ['coalesce', ['get', 'hide_3d'], false], true];
+  const visible = ['all', ['!=', ['coalesce', ['get', 'hide_3d'], false], true], ...plantas.map((g) => ['>', ['distance', g], 0])];
   const alto = ['coalesce', ['get', 'render_height'], 8];
   const piso = ['coalesce', ['get', 'render_min_height'], 0];
   // Los edificios aparecen de a poco al acercarse. En vista plana quedan como siluetas.
@@ -130,6 +157,7 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
         escena.areas.map((a) => [`a-${a.lugar}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [a.borde] } } }])
       ),
       ...Object.fromEntries(escena.figuras.map((f, i) => [`f-${i}`, { type: 'geojson', data: coleccion(f.bloques) }])),
+      ...Object.fromEntries(modelos.map((x, i) => [`m-${x.lugar}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: plantas[i] } }])),
       puntos: {
         type: 'geojson',
         data: coleccion(
@@ -179,6 +207,8 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
           'fill-extrusion-opacity': f.opacidad,
         },
       })),
+      // Invisible: sirve para que tocar el modelo abra su ficha.
+      ...modelos.map((x) => ({ id: `m-${x.lugar}`, type: 'fill-extrusion', source: `m-${x.lugar}`, minzoom: CERCA, paint: { 'fill-extrusion-height': x.alto, 'fill-extrusion-opacity': 0 } })),
       { id: 'tramo-borde', type: 'line', source: 'tramo', filter: ['==', ['get', 'modo'], 'calle'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.bordeTexto, 'line-width': 8, 'line-opacity': 0.85 } },
       { id: 'tramo', type: 'line', source: 'tramo', filter: ['==', ['get', 'modo'], 'calle'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.linea, 'line-width': 4 } },
       { id: 'ferry', type: 'line', source: 'tramo', filter: ['==', ['get', 'modo'], 'ferry'], layout: { 'line-cap': 'round' }, paint: { 'line-color': p.linea, 'line-width': 3.5, 'line-dasharray': [0.4, 2] } },
@@ -197,7 +227,7 @@ export function crearCiudad(
   maplibregl.setWorkerUrl(workerUrl);
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dur = (ms: number) => (quieto ? 0 : ms);
-  const e: Estado = { modo: 'noche', aclarar: false, tramo: [] };
+  const e: Estado = { modo: 'noche', aclarar: false, tramo: [], listos: new Set() };
   const propios = lugares.filter((l) => !l.referencia);
 
   const limites = new maplibregl.LngLatBounds();
@@ -236,6 +266,7 @@ export function crearCiudad(
   m.addControl(new maplibregl.FullscreenControl({ container: caja.parentElement! }), 'top-right');
 
   m.on('style.load', () => {
+    ponerModelos().catch((error) => console.error('No se pudo cargar un modelo 3D', error));
     const f = m.getSource('bloques');
     if (!f) return;
     Object.assign(f, {
@@ -244,6 +275,21 @@ export function crearCiudad(
       calculateTileZoom: (_zoom: number, plano: number, alto: number, centro: number) => (Math.hypot(plano, alto) < centro * 3.6 ? 14 : 0),
     });
   });
+
+  // Los modelos se bajan cuando el mapa ya está andando. Cada uno reemplaza a sus bloques recién al llegar.
+  const capa = (x: Modelo) => `modelo-${x.lugar}`;
+  const ponerModelos = async () => {
+    if (!escena.modelos?.length) return;
+    const { capaModelo } = await import('./modelos3d');
+    for (const x of escena.modelos) {
+      const c = await capaModelo(x, capa(x), CERCA + 0.2, () => e.modo);
+      if (m.getLayer(capa(x))) continue;
+      // Antes que los edificios, para que se vea a través de los vecinos cuando estos se aclaran.
+      m.addLayer(c, 'edificios');
+      e.listos.add(x);
+      pintar();
+    }
+  };
 
   // Bruma: un velo del color del cielo sobre lo lejano. Va sobre el dibujo y bajo los puntos.
   const bruma = document.createElement('div');
@@ -309,6 +355,7 @@ export function crearCiudad(
     if (l.edificio) capas.set(`b-${l.id}`, l);
   });
   escena.areas.forEach((a) => capas.set(`a-${a.lugar}`, lugares.find((l) => l.id === a.lugar)!));
+  escena.modelos?.forEach((x) => capas.set(`m-${x.lugar}`, lugares.find((l) => l.id === x.lugar)!));
   escena.figuras.forEach((f, i) => capas.set(`f-${i}`, lugares.find((l) => l.id === f.lugar)!));
   const enPunto = (punto: maplibregl.PointLike) => {
     const f = m.queryRenderedFeatures(punto, { layers: [...capas.keys()].filter((c) => m.getLayer(c)) })[0];
@@ -339,7 +386,7 @@ export function crearCiudad(
       // Con poco espacio libre se mira de un poco más lejos, para que el lugar quepa.
       const zoom = l.zoom + Math.max(-1, Math.min(0, Math.log2(libre / 330)));
       const pie = libre * (l.alto > 90 ? 0.86 : 0.68);
-      m.flyTo({ center: [l.lon, l.lat], zoom, pitch: 58, bearing: escena.rumbo, offset: [Math.round(lado / 2), Math.round(pie - alto / 2)], duration: dur(ms) });
+      m.flyTo({ center: [l.lon, l.lat], zoom, pitch: 58, bearing: l.mira ?? escena.rumbo, offset: [Math.round(lado / 2), Math.round(pie - alto / 2)], duration: dur(ms) });
     },
     soltar() {
       activar();

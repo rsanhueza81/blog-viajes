@@ -11,6 +11,7 @@
 import type { Ciudad, Lugar } from './tipos';
 import { bloque, contorno, haz, COLORES, type Punto } from './figuras';
 import rutas from './nueva-york-rutas.json';
+import metGlb from '../../assets/modelos/met.glb?url';
 
 const sky = 'inglaterra-y-escocia/isla-de-skye';
 const nz = 'nueva-zelanda/queenstown-y-glenorchy';
@@ -22,7 +23,7 @@ const lugares: Lugar[] = [
   { id: 'parque', nombre: 'Central Park', tipo: 'Parque', lat: 40.7765, lon: -73.9708, zoom: 13.8, alto: 25,
     frase: 'Son 341 hectáreas de prados, bosque y lagos en medio de Manhattan, con el diseño de Frederick Law Olmsted y Calvert Vaux.',
     fotos: ejemplos(`${sky}/09-dunvegan-jardines.jpg`, `${nz}/07-glenorchy-laguna.jpg`, `${sky}/16-fairy-glen.jpg`) },
-  { id: 'met', nombre: 'The Met', tipo: 'Museo', lat: 40.77945, lon: -73.9633, zoom: 15.7, alto: 40, dentroDe: 'parque',
+  { id: 'met', nombre: 'The Met', tipo: 'Museo', lat: 40.77945, lon: -73.9633, zoom: 15.95, alto: 40, dentroDe: 'parque', mira: 328,
     edificio: { puntos: [[-73.9633, 40.77945], [-73.9638, 40.7788], [-73.9628, 40.7801]], radio: 25 },
     frase: 'Se fundó en 1870. El edificio está dentro de Central Park, al borde de la Quinta Avenida.',
     fotos: ejemplos(`${esp}/13-alhambra-leones.jpg`, `${esp}/15-alhambra-cupula.jpg`) },
@@ -91,6 +92,12 @@ export const nuevaYork: Ciudad = {
     zona: [-74.06, 40.68, -73.915, 40.825], // Manhattan y sus orillas
     entrada: { centro: [-73.9805, 40.7565], zoom: 14.25 }, // Midtown, con el parque al fondo
     areas: [{ lugar: 'parque', borde: [[-73.9816, 40.7682], [-73.973, 40.7645], [-73.9494, 40.7969], [-73.9581, 40.8005], [-73.9816, 40.7682]] }],
+    // The Met, modelado en Blender con las fotos de Roberto (alturas y parte de atrás, aproximadas).
+    // El origen es la entrada, frente a la calle 82, a 43 m del eje de la Quinta Avenida.
+    modelos: [
+      { lugar: 'met', archivo: metGlb, punto: [-73.962738, 40.779156], rumbo: 29.1, alto: 26,
+        planta: [[-150, -13], [-102, -13], [-102, 3], [102, 3], [102, -13], [150, -13], [150, 112], [100, 112], [100, 150], [30, 150], [0, 182], [-30, 150], [-100, 150], [-100, 112], [-150, 112]] },
+    ],
     figuras: [
       { lugar: 'libertad', opacidad: 1, bloques: estatua },
       // Un haz por torre. Es un símbolo: la posición es aproximada.
