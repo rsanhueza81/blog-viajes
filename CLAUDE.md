@@ -79,17 +79,20 @@ bajo el título, van los años del primer al último viaje.
   con `--sin-marca`, porque son obras de otros. Para agregar un museo: crear su página, sumarlo a la
   lista del índice y a `src/pages/sitemap.xml.ts`. Los nombres y fechas de las obras salen de las
   cartelas fotografiadas o de la web del museo, nunca de memoria.
-- **PRUEBA, sin aprobar:** carpeta `src/pages/prueba/`, prototipo de la futura sección "Grandes Ciudades".
-  Es una sección aparte, como Museos: portada (`ciudades.astro`), mapa 3D de cada ciudad (`nueva-york/index.astro`)
-  y un ejemplo de rincón enlazado (`nueva-york/relato.astro`). No está en el sitemap y lleva `noindex` (prop `oculta`
-  de `Base.astro`, que además muestra "Ciudades" en el menú solo en esas páginas).
-  - Los datos de la ciudad viven en `src/lib/ciudades/nueva-york.ts`, una sola fuente para el mapa, el recorrido
-    guiado y el relato. El recorrido sigue el orden en que se cuentan los lugares en el blog.
-  - Enlaces: desde el relato, `.../nueva-york/#moma` abre ese lugar y `#recorrer` parte el recorrido. Desde la ficha,
-    "Leer en el relato" vuelve a la sección con ese mismo id.
-  - Distancias por las calles, no en línea recta: `nueva-york-rutas.json` (cómo se sacaron, en `nueva-york.ts`).
-  - Mapa con MapLibre (`src/lib/ciudad3d.ts`) y fondo en línea de OpenFreeMap. Las fotos y frases son de ejemplo.
-  Cuando exista la definitiva, o si Roberto la descarta, borrar la carpeta.
+- Sección **Grandes Ciudades** (en prueba, sin aprobar): el recorrido virtual de cada ciudad, en un mapa 3D con fotos
+  al tocar cada lugar, recorrido guiado y distancias por las calles. La descripción va en el rincón; aquí solo una
+  frase por lugar. Los dos se enlazan: `.../<ciudad>/#<lugar>` abre ese lugar en el mapa (`#recorrer` parte el
+  recorrido) y "Leer en el relato" lleva al subtítulo con ese mismo id en el rincón.
+  - Lo general, que no se toca al agregar una ciudad: `src/components/CiudadMapa.astro` y `src/lib/ciudad3d.ts`
+    (MapLibre, con fondo en línea de OpenFreeMap).
+  - Lo propio de cada ciudad: `src/lib/ciudades/<ciudad>.ts` (lugares en el orden del rincón, límites, giro, figuras) y
+    `<ciudad>-rutas.json` (tramos a pie, los arma `scripts/rutas-ciudad.mjs`). Formato en `tipos.ts`; piezas para
+    figuras hechas a mano en `figuras.ts`. Si falta un tramo o una foto, el build falla y dice cuál.
+  - Para probar sin el mapa real: `scripts/probar-ciudad/`.
+  - Hoy vive en `src/pages/prueba/` (portada `ciudades.astro`, `nueva-york/index.astro` y un rincón de ejemplo
+    `nueva-york/relato.astro`): fuera del sitemap y con `noindex` (prop `oculta` de `Base.astro`, que además muestra
+    "Ciudades" en el menú solo ahí). Las fotos y frases de Nueva York son de ejemplo. Al publicar la definitiva, borrar
+    esa carpeta.
 - Nombre, bajada y autor del blog: `src/config.ts`.
 - Dominio y ruta base: `astro.config.mjs` (`SITE` y `BASE`).
 

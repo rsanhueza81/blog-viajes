@@ -3,10 +3,11 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/datos';
-import { recorrido, RUTA_MAPA, RUTA_RELATO } from '../../lib/ciudades/nueva-york';
+import { nuevaYork } from '../../lib/ciudades/nueva-york';
+import { recorridoDe } from '../../lib/ciudades/tipos';
 import portada from '../../assets/ciudades/nueva-york.jpg';
 
-const mapa = url(RUTA_MAPA);
+const mapa = url(nuevaYork.mapa);
 ---
 
 <Base tema="pizarra" oculta titulo="Grandes Ciudades (prueba)" descripcion="Prueba de la sección Grandes Ciudades.">
@@ -20,8 +21,8 @@ const mapa = url(RUTA_MAPA);
         </a>
         <div>
           <h2 class="semiancho"><a href={mapa}>Nueva York</a></h2>
-          <p class="meta">{recorrido.length} lugares</p>
-          <p class="links"><a href={mapa}>Ver el mapa</a><a href={url(RUTA_RELATO)}>Leer el relato</a></p>
+          <p class="meta">{recorridoDe(nuevaYork).length} lugares</p>
+          <p class="links"><a href={mapa}>Ver el mapa</a><a href={url(nuevaYork.relato)}>Leer el relato</a></p>
         </div>
       </li>
     </ul>

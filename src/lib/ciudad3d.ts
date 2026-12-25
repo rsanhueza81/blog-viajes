@@ -1,9 +1,11 @@
-// Mapa 3D de una gran ciudad (prototipo): edificios como bloques, de noche o de día,
-// con los lugares visitados destacados y unos pocos edificios de referencia.
+// Mapa 3D de una gran ciudad: edificios como bloques, de noche o de día, con los lugares visitados
+// destacados y unos pocos edificios de referencia. Sirve para cualquier ciudad: lo propio de cada una
+// (límites, giro, figuras, lugares) está en src/lib/ciudades/<ciudad>.ts.
 // Fondo en línea: OpenFreeMap, con datos de OpenStreetMap. Gratis y sin clave.
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import type { Figura } from './ciudades/figuras';
 
 export type LugarCiudad = {
   id: string;
@@ -17,14 +19,25 @@ export type LugarCiudad = {
   alto: number;
   // Edificio de referencia: ayuda a ubicarse, pero no es parte del recorrido.
   referencia?: boolean;
-  // Se llega en ferry: [lon, lat] del embarcadero, donde termina el tramo a pie.
-  embarque?: [number, number];
+  // Se llega en ferry (o en un transporte que no es a pie): dónde se toma y cómo se nombra.
+  embarque?: { punto: [number, number]; nombre: string };
   // Está dentro de otro lugar: no se ofrecen uno al otro como "lo más cerca".
   dentroDe?: string;
   // Puntos dentro del edificio: los bloques que quedan a menos de `radio` metros se destacan.
   edificio?: { puntos: [number, number][]; radio: number };
-  // Capas propias que también abren la ficha al tocarlas.
-  capas?: string[];
+};
+
+/** Lo propio de cada ciudad para dibujar el mapa. */
+export type Escena = {
+  // Giro del mapa en grados, para que las calles principales queden verticales. 0 = norte arriba.
+  rumbo: number;
+  // [oeste, sur, este, norte]: hasta dónde se bajan edificios. Más grande = más pesado.
+  zona: [number, number, number, number];
+  // Vista con que termina la entrada animada.
+  entrada: { centro: [number, number]; zoom: number };
+  // Parques o plazas que se pintan enteros. Tocarlos abre la ficha de `lugar`.
+  areas: { lugar: string; borde: number[][] }[];
+  figuras: Figura[];
 };
 
 export type Modo = 'noche' | 'dia';
@@ -35,7 +48,6 @@ const PALETA = {
     calle: '#8a6a3c', avenida: '#f0b560', halo: '#e08a2e', haloOp: 0.35,
     edificios: ['#26333f', '#364655', '#76808a', '#d3c9b8'],
     lugar: '#f5b04a', referencia: '#b7c9d8', sombra: '#060b10', sombraOp: 0.55,
-    piedra: '#75808a', cobre: '#68b8a0', llama: '#ffc94d', haz: '#a9d4ff', hazOp: 1,
     linea: '#fff1cf', texto: '#e8dcc6', bordeTexto: '#18222c', brillo: '#f0a640', brilloOp: 0.55,
     luz: { color: '#f3f1ff', intensity: 0.45 }, cielo: '#1d2b3a', horizonte: '#5b5148',
   },
@@ -44,7 +56,6 @@ const PALETA = {
     calle: '#eee7da', avenida: '#fbf6ec', halo: '#ffffff', haloOp: 0,
     edificios: ['#e2d8c7', '#ece4d6', '#f5f0e6', '#ffffff'],
     lugar: '#cf4a1f', referencia: '#7f9bb0', sombra: '#5d5140', sombraOp: 0.3,
-    piedra: '#d9c8aa', cobre: '#5f9a86', llama: '#e2a33a', haz: '#2f6fae', hazOp: 1,
     linea: '#231f1a', texto: '#4a4237', bordeTexto: '#f5f0e6', brillo: '#cf4a1f', brilloOp: 0.18,
     luz: { color: '#fff3df', intensity: 0.5 }, cielo: '#a9c6d6', horizonte: '#efe6d6',
   },
@@ -55,77 +66,14 @@ const CERCA = 12.3;
 // Los edificios se piden dos niveles más finos que el resto del mapa (512 / 4 = 128 px por tesela),
 // para que lo lejano también tenga volumen y no solo lo que está en primer plano.
 const FINO = 4;
-// Manhattan y sus orillas: tope para no bajar edificios que casi no se ven.
-const ZONA = [-74.06, 40.68, -73.915, 40.825];
-const RUMBO = 29; // Las avenidas de Manhattan quedan verticales
-const M_LAT = 111320;
-
-/** Polígono regular de `lados` lados y `r` metros de radio, corrido `dx`, `dy` metros. */
-function figura([lon, lat]: [number, number], r: number, lados: number, giro = 0, dx = 0, dy = 0) {
-  const mLon = M_LAT * Math.cos((lat * Math.PI) / 180);
-  return [
-    Array.from({ length: lados + 1 }, (_, i) => {
-      const a = giro + ((i % lados) * 2 * Math.PI) / lados;
-      return [lon + (dx + r * Math.cos(a)) / mLon, lat + (dy + r * Math.sin(a)) / M_LAT];
-    }),
-  ];
-}
-const bloque = (coordinates: number[][][], base: number, alto: number, props: Record<string, unknown>) => ({
-  type: 'Feature' as const,
-  properties: { base, alto, ...props },
-  geometry: { type: 'Polygon' as const, coordinates },
-});
 const coleccion = (features: unknown[]) => ({ type: 'FeatureCollection' as const, features });
-
-// La Estatua, hecha a mano con bloques. Alturas reales aproximadas: 47 m de base y 46 m de estatua.
-const L: [number, number] = [-74.0445, 40.68925];
-const Q = Math.PI / 4;
-const tunica = [6.6, 6, 5.5, 5.1, 4.8, 4.6, 4.1].map((r, i) => bloque(figura(L, r, 14), 47 + i * 4, 51 + i * 4, { c: 'cobre' }));
-const brazo = Array.from({ length: 5 }, (_, i) =>
-  bloque(figura(L, 1.25, 8, 0, 3.9 + i * 0.45, 0.8), 71 + i * 3.5, 74.8 + i * 3.5, { c: 'cobre' })
-);
-const corona = Array.from({ length: 7 }, (_, i) => {
-  const a = (i / 6) * Math.PI;
-  return bloque(figura(L, 0.7, 4, 0, Math.cos(a) * 3, Math.sin(a) * 1 - 0.5), 82, 86.5, { c: 'cobre' });
-});
-const figuras = coleccion([
-  bloque(figura(L, 45, 11), 0, 8, { c: 'piedra' }),
-  bloque(figura(L, 24, 4, Q), 8, 16, { c: 'piedra' }),
-  bloque(figura(L, 15, 4, Q), 16, 40, { c: 'piedra' }),
-  bloque(figura(L, 17, 4, Q), 40, 43, { c: 'piedra' }),
-  bloque(figura(L, 12, 4, Q), 43, 47, { c: 'piedra' }),
-  ...tunica,
-  bloque(figura(L, 2.2, 12), 75, 82, { c: 'cobre' }),
-  bloque(figura(L, 2.9, 14), 81, 82.4, { c: 'cobre' }),
-  ...corona,
-  ...brazo,
-  bloque(figura(L, 2.3, 10, 0, 5.8, 0.8), 88, 89.2, { c: 'cobre' }),
-  bloque(figura(L, 1.6, 10, 0, 5.8, 0.8), 89.2, 93, { c: 'llama' }),
-]);
-
-// Dos haces de luz, uno por torre, que se apagan hacia arriba. Es un símbolo: posición aproximada.
-const TRAMOS_HAZ = [0.62, 0.52, 0.42, 0.32, 0.23, 0.15, 0.09, 0.04];
-const haces = coleccion(
-  TRAMOS_HAZ.flatMap((_, i) => [
-    bloque(figura([-74.0132, 40.71205], 17, 4, 0.6), i * 110, (i + 1) * 110, { i }),
-    bloque(figura([-74.0131, 40.711], 17, 4, 0.6), i * 110, (i + 1) * 110, { i }),
-  ])
-);
-const parque = {
-  type: 'Feature' as const,
-  properties: {},
-  geometry: {
-    type: 'Polygon' as const,
-    coordinates: [[[-73.9816, 40.7682], [-73.973, 40.7645], [-73.9494, 40.7969], [-73.9581, 40.8005], [-73.9816, 40.7682]]],
-  },
-};
 
 /** Trazado de un tramo: por las calles y, si corresponde, en ferry. */
 export type Tramo = { calle: number[][]; ferry: number[][] };
 
 type Estado = { modo: Modo; volumen: boolean; aclarar: boolean; tramo: Tramo[] };
 
-function estilo(lugares: LugarCiudad[], e: Estado) {
+function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
   const p = PALETA[e.modo];
   const mapa = 'openmaptiles';
   const conEdificio = lugares.filter((l) => l.edificio);
@@ -177,10 +125,11 @@ function estilo(lugares: LugarCiudad[], e: Estado) {
       },
       // Los edificios van en una fuente aparte, solo con el nivel de detalle 14. En el 13 vienen fundidos
       // por manzana y sin altura: se veían planos y pintados como si fueran un edificio de referencia.
-      bloques: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', minzoom: 14, maxzoom: 14, bounds: ZONA },
-      parque: { type: 'geojson', data: parque },
-      figuras: { type: 'geojson', data: figuras },
-      haces: { type: 'geojson', data: haces },
+      bloques: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', minzoom: 14, maxzoom: 14, bounds: escena.zona },
+      ...Object.fromEntries(
+        escena.areas.map((a) => [`a-${a.lugar}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [a.borde] } } }])
+      ),
+      ...Object.fromEntries(escena.figuras.map((f, i) => [`f-${i}`, { type: 'geojson', data: coleccion(f.bloques) }])),
       puntos: {
         type: 'geojson',
         data: coleccion(
@@ -201,7 +150,7 @@ function estilo(lugares: LugarCiudad[], e: Estado) {
     layers: [
       { id: 'fondo', type: 'background', paint: { 'background-color': p.fondo } },
       { id: 'verde', type: 'fill', source: mapa, 'source-layer': 'landcover', filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood']]], paint: { 'fill-color': p.verde, 'fill-opacity': 0.7 } },
-      { id: 'parque', type: 'fill', source: 'parque', paint: { 'fill-color': p.parque } },
+      ...escena.areas.map((a) => ({ id: `a-${a.lugar}`, type: 'fill', source: `a-${a.lugar}`, paint: { 'fill-color': p.parque } })),
       { id: 'agua', type: 'fill', source: mapa, 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': p.agua } },
       via('calles', ['minor', 'tertiary', 'secondary'], 12, p.calle, [0.4, 7], { 'line-opacity': 0.75 }),
       via('halo', [...grandes, 'secondary'], 9, p.halo, [4, 46], { 'line-blur': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 3, 18, 34], 'line-opacity': p.haloOp }),
@@ -218,28 +167,16 @@ function estilo(lugares: LugarCiudad[], e: Estado) {
         ['interpolate', ['linear'], alto, 5, p.edificios[0], 40, p.edificios[1], 120, p.edificios[2], 280, p.edificios[3]],
         e.aclarar ? 0.3 : 1
       ),
-      {
-        id: 'figuras',
+      ...escena.figuras.map((f, i) => ({
+        id: `f-${i}`,
         type: 'fill-extrusion',
-        source: 'figuras',
+        source: `f-${i}`,
         paint: {
-          'fill-extrusion-color': ['match', ['get', 'c'], 'cobre', p.cobre, 'llama', p.llama, p.piedra],
+          'fill-extrusion-color': ['get', e.modo],
+          'fill-extrusion-vertical-gradient': f.opacidad === 1,
           'fill-extrusion-base': e.volumen ? ['get', 'base'] : 0,
           'fill-extrusion-height': e.volumen ? ['get', 'alto'] : 0.5,
-        },
-      },
-      ...TRAMOS_HAZ.map((op, i) => ({
-        id: `haz-${i}`,
-        type: 'fill-extrusion',
-        source: 'haces',
-        filter: ['==', ['get', 'i'], i],
-        layout: { visibility: e.volumen || i === 0 ? 'visible' : 'none' },
-        paint: {
-          'fill-extrusion-color': p.haz,
-          'fill-extrusion-vertical-gradient': false,
-          'fill-extrusion-base': e.volumen ? ['get', 'base'] : 0,
-          'fill-extrusion-height': e.volumen ? ['get', 'alto'] : 0.5,
-          'fill-extrusion-opacity': op * p.hazOp,
+          'fill-extrusion-opacity': f.opacidad,
         },
       })),
       { id: 'tramo-borde', type: 'line', source: 'tramo', filter: ['==', ['get', 'modo'], 'calle'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.bordeTexto, 'line-width': 8, 'line-opacity': 0.85 } },
@@ -252,6 +189,7 @@ function estilo(lugares: LugarCiudad[], e: Estado) {
 
 export function crearCiudad(
   caja: HTMLElement,
+  escena: Escena,
   lugares: LugarCiudad[],
   miniaturas: Record<string, string>,
   alTocar: (l: LugarCiudad) => void
@@ -264,18 +202,19 @@ export function crearCiudad(
 
   const limites = new maplibregl.LngLatBounds();
   propios.forEach((l) => limites.extend([l.lon, l.lat]));
+  const [oeste, sur, este, norte] = escena.zona;
   const MARGEN = { top: 90, bottom: 135, left: 50, right: 50 };
 
   const m = new maplibregl.Map({
     container: caja,
-    style: estilo(lugares, e),
+    style: estilo(escena, lugares, e),
     bounds: limites,
     fitBoundsOptions: { padding: MARGEN },
-    bearing: RUMBO,
+    bearing: escena.rumbo,
     minZoom: 9.5,
     maxZoom: 18,
     maxPitch: 78,
-    maxBounds: [[-74.4, 40.45], [-73.6, 41.05]],
+    maxBounds: [[oeste - 0.35, sur - 0.25], [este + 0.35, norte + 0.25]],
     pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     canvasContextAttributes: { antialias: true },
     attributionControl: { compact: true },
@@ -361,15 +300,16 @@ export function crearCiudad(
   m.on('resize', acomodar);
   acomodar();
 
-  const pintar = () => m.setStyle(estilo(lugares, e), { diff: true });
+  const pintar = () => m.setStyle(estilo(escena, lugares, e), { diff: true });
   const activar = (...ids: string[]) => marcas.forEach(({ l, el }) => el.classList.toggle('activo', ids.includes(l.id)));
 
   // Tocar el edificio mismo también abre su ficha.
   const capas = new Map<string, LugarCiudad>();
   lugares.forEach((l) => {
     if (l.edificio) capas.set(`b-${l.id}`, l);
-    l.capas?.forEach((c) => capas.set(c, l));
   });
+  escena.areas.forEach((a) => capas.set(`a-${a.lugar}`, lugares.find((l) => l.id === a.lugar)!));
+  escena.figuras.forEach((f, i) => capas.set(`f-${i}`, lugares.find((l) => l.id === f.lugar)!));
   const enPunto = (punto: maplibregl.PointLike) => {
     const f = m.queryRenderedFeatures(punto, { layers: [...capas.keys()].filter((c) => m.getLayer(c)) })[0];
     return f && capas.get(f.layer.id);
@@ -384,9 +324,9 @@ export function crearCiudad(
 
   return {
     mapa: m,
-    /** Entrada: de la ciudad completa desde arriba, a Midtown con el parque al fondo. */
+    /** Entrada: de la ciudad completa desde arriba, a la vista elegida para esa ciudad. */
     entrada() {
-      m.flyTo({ center: [-73.9805, 40.7565], zoom: 14.25, pitch: 66, bearing: RUMBO, duration: dur(4500), curve: 1.2 });
+      m.flyTo({ center: escena.entrada.centro, zoom: escena.entrada.zoom, pitch: 66, bearing: escena.rumbo, duration: dur(4500), curve: 1.2 });
     },
     /** `tapado` y `lado`: píxeles de abajo y de la izquierda que cubre la ficha; el lugar se centra en lo que queda libre. */
     ir(l: LugarCiudad, tapado = 0, lado = 0, tramo?: Tramo) {
@@ -399,7 +339,7 @@ export function crearCiudad(
       // Con poco espacio libre se mira de un poco más lejos, para que el lugar quepa.
       const zoom = l.zoom + Math.max(-1, Math.min(0, Math.log2(libre / 330)));
       const pie = libre * (!e.volumen ? 0.55 : l.alto > 90 ? 0.86 : 0.68);
-      m.flyTo({ center: [l.lon, l.lat], zoom, pitch: e.volumen ? 58 : 0, bearing: RUMBO, offset: [Math.round(lado / 2), Math.round(pie - alto / 2)], duration: dur(2400) });
+      m.flyTo({ center: [l.lon, l.lat], zoom, pitch: e.volumen ? 58 : 0, bearing: escena.rumbo, offset: [Math.round(lado / 2), Math.round(pie - alto / 2)], duration: dur(2400) });
     },
     soltar() {
       activar();
@@ -411,7 +351,7 @@ export function crearCiudad(
       e.tramo = tramos;
       e.aclarar = false;
       pintar();
-      m.fitBounds(limites, { padding: MARGEN, pitch: e.volumen ? 35 : 0, bearing: RUMBO, duration: dur(2000) });
+      m.fitBounds(limites, { padding: MARGEN, pitch: e.volumen ? 35 : 0, bearing: escena.rumbo, duration: dur(2000) });
     },
     entre(a: LugarCiudad, b: LugarCiudad, t: Tramo) {
       activar(a.id, b.id);
@@ -420,7 +360,7 @@ export function crearCiudad(
       pintar();
       const zona = new maplibregl.LngLatBounds();
       [...t.calle, ...t.ferry, [a.lon, a.lat], [b.lon, b.lat]].forEach((c) => zona.extend(c as [number, number]));
-      m.fitBounds(zona, { padding: { ...MARGEN, top: 110 }, pitch: e.volumen ? 40 : 0, bearing: RUMBO, maxZoom: 15.5, duration: dur(1800) });
+      m.fitBounds(zona, { padding: { ...MARGEN, top: 110 }, pitch: e.volumen ? 40 : 0, bearing: escena.rumbo, maxZoom: 15.5, duration: dur(1800) });
     },
     volumen(si: boolean) {
       e.volumen = si;

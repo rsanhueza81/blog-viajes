@@ -8,39 +8,40 @@
 // par de lugares, sacados del servicio de rutas de OpenStreetMap (routing.openstreetmap.de, perfil a pie)
 // el 25 dic 2026. Quedan guardadas para no depender de ese servicio al leer la página. Si se agrega o
 // mueve un lugar, hay que volver a pedir sus tramos.
-import type { LugarCiudad } from '../ciudad3d';
+import type { Ciudad, Lugar } from './tipos';
+import { bloque, contorno, haz, COLORES, type Punto } from './figuras';
 import rutas from './nueva-york-rutas.json';
 
 const sky = 'inglaterra-y-escocia/isla-de-skye';
 const nz = 'nueva-zelanda/queenstown-y-glenorchy';
 const esp = 'espana-y-portugal/malaga-ronda-y-granada';
 
-export type Lugar = LugarCiudad & { fotos?: string[] };
+const ejemplos = (...rutas: string[]) => rutas.map((src) => ({ src, alt: 'Foto de ejemplo' }));
 
-export const lugares: Lugar[] = [
-  { id: 'parque', nombre: 'Central Park', tipo: 'Parque', lat: 40.7765, lon: -73.9708, zoom: 13.8, alto: 25, capas: ['parque'],
+const lugares: Lugar[] = [
+  { id: 'parque', nombre: 'Central Park', tipo: 'Parque', lat: 40.7765, lon: -73.9708, zoom: 13.8, alto: 25,
     frase: 'Son 341 hectáreas de prados, bosque y lagos en medio de Manhattan, con el diseño de Frederick Law Olmsted y Calvert Vaux.',
-    fotos: [`${sky}/09-dunvegan-jardines.jpg`, `${nz}/07-glenorchy-laguna.jpg`, `${sky}/16-fairy-glen.jpg`] },
+    fotos: ejemplos(`${sky}/09-dunvegan-jardines.jpg`, `${nz}/07-glenorchy-laguna.jpg`, `${sky}/16-fairy-glen.jpg`) },
   { id: 'met', nombre: 'The Met', tipo: 'Museo', lat: 40.77945, lon: -73.9633, zoom: 15.7, alto: 40, dentroDe: 'parque',
     edificio: { puntos: [[-73.9633, 40.77945], [-73.9638, 40.7788], [-73.9628, 40.7801]], radio: 25 },
     frase: 'Se fundó en 1870. El edificio está dentro de Central Park, al borde de la Quinta Avenida.',
-    fotos: [`${esp}/13-alhambra-leones.jpg`, `${esp}/15-alhambra-cupula.jpg`] },
+    fotos: ejemplos(`${esp}/13-alhambra-leones.jpg`, `${esp}/15-alhambra-cupula.jpg`) },
   { id: 'moma', nombre: 'MoMA', tipo: 'Museo', lat: 40.7614, lon: -73.9776, zoom: 16, alto: 60,
     edificio: { puntos: [[-73.9776, 40.7614]], radio: 4 },
     frase: 'El museo de arte moderno abrió en 1929. En su colección está La noche estrellada, de Van Gogh.',
-    fotos: [`${sky}/08-dunvegan-biblioteca.jpg`, `${esp}/14-alhambra-techo-reyes.jpg`] },
+    fotos: ejemplos(`${sky}/08-dunvegan-biblioteca.jpg`, `${esp}/14-alhambra-techo-reyes.jpg`) },
   { id: 'chelsea', nombre: 'Chelsea Market', tipo: 'Mercado', lat: 40.7424, lon: -74.006, zoom: 16, alto: 45,
     edificio: { puntos: [[-74.006, 40.7424], [-74.0054, 40.74214], [-74.0067, 40.7427]], radio: 3 },
     frase: 'Un mercado de comida en la antigua fábrica de Nabisco, donde se inventó la galleta Oreo en 1912.',
-    fotos: [`${nz}/13-fergburger.jpg`, `${nz}/15-pub-cordero.jpg`, `${nz}/14-skyline-torta.jpg`] },
-  { id: 'memorial', nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', lat: 40.71155, lon: -74.01325, zoom: 15.2, alto: 30, capas: ['haz-0', 'haz-1', 'haz-2', 'haz-3', 'haz-4'],
+    fotos: ejemplos(`${nz}/13-fergburger.jpg`, `${nz}/15-pub-cordero.jpg`, `${nz}/14-skyline-torta.jpg`) },
+  { id: 'memorial', nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', lat: 40.71155, lon: -74.01325, zoom: 15.2, alto: 30,
     frase: 'Dos grandes piletas ocupan el lugar donde estaban las Torres Gemelas. En el mapa, un haz de luz marca cada una.',
-    fotos: [`${esp}/16-alhambra-partal.jpg`, `${esp}/portada.jpg`] },
-  { id: 'libertad', nombre: 'Estatua de la Libertad', tipo: 'Monumento', lat: 40.68925, lon: -74.0445, zoom: 16.7, alto: 100, capas: ['figuras'],
+    fotos: ejemplos(`${esp}/16-alhambra-partal.jpg`, `${esp}/portada.jpg`) },
+  { id: 'libertad', nombre: 'Estatua de la Libertad', tipo: 'Monumento', lat: 40.68925, lon: -74.0445, zoom: 16.7, alto: 100,
     // Se llega en ferry: el tramo a pie termina en el embarcadero de Battery Park.
-    embarque: [-74.016775, 40.703463],
+    embarque: { punto: [-74.016775, 40.703463], nombre: 'el embarcadero de Battery Park' },
     frase: 'Fue un regalo de Francia y se inauguró en 1886. Mide 93 metros desde el suelo hasta la antorcha.',
-    fotos: [`${esp}/02-catamaran.jpg`, `${sky}/10-neist-point.jpg`] },
+    fotos: ejemplos(`${esp}/02-catamaran.jpg`, `${sky}/10-neist-point.jpg`) },
 
   { id: 'empire', nombre: 'Empire State', tipo: 'Para ubicarse', lat: 40.74844, lon: -73.98566, zoom: 14.9, alto: 450, referencia: true,
     edificio: { puntos: [[-73.98566, 40.74844]], radio: 12 },
@@ -53,8 +54,47 @@ export const lugares: Lugar[] = [
     frase: 'Abrió en 2014, al lado del memorial. Con sus 541 metros es el más alto de la ciudad.' },
 ];
 
-export const recorrido = lugares.filter((l) => !l.referencia);
-export type Rutas = Record<string, { metros: number; segundos: number; camino: number[][] }>;
-export const caminos = rutas as Rutas;
-export const RUTA_MAPA = 'prueba/nueva-york';
-export const RUTA_RELATO = 'prueba/nueva-york/relato';
+// La Estatua, hecha a mano con bloques. Alturas aproximadas: 47 m de base y 46 m de estatua.
+const { piedra, cobre, oro } = COLORES;
+const L: Punto = [-74.0445, 40.68925];
+const Q = Math.PI / 4;
+const estatua = [
+  bloque(contorno(L, 45, 11), 0, 8, piedra),
+  bloque(contorno(L, 24, 4, Q), 8, 16, piedra),
+  bloque(contorno(L, 15, 4, Q), 16, 40, piedra),
+  bloque(contorno(L, 17, 4, Q), 40, 43, piedra),
+  bloque(contorno(L, 12, 4, Q), 43, 47, piedra),
+  // Túnica, cabeza, corona, brazo y antorcha
+  ...[6.6, 6, 5.5, 5.1, 4.8, 4.6, 4.1].map((r, i) => bloque(contorno(L, r, 14), 47 + i * 4, 51 + i * 4, cobre)),
+  bloque(contorno(L, 2.2, 12), 75, 82, cobre),
+  bloque(contorno(L, 2.9, 14), 81, 82.4, cobre),
+  ...Array.from({ length: 7 }, (_, i) => (i / 6) * Math.PI).map((a) =>
+    bloque(contorno(L, 0.7, 4, 0, Math.cos(a) * 3, Math.sin(a) - 0.5), 82, 86.5, cobre)
+  ),
+  ...Array.from({ length: 5 }, (_, i) => bloque(contorno(L, 1.25, 8, 0, 3.9 + i * 0.45, 0.8), 71 + i * 3.5, 74.8 + i * 3.5, cobre)),
+  bloque(contorno(L, 2.3, 10, 0, 5.8, 0.8), 88, 89.2, cobre),
+  bloque(contorno(L, 1.6, 10, 0, 5.8, 0.8), 89.2, 93, oro),
+];
+
+export const nuevaYork: Ciudad = {
+  id: 'nueva-york',
+  nombre: 'Nueva York',
+  ejemplo: true,
+  mapa: 'prueba/nueva-york',
+  relato: 'prueba/nueva-york/relato',
+  lugares,
+  caminos: rutas,
+  notaRecorrido: 'más el ferry a la Estatua',
+  notaDistancias: 'Central Park se mide desde el lago.',
+  escena: {
+    rumbo: 29, // Las avenidas de Manhattan quedan verticales
+    zona: [-74.06, 40.68, -73.915, 40.825], // Manhattan y sus orillas
+    entrada: { centro: [-73.9805, 40.7565], zoom: 14.25 }, // Midtown, con el parque al fondo
+    areas: [{ lugar: 'parque', borde: [[-73.9816, 40.7682], [-73.973, 40.7645], [-73.9494, 40.7969], [-73.9581, 40.8005], [-73.9816, 40.7682]] }],
+    figuras: [
+      { lugar: 'libertad', opacidad: 1, bloques: estatua },
+      // Un haz por torre. Es un símbolo: la posición es aproximada.
+      ...haz('memorial', [[-74.0132, 40.71205], [-74.0131, 40.711]]),
+    ],
+  },
+};

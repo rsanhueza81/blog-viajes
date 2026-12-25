@@ -5,11 +5,13 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import { url } from '../../../lib/datos';
-import { recorrido, RUTA_MAPA } from '../../../lib/ciudades/nueva-york';
+import { nuevaYork } from '../../../lib/ciudades/nueva-york';
+import { recorridoDe } from '../../../lib/ciudades/tipos';
 
 const archivos = import.meta.glob<{ default: ImageMetadata }>('../../../content/rincones/*/*/*.jpg', { eager: true });
 const foto = (ruta: string) => archivos[Object.keys(archivos).find((r) => r.endsWith(ruta))!].default;
-const mapa = url(RUTA_MAPA);
+const recorrido = recorridoDe(nuevaYork);
+const mapa = url(nuevaYork.mapa);
 ---
 
 <Base tema="arena" oculta titulo="Nueva York, relato (prueba)" descripcion="Prueba de enlaces entre el relato y el mapa.">
@@ -23,7 +25,7 @@ const mapa = url(RUTA_MAPA);
     {recorrido.map((l) => (
       <section id={l.id} class="lugar">
         <h2 class="semiancho">{l.nombre}</h2>
-        <Image src={foto(l.fotos![0])} alt="Foto de ejemplo" widths={[480, 900]} sizes="(max-width: 48rem) 100vw, 46rem" loading="lazy" />
+        <Image src={foto(l.fotos![0].src)} alt="Foto de ejemplo" widths={[480, 900]} sizes="(max-width: 48rem) 100vw, 46rem" loading="lazy" />
         <div class="prosa">
           <p>
             [Aquí va lo que cuentas de este lugar.] Si en el texto nombras otro sitio del recorrido, como{' '}
