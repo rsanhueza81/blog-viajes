@@ -330,14 +330,20 @@ export function crearCiudad(
     const b = m.getBearing() * r;
     const pi = m.getPitch() * r;
     const d = (0.5 * m.getContainer().clientHeight) / Math.tan((m.getVerticalFieldOfView() * r) / 2);
-    marcas.forEach(({ l, marca }) => {
+    marcas.forEach(({ l, el, marca }) => {
       const dx = ((l.lon - c.lng) / 360) * mundo;
       const dy = (mercY(l.lat) - mercY(c.lat)) * mundo;
       const der = dx * Math.cos(b) + dy * Math.sin(b);
       const ade = dx * Math.sin(b) - dy * Math.cos(b);
       const z = e.volumen ? (l.alto * mundo) / (40075016.7 * Math.cos(c.lat * r)) : 0;
+      // Qué tan lejos queda de la cámara. Si es casi cero o negativo, el lugar quedó detrás de quien
+      // mira: se esconde, porque si no aparece reflejado en medio del mapa.
+      const fondo = (h: number) => d + ade * Math.sin(pi) - h * Math.cos(pi);
+      const detras = Math.min(fondo(0), fondo(z)) < d * 0.12;
+      el.style.display = detras ? 'none' : '';
+      if (detras) return;
       const ver = (h: number) => {
-        const k = d / Math.max(d + ade * Math.sin(pi) - h * Math.cos(pi), d * 0.05);
+        const k = d / fondo(h);
         return [der * k, -(ade * Math.cos(pi) + h * Math.sin(pi)) * k];
       };
       const [x0, y0] = ver(0);
