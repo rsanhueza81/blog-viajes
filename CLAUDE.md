@@ -81,7 +81,7 @@ bajo el título, van los años del primer al último viaje.
   cartelas fotografiadas o de la web del museo, nunca de memoria.
 - **PRUEBA, sin aprobar:** `src/pages/prueba/nueva-york.astro` es el prototipo de la futura sección
   "Grandes Ciudades": la ciudad en 3D con MapLibre (`src/lib/ciudad3d.ts`) y fondo en línea de
-  OpenFreeMap. No está en el menú ni en el sitemap y lleva `noindex` (prop `oculta` de `Base.astro`).
+  OpenFreeMap, de noche o de día, con ficha al tocar un lugar. Los íconos son provisorios, hasta tener fotos. No está en el menú ni en el sitemap y lleva `noindex` (prop `oculta` de `Base.astro`).
   Cuando exista la página definitiva, o si Roberto la descarta, borrarla.
 - Nombre, bajada y autor del blog: `src/config.ts`.
 - Dominio y ruta base: `astro.config.mjs` (`SITE` y `BASE`).

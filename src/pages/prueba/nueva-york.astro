@@ -6,47 +6,97 @@ import { urlGoogleMaps } from '../../lib/lugares';
 import type { LugarCiudad } from '../../lib/ciudad3d';
 
 const lugares: LugarCiudad[] = [
-  { nombre: 'Central Park', tipo: 'Parque', lat: 40.7812, lon: -73.9665, zoom: 13.9 },
-  { nombre: 'The Met', tipo: 'Museo', lat: 40.77945, lon: -73.9633, zoom: 15.6, edificio: { puntos: [[-73.9633, 40.77945], [-73.9638, 40.7788], [-73.9628, 40.7801]], radio: 25 } },
-  { nombre: 'MoMA', tipo: 'Museo', lat: 40.7614, lon: -73.9776, zoom: 16, edificio: { puntos: [[-73.9776, 40.7614]], radio: 4 } },
-  { nombre: 'Chelsea Market', tipo: 'Mercado', lat: 40.7424, lon: -74.006, zoom: 16, edificio: { puntos: [[-74.006, 40.7424], [-74.0054, 40.74214], [-74.0067, 40.7427]], radio: 3 } },
-  { nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', lat: 40.71155, lon: -74.01325, zoom: 15.3 },
-  { nombre: 'Estatua de la Libertad', tipo: 'Monumento', lat: 40.68925, lon: -74.0445, zoom: 16.6, isla: true },
-].map((l, i) => ({ ...l, n: i + 1 }) as LugarCiudad);
+  { id: 'parque', nombre: 'Central Park', tipo: 'Parque', lat: 40.7812, lon: -73.9665, zoom: 13.8, alto: 25, capas: ['parque'],
+    dato: 'Son 341 hectáreas de prados, bosque y lagos en medio de Manhattan, con el diseño de Frederick Law Olmsted y Calvert Vaux.' },
+  { id: 'met', nombre: 'The Met', tipo: 'Museo', lat: 40.77945, lon: -73.9633, zoom: 15.7, alto: 40,
+    edificio: { puntos: [[-73.9633, 40.77945], [-73.9638, 40.7788], [-73.9628, 40.7801]], radio: 25 },
+    dato: 'Se fundó en 1870. El edificio está dentro de Central Park, al borde de la Quinta Avenida.' },
+  { id: 'moma', nombre: 'MoMA', tipo: 'Museo', lat: 40.7614, lon: -73.9776, zoom: 16, alto: 60,
+    edificio: { puntos: [[-73.9776, 40.7614]], radio: 4 },
+    dato: 'El museo de arte moderno abrió en 1929. En su colección está La noche estrellada, de Van Gogh.' },
+  { id: 'chelsea', nombre: 'Chelsea Market', tipo: 'Mercado', lat: 40.7424, lon: -74.006, zoom: 16, alto: 45,
+    edificio: { puntos: [[-74.006, 40.7424], [-74.0054, 40.74214], [-74.0067, 40.7427]], radio: 3 },
+    dato: 'Un mercado de comida en la antigua fábrica de Nabisco, donde se inventó la galleta Oreo en 1912.' },
+  { id: 'memorial', nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', lat: 40.71155, lon: -74.01325, zoom: 15.2, alto: 30, capas: ['haz-0', 'haz-1', 'haz-2', 'haz-3', 'haz-4'],
+    dato: 'Dos grandes piletas ocupan el lugar donde estaban las Torres Gemelas. En el mapa, un haz de luz marca cada una.' },
+  { id: 'libertad', nombre: 'Estatua de la Libertad', tipo: 'Monumento', lat: 40.68925, lon: -74.0445, zoom: 16.8, alto: 100, isla: true, capas: ['figuras'],
+    dato: 'Fue un regalo de Francia y se inauguró en 1886. Mide 93 metros desde el suelo hasta la antorcha.' },
+  { id: 'empire', nombre: 'Empire State', tipo: 'Para ubicarse', lat: 40.74844, lon: -73.98566, zoom: 15.4, alto: 450, referencia: true,
+    edificio: { puntos: [[-73.98566, 40.74844]], radio: 12 },
+    dato: 'Se terminó en 1931 y mide 443 metros con la antena.' },
+  { id: 'chrysler', nombre: 'Chrysler', tipo: 'Para ubicarse', lat: 40.75162, lon: -73.9755, zoom: 15.6, alto: 325, referencia: true,
+    edificio: { puntos: [[-73.9755, 40.75162]], radio: 10 },
+    dato: 'Se terminó en 1930 y mide 319 metros. Es el de la punta art déco.' },
+  { id: 'wtc', nombre: 'One World Trade Center', tipo: 'Para ubicarse', lat: 40.71298, lon: -74.01318, zoom: 15.2, alto: 545, referencia: true,
+    edificio: { puntos: [[-74.01318, 40.71298]], radio: 18 },
+    dato: 'Abrió en 2014, al lado del memorial. Con sus 541 metros es el más alto de la ciudad.' },
+];
+const propios = lugares.filter((l) => !l.referencia);
+
+// Dibujos provisorios: cuando estén las fotos, van en su lugar.
+const trazo = (d: string) =>
+  `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const iconos: Record<string, string> = {
+  parque: trazo('<path d="M12 21a6 6 0 0 1-3-11 5.5 5.5 0 0 1 10.500-1.500A6 6 0 0 1 19 21zM15 27V14M15 19l3-3"/><path d="M8 27h16"/>'),
+  met: trazo('<path d="M5 12 16 5l11 7zM5 27h22M8 23h16M9 12v11M14 12v11M18 12v11M23 12v11"/>'),
+  moma: trazo('<path d="M6 6h20v20H6z"/><circle cx="20" cy="12" r="2.500"/><path d="M6 21c4-5 7 3 11-1s6-3 9-1"/>'),
+  chelsea: trazo('<path d="M6 13 8 6h16l2 7M8 15v11h16V15M14 26v-6h4v6"/><path d="M6 13a3.300 3.300 0 0 0 6.700 0 3.300 3.300 0 0 0 6.600 0 3.300 3.300 0 0 0 6.700 0z"/>'),
+  memorial: trazo('<path d="M11 5v16M21 5v16M6 21h9v5H6zM17 21h9v5h-9z"/>'),
+  libertad: trazo('<path d="M12 15h8l-2 6h-4zM14 21v6M18 21v6M11 27h10"/><path d="M16 4c3 3 4 5 4 7a4 4 0 0 1-8 0c0-2 2-3 4-7z"/>'),
+};
 ---
 
-<Base tema="arena" oculta titulo="Nueva York en 3D (prueba)" descripcion="Prueba de mapa en 3D.">
+<Base tema="pizarra" oculta titulo="Nueva York en 3D (prueba)" descripcion="Prueba de mapa en 3D.">
   <div class="contenedor">
-    <p class="aviso">Página de prueba</p>
     <h1 class="ancho">Nueva York</h1>
-    <section class="ciudad" data-lugares={JSON.stringify(lugares)}>
+    <p class="aviso">Página de prueba. Los textos son datos generales: faltan las fotos y los recuerdos del viaje.</p>
+    <section class="ciudad" data-lugares={JSON.stringify(lugares)} data-iconos={JSON.stringify(iconos)} data-modo="noche">
       <div class="marco">
         <div class="mapa" role="region" aria-label="Mapa en 3D de Nueva York"></div>
         <p class="estado" role="status">Cargando la ciudad…</p>
+        <article class="ficha" aria-live="polite" hidden>
+          <div class="ficha__img" data-img></div>
+          <div class="ficha__titulo">
+            <p class="ficha__tipo" data-tipo></p>
+            <h2 class="semiancho" data-nombre></h2>
+          </div>
+          <button type="button" class="ficha__cerrar" data-cerrar aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+          <div class="ficha__texto">
+            <p class="ficha__dato" data-dato></p>
+            <p class="ficha__cerca" data-cerca></p>
+          </div>
+          <div class="ficha__pie">
+            <button type="button" data-previo>Anterior</button>
+            <a data-google target="_blank" rel="noopener">Google Maps</a>
+            <button type="button" data-proximo>Siguiente</button>
+          </div>
+        </article>
       </div>
       <div class="lado">
         <div class="botones">
           <button type="button" data-todos>Ver todos</button>
-          <button type="button" data-volumen aria-pressed="true">Vista plana</button>
+          <button type="button" data-modo-boton>De día</button>
+          <button type="button" data-volumen>Plano</button>
         </div>
-        <ol class="lugares">
-          {lugares.map((l) => (
+        <ul class="lugares">
+          {propios.map((l) => (
             <li>
-              <button type="button" class="lugar" data-n={l.n}>
-                <span class="numero" aria-hidden="true">{l.n}</span>
+              <button type="button" class="lugar" data-id={l.id}>
+                <span class="redondo" set:html={iconos[l.id]} />
                 <span><strong>{l.nombre}</strong><small>{l.tipo}</small></span>
               </button>
-              <a href={urlGoogleMaps(l.lat, l.lon)} target="_blank" rel="noopener" aria-label={`${l.nombre} en Google Maps`}>Google Maps</a>
             </li>
           ))}
-        </ol>
+        </ul>
         <fieldset class="medir">
           <legend class="semiancho">¿Qué tan lejos queda?</legend>
           <label>Desde
-            <select data-desde><option value="">Elige un lugar</option>{lugares.map((l) => <option value={l.n}>{l.nombre}</option>)}</select>
+            <select data-desde><option value="">Elige un lugar</option>{propios.map((l) => <option value={l.id}>{l.nombre}</option>)}</select>
           </label>
           <label>Hasta
-            <select data-hasta><option value="">Elige un lugar</option>{lugares.map((l) => <option value={l.n}>{l.nombre}</option>)}</select>
+            <select data-hasta><option value="">Elige un lugar</option>{propios.map((l) => <option value={l.id}>{l.nombre}</option>)}</select>
           </label>
           <p class="resultado" role="status" data-resultado></p>
         </fieldset>
@@ -61,48 +111,97 @@ const lugares: LugarCiudad[] = [
   const s = document.querySelector<HTMLElement>('.ciudad')!;
   const q = <T extends HTMLElement>(sel: string) => s.querySelector<T>(sel)!;
   const lugares: LugarCiudad[] = JSON.parse(s.dataset.lugares!);
+  const iconos: Record<string, string> = JSON.parse(s.dataset.iconos!);
+  const propios = lugares.filter((l) => !l.referencia);
   const estado = q('.estado');
-  const falla = 'No se pudo cargar el mapa. Revisa tu conexión y recarga la página.';
+  const ficha = q('.ficha');
+  const google = (l: LugarCiudad) => `https://www.google.com/maps/search/?api=1&query=${l.lat}%2C${l.lon}`;
+  const largo = (d: number) =>
+    d < 950 ? `${Math.round(d / 50) * 50} m` : `${(d / 1000).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 
   import('../../lib/ciudad3d')
     .then(({ crearCiudad, metros }) => {
-      const por = (n: string) => lugares.find((l) => l.n === Number(n));
-      const marcar = (...ns: number[]) =>
+      const por = (id: string) => lugares.find((l) => l.id === id);
+      let actual: LugarCiudad | null = null;
+
+      const marcar = (...ids: string[]) =>
         s.querySelectorAll<HTMLElement>('.lugar').forEach((b) => {
-          if (ns.includes(Number(b.dataset.n))) b.setAttribute('aria-current', 'true');
+          if (ids.includes(b.dataset.id!)) b.setAttribute('aria-current', 'true');
           else b.removeAttribute('aria-current');
         });
-      const elegir = (l: LugarCiudad) => {
-        marcar(l.n);
-        ciudad.ir(l);
+      const cerrar = () => {
+        actual = null;
+        ficha.hidden = true;
+        marcar();
       };
-      const ciudad = crearCiudad(q('.mapa'), lugares, elegir);
+      const abrir = (l: LugarCiudad) => {
+        actual = l;
+        const vecino = propios.filter((o) => o !== l).sort((a, b) => metros(l, a) - metros(l, b))[0];
+        q('[data-img]').innerHTML = iconos[l.id] ?? '';
+        q('[data-img]').hidden = !iconos[l.id];
+        q('[data-tipo]').textContent = l.tipo;
+        q('[data-nombre]').textContent = l.nombre;
+        q('[data-dato]').textContent = l.dato;
+        const d = metros(l, vecino);
+        q('[data-cerca]').textContent = `Lo más cerca: ${vecino.nombre}, ${d < 500 ? 'justo al lado' : `a ${largo(d)}`}.`;
+        q<HTMLAnchorElement>('[data-google]').href = google(l);
+        ficha.hidden = false;
+        // Reinicia la animación de entrada.
+        ficha.style.animation = 'none';
+        void ficha.offsetWidth;
+        ficha.style.animation = '';
+        marcar(l.id);
+        // En el celular la ficha ocupa todo el ancho; en pantallas grandes queda a un lado.
+        const marco = q('.marco');
+        const ancha = ficha.offsetWidth > marco.clientWidth * 0.7;
+        ciudad.ir(l, ancha ? marco.clientHeight - ficha.offsetTop : 0);
+      };
+      const pasar = (paso: number) => {
+        const i = actual ? propios.indexOf(actual) : -1;
+        abrir(propios[i < 0 ? 0 : (i + paso + propios.length) % propios.length]);
+      };
+      const alMapa = () => q('.marco').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+      const ciudad = crearCiudad(q('.mapa'), lugares, iconos, abrir);
       let listo = false;
       ciudad.mapa.once('load', () => {
         listo = true;
         estado.hidden = true;
+        if (!actual) ciudad.entrada();
       });
       ciudad.mapa.on('error', (e) => {
         console.error(e.error);
-        if (!listo) estado.textContent = falla;
+        if (!listo) estado.textContent = 'No se pudo cargar el mapa. Revisa tu conexión y recarga la página.';
       });
 
       s.querySelectorAll<HTMLElement>('.lugar').forEach((b) =>
         b.addEventListener('click', () => {
-          elegir(por(b.dataset.n!)!);
-          q('.marco').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          abrir(por(b.dataset.id!)!);
+          alMapa();
         })
       );
-      q('[data-todos]').addEventListener('click', () => {
-        marcar();
-        ciudad.todos();
+      q('[data-cerrar]').addEventListener('click', () => {
+        cerrar();
+        ciudad.soltar();
       });
-      const bv = q('[data-volumen]');
-      bv.addEventListener('click', () => {
-        const si = bv.getAttribute('aria-pressed') !== 'true';
-        bv.setAttribute('aria-pressed', String(si));
-        bv.textContent = si ? 'Vista plana' : 'Vista en 3D';
-        ciudad.volumen(si);
+      q('[data-previo]').addEventListener('click', () => pasar(-1));
+      q('[data-proximo]').addEventListener('click', () => pasar(1));
+      q('[data-todos]').addEventListener('click', () => {
+        cerrar();
+        ciudad.todos();
+        alMapa();
+      });
+      let plano = false;
+      q('[data-volumen]').addEventListener('click', (e) => {
+        plano = !plano;
+        (e.currentTarget as HTMLElement).textContent = plano ? 'En 3D' : 'Plano';
+        ciudad.volumen(!plano);
+      });
+      q('[data-modo-boton]').addEventListener('click', (e) => {
+        const modo = s.dataset.modo === 'noche' ? 'dia' : 'noche';
+        s.dataset.modo = modo;
+        (e.currentTarget as HTMLElement).textContent = modo === 'noche' ? 'De día' : 'De noche';
+        ciudad.modo(modo);
       });
 
       const desde = q<HTMLSelectElement>('[data-desde]');
@@ -117,16 +216,16 @@ const lugares: LugarCiudad[] = [
           return;
         }
         const d = metros(a, b);
-        const km = (d / 1000).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
         // A pie: se suma 25% por las vueltas de las calles, a 4,8 km/h.
-        const min = Math.round((d * 1.25) / 80 / 5) * 5;
+        const min = Math.max(5, Math.round((d * 1.25) / 80 / 5) * 5);
         const h = Math.floor(min / 60);
         const tiempo = h ? `${h} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`;
         r.textContent =
-          a.isla || b.isla ? `${km} km en línea recta. A la isla se llega en ferry.` : `${km} km en línea recta, cerca de ${tiempo} a pie.`;
-        marcar(a.n, b.n);
+          a.isla || b.isla ? `${largo(d)} en línea recta. A la isla se llega en ferry.` : `${largo(d)} en línea recta, cerca de ${tiempo} a pie.`;
+        cerrar();
+        marcar(a.id, b.id);
         ciudad.entre(a, b);
-        q('.marco').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        alMapa();
       };
       desde.addEventListener('change', medir);
       hasta.addEventListener('change', medir);
@@ -138,41 +237,69 @@ const lugares: LugarCiudad[] = [
 </script>
 
 <style>
-  .aviso { margin: 0 0 0.5rem; font-size: 0.9375rem; color: var(--texto-suave); }
-  h1 { font-size: clamp(2.5rem, 8vw, 5rem); margin-bottom: 1.5rem; }
-  .ciudad { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; align-items: start; }
-  .marco { position: relative; height: min(44rem, 78vh); background: var(--fondo-2); scroll-margin: 0.75rem; }
+  h1 { font-size: clamp(2.5rem, 8vw, 5rem); }
+  .aviso { margin: 0.75rem 0 1.5rem; max-width: 40rem; font-size: 0.9375rem; line-height: 1.5; color: var(--texto-suave); }
+  .ciudad { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; align-items: start; --cielo: #1d2b3a; --cielo-0: #1d2b3a00; --lugar: #f5b04a; --lugar-texto: #1d2731; }
+  .ciudad[data-modo='dia'] { --cielo: #cfdcdf; --cielo-0: #cfdcdf00; --lugar: #cf4a1f; --lugar-texto: #fff; }
+  .marco { position: relative; height: min(46rem, 80vh); background: #18222c; scroll-margin: 0.5rem; overflow: hidden; }
   .mapa { position: absolute; inset: 0; font-family: var(--fuente); }
   .estado { position: absolute; inset: 0; margin: 0; padding: 1.5rem; display: grid; place-items: center; text-align: center; pointer-events: none; }
-  .estado[hidden] { display: none; }
-  .botones { display: flex; gap: 0.75rem; }
-  .botones button { flex: 1; min-height: 44px; font: inherit; font-size: 1rem; font-weight: 600; color: var(--texto); background: none; border: 1px solid var(--texto-suave); border-radius: 2px; cursor: pointer; }
+  .estado[hidden], .ficha[hidden], .ficha__img[hidden] { display: none; }
+
+  .ficha { position: absolute; z-index: 5; left: 0.75rem; bottom: 2.75rem; width: min(25rem, calc(100% - 1.5rem)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; padding: 0.875rem 1rem 0; background: var(--fondo); color: var(--texto); border-radius: 6px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.45); animation: subir 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes subir { from { opacity: 0; transform: translateY(1.25rem); } }
+  .ficha__img { width: 3rem; height: 3rem; padding: 0.625rem; border-radius: 50%; background: var(--fondo-2); color: var(--acento); }
+  .ficha__img :global(svg), .redondo :global(svg) { display: block; width: 100%; height: 100%; }
+  .ficha__titulo { grid-column: 2; min-width: 0; }
+  .ficha__texto { grid-column: 1 / -1; }
+  .ficha h2 { font-size: 1.1875rem; line-height: 1.15; }
+  .ficha p { margin: 0; }
+  .ficha__tipo { font-size: 0.8125rem; line-height: 1.4; color: var(--texto-suave); }
+  .ficha .ficha__dato { margin-top: 0.625rem; font-size: 0.9375rem; line-height: 1.45; color: var(--texto-cuerpo); }
+  .ficha .ficha__cerca { margin-top: 0.3rem; font-size: 0.8125rem; line-height: 1.45; color: var(--texto-suave); }
+  .ficha__cerrar { grid-column: 3; grid-row: 1; align-self: start; width: 44px; height: 44px; margin: -0.5rem -0.625rem 0 -0.5rem; padding: 11px; color: var(--texto-suave); background: none; border: 0; cursor: pointer; }
+  .ficha__cerrar:hover { color: var(--texto); }
+  .ficha__pie { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0.75rem -1rem 0; border-top: 1px solid var(--regla); }
+  .ficha__pie > * { min-height: 44px; display: grid; place-items: center; font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--texto); background: none; border: 0; text-decoration: none; cursor: pointer; }
+  .ficha__pie > * + * { border-left: 1px solid var(--regla); }
+  .ficha__pie > *:hover { color: var(--acento); }
+
+  .botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .botones button { min-height: 44px; padding: 0 0.25rem; font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--texto); background: none; border: 1px solid var(--regla); border-radius: 4px; cursor: pointer; }
   .botones button:hover { border-color: var(--acento); color: var(--acento); }
-  .lugares { list-style: none; margin: 1rem 0 0; padding: 0; }
-  .lugares li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-bottom: 1px solid var(--regla); }
-  .lugares a { flex: none; font-size: 0.8125rem; color: var(--texto-suave); padding-block: 0.75rem; text-underline-offset: 3px; }
-  .lugar { flex: 1; display: flex; align-items: center; gap: 0.75rem; min-height: 52px; padding: 0.4rem 0; font: inherit; font-size: 1.0625rem; line-height: 1.25; text-align: left; color: var(--texto); background: none; border: 0; cursor: pointer; }
+  .lugares { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+  .lugares li { border-bottom: 1px solid var(--regla); }
+  .lugar { width: 100%; display: flex; align-items: center; gap: 0.875rem; min-height: 60px; padding: 0.5rem 0; font: inherit; font-size: 1.0625rem; line-height: 1.25; text-align: left; color: var(--texto); background: none; border: 0; cursor: pointer; }
   .lugar strong { font-weight: 600; }
   .lugar small { display: block; font-size: 0.8125rem; color: var(--texto-suave); }
-  .lugar[aria-current] strong { color: var(--acento); }
-  .numero { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--acento); color: var(--fondo); font-size: 0.875rem; font-weight: 800; }
+  .lugar[aria-current] strong, .lugar:hover strong { color: var(--acento); }
+  .redondo { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 50%; background: var(--fondo-2); color: var(--acento); }
   .medir { margin: 1.75rem 0 0; padding: 0; border: 0; display: grid; gap: 0.75rem; min-width: 0; }
   .medir legend { padding: 0 0 0.75rem; font-size: 1.25rem; }
   .medir label { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; font-size: 1rem; }
-  .medir select { width: 100%; min-height: 44px; padding: 0 0.5rem; font: inherit; color: var(--texto); background: var(--fondo); border: 1px solid var(--texto-suave); border-radius: 2px; }
+  .medir select { width: 100%; min-height: 44px; padding: 0 0.5rem; font: inherit; color: var(--texto); background: var(--fondo-2); border: 1px solid var(--regla); border-radius: 4px; }
   .resultado { margin: 0; min-height: 3.2rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.5; }
 
-  .mapa :global(.punto) { padding: 0 0 9px; border: 0; background: none; cursor: pointer; }
-  .mapa :global(.punto__n) { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--acento); color: #fff; border: 2px solid #fff; font: 800 0.9375rem/1 var(--fuente); box-shadow: 0 2px 6px rgb(0 0 0 / 0.4); }
-  .mapa :global(.punto__n::after) { content: ''; position: absolute; top: 100%; left: 50%; width: 2px; height: 9px; margin-left: -1px; background: var(--acento); }
-  .mapa :global(.punto--activo), .mapa :global(.punto--extremo) { z-index: 2; }
-  .mapa :global(.punto--activo .punto__n), .mapa :global(.punto--extremo .punto__n) { background: var(--texto); }
-  /* La Estatua tiene su propia figura: de cerca, el número la taparía */
-  .mapa :global(.punto--figura.punto--activo) { visibility: hidden; pointer-events: none; }
+  .mapa :global(.bruma) { position: absolute; inset: 0 0 auto; height: 46%; pointer-events: none; background: linear-gradient(var(--cielo) 6%, var(--cielo-0)); }
+  .mapa :global(.punto) { padding: 0 0 8px; border: 0; background: none; cursor: pointer; }
+  .mapa :global(.punto__c) { position: relative; display: block; width: 42px; height: 42px; padding: 8px; border-radius: 50%; background: var(--lugar); color: var(--lugar-texto); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 4px 12px rgb(0 0 0 / 0.5); transition: transform 0.25s; transform-origin: 50% 120%; }
+  .mapa :global(.punto__c::after) { content: ''; position: absolute; top: calc(100% + 1px); left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .mapa :global(.punto__c svg) { display: block; width: 100%; height: 100%; }
+  .mapa :global(.punto.activo) { z-index: 3; }
+  .mapa :global(.punto.activo .punto__c) { transform: scale(1.18); }
+  .mapa :global(.ref) { padding: 6px 4px; border: 0; background: none; color: #fff; font: 600 0.8125rem/1.1 var(--fuente); text-shadow: 0 0 4px #0b1218, 0 1px 6px #0b1218, 0 0 1px #0b1218; cursor: pointer; visibility: hidden; }
+  .mapa:global(.cerca) :global(.ref) { visibility: visible; }
+  .mapa :global(.ref.activo) { font-size: 0.9375rem; }
   .mapa :global(.maplibregl-ctrl-attrib) { font-size: 0.75rem; line-height: 1.5; color: #231f1a; }
+
+  /* De noche, los controles del mapa también van oscuros */
+  .ciudad[data-modo='noche'] .mapa :global(.maplibregl-ctrl-attrib) { background: #2a3642; color: #dcd9d3; }
+  .ciudad[data-modo='noche'] .mapa :global(.maplibregl-ctrl-attrib a) { color: #dcd9d3; }
+  .ciudad[data-modo='noche'] .mapa :global(.maplibregl-ctrl-attrib-button),
+  .ciudad[data-modo='noche'] .mapa :global(.maplibregl-ctrl-group) { filter: invert(0.84) hue-rotate(180deg); }
 
   @media (max-width: 60rem) {
     .ciudad { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    .marco { height: 66vh; height: 66svh; margin-inline: calc(var(--margen) * -1); }
+    .marco { height: 76vh; height: 76svh; margin-inline: calc(var(--margen) * -1); }
   }
 </style>

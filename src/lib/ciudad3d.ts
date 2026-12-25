@@ -1,66 +1,107 @@
-// Mapa 3D de una gran ciudad (prototipo): edificios como bloques y los lugares visitados destacados.
+// Mapa 3D de una gran ciudad (prototipo): edificios como bloques, de noche o de día,
+// con los lugares visitados destacados y unos pocos edificios de referencia.
 // Fondo en línea: OpenFreeMap, con datos de OpenStreetMap. Gratis y sin clave.
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 export type LugarCiudad = {
-  n: number;
+  id: string;
   nombre: string;
   tipo: string;
+  dato: string;
   lat: number;
   lon: number;
   zoom: number;
+  // Metros sobre el suelo a los que flota el punto, para que quede sobre el techo.
+  alto: number;
+  // Edificio de referencia: ayuda a ubicarse, pero no es parte del recorrido.
+  referencia?: boolean;
   // Se llega cruzando en ferry: no tiene sentido dar un tiempo a pie.
   isla?: boolean;
   // Puntos dentro del edificio: los bloques que quedan a menos de `radio` metros se destacan.
   edificio?: { puntos: [number, number][]; radio: number };
+  // Capas propias que también abren la ficha al tocarlas.
+  capas?: string[];
 };
 
-const FONDO = '#cabfad';
-const EDIFICIOS = '#efe7da';
-const DESTACADO = '#a8431f';
-const RUMBO = 29; // Las avenidas de Manhattan quedan verticales
+export type Modo = 'noche' | 'dia';
 
+const PALETA = {
+  noche: {
+    fondo: '#18222c', verde: '#1f3a30', parque: '#24493a', agua: '#0c141c',
+    calle: '#8a6a3c', avenida: '#f0b560', halo: '#e08a2e', haloOp: 0.35,
+    edificios: ['#26333f', '#364655', '#76808a', '#d3c9b8'],
+    lugar: '#f5b04a', referencia: '#b7c9d8', sombra: '#060b10', sombraOp: 0.55,
+    piedra: '#75808a', cobre: '#68b8a0', llama: '#ffc94d', haz: '#a9d4ff', hazOp: 1,
+    linea: '#ffd98f', texto: '#e8dcc6', bordeTexto: '#18222c', brillo: '#f0a640', brilloOp: 0.55,
+    luz: { color: '#f3f1ff', intensity: 0.45 }, cielo: '#1d2b3a', horizonte: '#5b5148',
+  },
+  dia: {
+    fondo: '#d5ccbd', verde: '#a9b98a', parque: '#84a26c', agua: '#7ba4b8',
+    calle: '#eee7da', avenida: '#fbf6ec', halo: '#ffffff', haloOp: 0,
+    edificios: ['#e2d8c7', '#ece4d6', '#f5f0e6', '#ffffff'],
+    lugar: '#cf4a1f', referencia: '#7f9bb0', sombra: '#5d5140', sombraOp: 0.3,
+    piedra: '#d9c8aa', cobre: '#5f9a86', llama: '#e2a33a', haz: '#2f6fae', hazOp: 1,
+    linea: '#231f1a', texto: '#4a4237', bordeTexto: '#f5f0e6', brillo: '#cf4a1f', brilloOp: 0.18,
+    luz: { color: '#fff3df', intensity: 0.5 }, cielo: '#a9c6d6', horizonte: '#efe6d6',
+  },
+} as const;
+
+const RUMBO = 29; // Las avenidas de Manhattan quedan verticales
 const M_LAT = 111320;
-/** Polígono regular de `lados` lados y `r` metros de radio, alrededor de un punto. */
-function figura(lon: number, lat: number, r: number, lados: number, giro = 0) {
+
+/** Polígono regular de `lados` lados y `r` metros de radio, corrido `dx`, `dy` metros. */
+function figura([lon, lat]: [number, number], r: number, lados: number, giro = 0, dx = 0, dy = 0) {
   const mLon = M_LAT * Math.cos((lat * Math.PI) / 180);
-  const p = Array.from({ length: lados + 1 }, (_, i) => {
-    const a = giro + ((i % lados) * 2 * Math.PI) / lados;
-    return [lon + (r * Math.cos(a)) / mLon, lat + (r * Math.sin(a)) / M_LAT];
-  });
-  return [p];
+  return [
+    Array.from({ length: lados + 1 }, (_, i) => {
+      const a = giro + ((i % lados) * 2 * Math.PI) / lados;
+      return [lon + (dx + r * Math.cos(a)) / mLon, lat + (dy + r * Math.sin(a)) / M_LAT];
+    }),
+  ];
 }
-const bloque = (coordinates: number[][][], base: number, alto: number, color: string) => ({
+const bloque = (coordinates: number[][][], base: number, alto: number, props: Record<string, unknown>) => ({
   type: 'Feature' as const,
-  properties: { base, alto, color },
+  properties: { base, alto, ...props },
   geometry: { type: 'Polygon' as const, coordinates },
 });
+const coleccion = (features: unknown[]) => ({ type: 'FeatureCollection' as const, features });
 
-// Figuras simples hechas a mano para lo que no funciona como bloque.
-const LIBERTAD: [number, number] = [-74.0445, 40.68925];
-const figuras = {
-  type: 'FeatureCollection' as const,
-  features: [
-    bloque(figura(...LIBERTAD, 38, 11), 0, 10, '#cdbb9d'),
-    bloque(figura(...LIBERTAD, 17, 4, Math.PI / 4), 10, 27, '#d9c8aa'),
-    bloque(figura(...LIBERTAD, 12, 4, Math.PI / 4), 27, 47, '#d9c8aa'),
-    bloque(figura(...LIBERTAD, 8, 12), 47, 66, '#5f9a86'),
-    bloque(figura(...LIBERTAD, 6, 12), 66, 76, '#5f9a86'),
-    bloque(figura(...LIBERTAD, 3.2, 12), 76, 83, '#5f9a86'),
-    bloque(figura(LIBERTAD[0] - 0.00006, LIBERTAD[1], 1.8, 8), 70, 90, '#5f9a86'),
-    bloque(figura(LIBERTAD[0] - 0.00006, LIBERTAD[1], 2.8, 8), 90, 94, '#e2a33a'),
-  ],
-};
-// Dos haces de luz, uno por cada torre. Es un símbolo: la posición es aproximada.
-const haces = {
-  type: 'FeatureCollection' as const,
-  features: [
-    bloque(figura(-74.0132, 40.71205, 20, 4, 0.6), 0, 420, '#4f7fa8'),
-    bloque(figura(-74.0131, 40.711, 20, 4, 0.6), 0, 420, '#4f7fa8'),
-  ],
-};
+// La Estatua, hecha a mano con bloques. Alturas reales aproximadas: 47 m de base y 46 m de estatua.
+const L: [number, number] = [-74.0445, 40.68925];
+const Q = Math.PI / 4;
+const tunica = [6.6, 6, 5.5, 5.1, 4.8, 4.6, 4.1].map((r, i) => bloque(figura(L, r, 14), 47 + i * 4, 51 + i * 4, { c: 'cobre' }));
+const brazo = Array.from({ length: 5 }, (_, i) =>
+  bloque(figura(L, 1.25, 8, 0, 3.9 + i * 0.45, 0.8), 71 + i * 3.5, 74.8 + i * 3.5, { c: 'cobre' })
+);
+const corona = Array.from({ length: 7 }, (_, i) => {
+  const a = (i / 6) * Math.PI;
+  return bloque(figura(L, 0.7, 4, 0, Math.cos(a) * 3, Math.sin(a) * 1 - 0.5), 82, 86.5, { c: 'cobre' });
+});
+const figuras = coleccion([
+  bloque(figura(L, 45, 11), 0, 8, { c: 'piedra' }),
+  bloque(figura(L, 24, 4, Q), 8, 16, { c: 'piedra' }),
+  bloque(figura(L, 15, 4, Q), 16, 40, { c: 'piedra' }),
+  bloque(figura(L, 17, 4, Q), 40, 43, { c: 'piedra' }),
+  bloque(figura(L, 12, 4, Q), 43, 47, { c: 'piedra' }),
+  ...tunica,
+  bloque(figura(L, 2.2, 12), 75, 82, { c: 'cobre' }),
+  bloque(figura(L, 2.9, 14), 81, 82.4, { c: 'cobre' }),
+  ...corona,
+  ...brazo,
+  bloque(figura(L, 2.3, 10, 0, 5.8, 0.8), 88, 89.2, { c: 'cobre' }),
+  bloque(figura(L, 1.6, 10, 0, 5.8, 0.8), 89.2, 93, { c: 'llama' }),
+]);
+
+// Dos haces de luz, uno por torre, que se apagan hacia arriba. Es un símbolo: posición aproximada.
+const TRAMOS_HAZ = [0.62, 0.52, 0.42, 0.32, 0.23, 0.15, 0.09, 0.04];
+const haces = coleccion(
+  TRAMOS_HAZ.flatMap((_, i) => [
+    bloque(figura([-74.0132, 40.71205], 17, 4, 0.6), i * 110, (i + 1) * 110, { i }),
+    bloque(figura([-74.0131, 40.711], 17, 4, 0.6), i * 110, (i + 1) * 110, { i }),
+  ])
+);
 const parque = {
   type: 'Feature' as const,
   properties: {},
@@ -79,40 +120,52 @@ export function metros(a: LugarCiudad, b: LugarCiudad) {
   return 2 * 6371000 * Math.asin(Math.sqrt(h));
 }
 
-export function crearCiudad(caja: HTMLElement, lugares: LugarCiudad[], alElegir: (l: LugarCiudad) => void) {
-  maplibregl.setWorkerUrl(workerUrl);
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+type Estado = { modo: Modo; volumen: boolean; aclarar: boolean; tramo: [LugarCiudad, LugarCiudad] | null };
 
-  // Un bloque es "destacado" si está pegado a los puntos de alguno de los lugares.
-  const cerca = [
-    'any',
-    ...lugares
-      .filter((l) => l.edificio)
-      .map((l) => ['<', ['distance', { type: 'MultiPoint', coordinates: l.edificio!.puntos }], l.edificio!.radio]),
-  ];
+function estilo(lugares: LugarCiudad[], e: Estado) {
+  const p = PALETA[e.modo];
+  const mapa = 'openmaptiles';
+  const conEdificio = lugares.filter((l) => l.edificio);
+  // Un bloque pertenece a un lugar si está pegado a alguno de sus puntos.
+  const cerca = (l: LugarCiudad) => ['<', ['distance', { type: 'MultiPoint', coordinates: l.edificio!.puntos }], l.edificio!.radio];
   const visible = ['!=', ['coalesce', ['get', 'hide_3d'], false], true];
-  const extrusion = (color: unknown, opacidad: number) => ({
-    'fill-extrusion-color': color,
-    'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-    'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
-    'fill-extrusion-opacity': opacidad,
-  });
-  const propia = (id: string, opacidad: number) => ({
+  const alto = ['coalesce', ['get', 'render_height'], 8];
+  const piso = ['coalesce', ['get', 'render_min_height'], 0];
+  // Los edificios crecen desde el suelo al acercarse. En vista plana quedan como siluetas.
+  const crecer = (v: unknown) => (e.volumen ? ['interpolate', ['linear'], ['zoom'], 12.9, 0, 13.7, v] : 0.5);
+  const base = (v: unknown) => (e.volumen ? ['interpolate', ['linear'], ['zoom'], 12.9, 0, 13.7, v] : 0);
+  const bloques = (id: string, filtro: unknown, color: unknown, opacidad = 1) => ({
     id,
     type: 'fill-extrusion',
-    source: id,
+    source: mapa,
+    'source-layer': 'building',
+    minzoom: 13,
+    filter: ['all', visible, filtro],
     paint: {
-      'fill-extrusion-color': ['get', 'color'],
-      'fill-extrusion-base': ['get', 'base'],
-      'fill-extrusion-height': ['get', 'alto'],
+      'fill-extrusion-color': color,
+      'fill-extrusion-base': base(piso),
+      'fill-extrusion-height': crecer(alto),
       'fill-extrusion-opacity': opacidad,
     },
   });
-  const mapa = 'openmaptiles';
-  const estilo = {
+  const via = (id: string, clases: string[], minzoom: number, color: string, ancho: [number, number], extra = {}) => ({
+    id,
+    type: 'line',
+    source: mapa,
+    'source-layer': 'transportation',
+    minzoom,
+    filter: ['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['in', ['get', 'class'], ['literal', clases]]],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': color, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 10, ancho[0], 18, ancho[1]], ...extra },
+  });
+  const grandes = ['primary', 'trunk', 'motorway'];
+
+  return {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    light: { anchor: 'viewport', color: '#fff6e8', intensity: 0.4, position: [1.2, 210, 40] },
+    light: { anchor: 'map', position: [1.3, 235, 48], ...p.luz },
+    sky: { 'sky-color': p.cielo, 'horizon-color': p.horizonte, 'sky-horizon-blend': 0.7 },
+    transition: { duration: 500, delay: 0 },
     sources: {
       [mapa]: {
         type: 'vector',
@@ -123,42 +176,99 @@ export function crearCiudad(caja: HTMLElement, lugares: LugarCiudad[], alElegir:
       parque: { type: 'geojson', data: parque },
       figuras: { type: 'geojson', data: figuras },
       haces: { type: 'geojson', data: haces },
-      tramo: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      puntos: {
+        type: 'geojson',
+        data: coleccion(
+          lugares.filter((l) => !l.referencia).map((l) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [l.lon, l.lat] } }))
+        ),
+      },
+      tramo: {
+        type: 'geojson',
+        data: coleccion(
+          e.tramo
+            ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: e.tramo.map((l) => [l.lon, l.lat]) } }]
+            : []
+        ),
+      },
     },
     layers: [
-      { id: 'fondo', type: 'background', paint: { 'background-color': FONDO } },
-      { id: 'verde', type: 'fill', source: mapa, 'source-layer': 'landcover', filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood']]], paint: { 'fill-color': '#b3bb93', 'fill-opacity': 0.6 } },
-      { id: 'parque', type: 'fill', source: 'parque', paint: { 'fill-color': '#9aa97c' } },
-      { id: 'agua', type: 'fill', source: mapa, 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': '#93abb8' } },
-      { id: 'calles', type: 'line', source: mapa, 'source-layer': 'transportation', minzoom: 12, filter: ['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['in', ['get', 'class'], ['literal', ['minor', 'tertiary', 'secondary']]]], paint: { 'line-color': '#dcd2c2', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, 0.5, 18, 12] } },
-      { id: 'avenidas', type: 'line', source: mapa, 'source-layer': 'transportation', filter: ['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['in', ['get', 'class'], ['literal', ['primary', 'trunk', 'motorway']]]], paint: { 'line-color': '#e6ddcf', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 9, 0.6, 18, 18] } },
+      { id: 'fondo', type: 'background', paint: { 'background-color': p.fondo } },
+      { id: 'verde', type: 'fill', source: mapa, 'source-layer': 'landcover', filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood']]], paint: { 'fill-color': p.verde, 'fill-opacity': 0.7 } },
+      { id: 'parque', type: 'fill', source: 'parque', paint: { 'fill-color': p.parque } },
+      { id: 'agua', type: 'fill', source: mapa, 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': p.agua } },
+      via('calles', ['minor', 'tertiary', 'secondary'], 12, p.calle, [0.4, 7], { 'line-opacity': 0.75 }),
+      via('halo', [...grandes, 'secondary'], 9, p.halo, [4, 46], { 'line-blur': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 3, 18, 34], 'line-opacity': p.haloOp }),
+      via('avenidas', grandes, 9, p.avenida, [0.7, 9], { 'line-opacity': 0.9 }),
+      // Los nombres de calles van bajo los edificios, como pintados en el suelo.
+      { id: 'nombres', type: 'symbol', source: mapa, 'source-layer': 'transportation_name', minzoom: 14.8, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': p.texto, 'text-halo-color': p.bordeTexto, 'text-halo-width': 1.4 } },
+      { id: 'sombra', type: 'fill', source: mapa, 'source-layer': 'building', minzoom: 13.4, paint: { 'fill-color': p.sombra, 'fill-opacity': e.volumen ? p.sombraOp : 0, 'fill-antialias': false, 'fill-translate-anchor': 'map', 'fill-translate': ['interpolate', ['exponential', 1.7], ['zoom'], 13, ['literal', [1.5, -1]], 17, ['literal', [16, -10]]] } },
+      { id: 'brillo', type: 'circle', source: 'puntos', paint: { 'circle-color': p.brillo, 'circle-blur': 1, 'circle-opacity': p.brilloOp, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map', 'circle-radius': ['interpolate', ['exponential', 1.8], ['zoom'], 11, 16, 17, 230] } },
       // Los destacados van antes que el resto, para que se vean a través de los vecinos cuando estos se aclaran.
-      { id: 'destacados', type: 'fill-extrusion', source: mapa, 'source-layer': 'building', minzoom: 13, filter: ['all', visible, cerca], paint: extrusion(DESTACADO, 1) },
-      { id: 'edificios', type: 'fill-extrusion', source: mapa, 'source-layer': 'building', minzoom: 13, filter: ['all', visible, ['!', cerca]], paint: extrusion(EDIFICIOS, 0.92) },
-      propia('figuras', 1),
-      propia('haces', 0.45),
-      { id: 'tramo', type: 'line', source: 'tramo', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#231f1a', 'line-width': 3, 'line-dasharray': [1, 2] } },
-      { id: 'nombres', type: 'symbol', source: mapa, 'source-layer': 'transportation_name', minzoom: 15, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': '#4a4237', 'text-halo-color': '#efe7da', 'text-halo-width': 1.4 } },
+      ...conEdificio.map((l) => bloques(`b-${l.id}`, cerca(l), l.referencia ? p.referencia : p.lugar)),
+      bloques(
+        'edificios',
+        ['!', ['any', ...conEdificio.map(cerca)]],
+        ['interpolate', ['linear'], alto, 5, p.edificios[0], 40, p.edificios[1], 120, p.edificios[2], 280, p.edificios[3]],
+        e.aclarar ? 0.3 : 1
+      ),
+      {
+        id: 'figuras',
+        type: 'fill-extrusion',
+        source: 'figuras',
+        paint: {
+          'fill-extrusion-color': ['match', ['get', 'c'], 'cobre', p.cobre, 'llama', p.llama, p.piedra],
+          'fill-extrusion-base': e.volumen ? ['get', 'base'] : 0,
+          'fill-extrusion-height': e.volumen ? ['get', 'alto'] : 0.5,
+        },
+      },
+      ...TRAMOS_HAZ.map((op, i) => ({
+        id: `haz-${i}`,
+        type: 'fill-extrusion',
+        source: 'haces',
+        filter: ['==', ['get', 'i'], i],
+        layout: { visibility: e.volumen || i === 0 ? 'visible' : 'none' },
+        paint: {
+          'fill-extrusion-color': p.haz,
+          'fill-extrusion-vertical-gradient': false,
+          'fill-extrusion-base': e.volumen ? ['get', 'base'] : 0,
+          'fill-extrusion-height': e.volumen ? ['get', 'alto'] : 0.5,
+          'fill-extrusion-opacity': op * p.hazOp,
+        },
+      })),
+      { id: 'tramo', type: 'line', source: 'tramo', layout: { 'line-cap': 'round' }, paint: { 'line-color': p.linea, 'line-width': 3.5, 'line-dasharray': [0.6, 1.9] } },
+      { id: 'zonas', type: 'symbol', source: mapa, 'source-layer': 'place', maxzoom: 12.8, filter: ['in', ['get', 'class'], ['literal', ['suburb', 'borough']]], layout: { 'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-letter-spacing': 0.12, 'text-transform': 'uppercase' }, paint: { 'text-color': p.texto, 'text-opacity': 0.75, 'text-halo-color': p.bordeTexto, 'text-halo-width': 1.4 } },
     ],
-  };
+  } as unknown as maplibregl.StyleSpecification;
+}
+
+export function crearCiudad(
+  caja: HTMLElement,
+  lugares: LugarCiudad[],
+  iconos: Record<string, string>,
+  alTocar: (l: LugarCiudad) => void
+) {
+  maplibregl.setWorkerUrl(workerUrl);
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur = (ms: number) => (quieto ? 0 : ms);
+  const e: Estado = { modo: 'noche', volumen: true, aclarar: false, tramo: null };
+  const propios = lugares.filter((l) => !l.referencia);
 
   const limites = new maplibregl.LngLatBounds();
-  lugares.forEach((l) => limites.extend([l.lon, l.lat]));
-
-  let volumen = true;
-  const inclinacion = () => (volumen ? 60 : 0);
+  propios.forEach((l) => limites.extend([l.lon, l.lat]));
+  const MARGEN = { top: 90, bottom: 60, left: 50, right: 50 };
 
   const m = new maplibregl.Map({
     container: caja,
-    style: estilo as unknown as maplibregl.StyleSpecification,
-    center: [-73.9765, 40.7625],
-    zoom: 14.1,
-    pitch: 60,
+    style: estilo(lugares, e),
+    bounds: limites,
+    fitBoundsOptions: { padding: MARGEN },
     bearing: RUMBO,
     minZoom: 9.5,
     maxZoom: 18,
-    maxPitch: 70,
-    maxBounds: [[-74.35, 40.5], [-73.65, 41]],
+    maxPitch: 78,
+    maxBounds: [[-74.4, 40.45], [-73.6, 41.05]],
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    canvasContextAttributes: { antialias: true },
     attributionControl: { compact: true },
     // En el celular, un dedo baja por la página y dos mueven el mapa.
     cooperativeGestures: true,
@@ -173,79 +283,120 @@ export function crearCiudad(caja: HTMLElement, lugares: LugarCiudad[], alElegir:
   });
   m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
-  const marcas = new Map<number, HTMLElement>();
-  lugares.forEach((l) => {
+  // Bruma: un velo del color del cielo sobre lo lejano. Va sobre el dibujo y bajo los puntos.
+  const bruma = document.createElement('div');
+  bruma.className = 'bruma';
+  m.getCanvas().after(bruma);
+
+  // Puntos que flotan sobre los techos: se calcula cuánto sube en pantalla cada metro de altura.
+  const marcas = lugares.map((l) => {
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = l.isla ? 'punto punto--figura' : 'punto';
-    el.innerHTML = `<span class="punto__n">${l.n}</span>`;
+    el.className = l.referencia ? 'ref' : 'punto';
+    if (l.referencia) el.textContent = l.nombre;
+    else el.innerHTML = `<span class="punto__c">${iconos[l.id]}</span>`;
     el.setAttribute('aria-label', l.nombre);
-    el.addEventListener('click', (e) => {
-      e.stopPropagation();
-      alElegir(l);
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      alTocar(l);
     });
-    new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([l.lon, l.lat]).addTo(m);
-    marcas.set(l.n, el);
+    const marca = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([l.lon, l.lat]).addTo(m);
+    return { l, el, marca };
   });
+  const r = Math.PI / 180;
+  const mercY = (lat: number) => 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * r) / 2)) / (2 * Math.PI);
+  const acomodar = () => {
+    const c = m.getCenter();
+    const mundo = 512 * 2 ** m.getZoom();
+    const b = m.getBearing() * r;
+    const pi = m.getPitch() * r;
+    const d = (0.5 * m.getContainer().clientHeight) / Math.tan((m.getVerticalFieldOfView() * r) / 2);
+    marcas.forEach(({ l, marca }) => {
+      const dx = ((l.lon - c.lng) / 360) * mundo;
+      const dy = (mercY(l.lat) - mercY(c.lat)) * mundo;
+      const der = dx * Math.cos(b) + dy * Math.sin(b);
+      const ade = dx * Math.sin(b) - dy * Math.cos(b);
+      const z = e.volumen ? (l.alto * mundo) / (40075016.7 * Math.cos(c.lat * r)) : 0;
+      const ver = (h: number) => {
+        const k = d / Math.max(d + ade * Math.sin(pi) - h * Math.cos(pi), d * 0.05);
+        return [der * k, -(ade * Math.cos(pi) + h * Math.sin(pi)) * k];
+      };
+      const [x0, y0] = ver(0);
+      const [x1, y1] = ver(z);
+      marca.setOffset([x1 - x0, y1 - y0]);
+    });
+    bruma.style.opacity = String(Math.min(1, Math.max(0, (m.getPitch() - 30) / 30)));
+    caja.classList.toggle('cerca', m.getZoom() > 13.2);
+  };
+  m.on('move', acomodar);
+  m.on('resize', acomodar);
+  acomodar();
 
-  const dur = (ms: number) => (quieto ? 0 : ms);
-  // Al mirar un edificio de cerca, los vecinos se aclaran para que no lo tapen.
-  const aclarar = (si: boolean) => {
-    const poner = () => m.setPaintProperty('edificios', 'fill-extrusion-opacity', si ? 0.45 : 0.92);
-    if (m.getLayer('edificios')) poner();
-    else m.once('load', poner);
+  const pintar = () => m.setStyle(estilo(lugares, e), { diff: true });
+  const activar = (...ids: string[]) => marcas.forEach(({ l, el }) => el.classList.toggle('activo', ids.includes(l.id)));
+
+  // Tocar el edificio mismo también abre su ficha.
+  const capas = new Map<string, LugarCiudad>();
+  lugares.forEach((l) => {
+    if (l.edificio) capas.set(`b-${l.id}`, l);
+    l.capas?.forEach((c) => capas.set(c, l));
+  });
+  const enPunto = (punto: maplibregl.PointLike) => {
+    const f = m.queryRenderedFeatures(punto, { layers: [...capas.keys()].filter((c) => m.getLayer(c)) })[0];
+    return f && capas.get(f.layer.id);
   };
-  const tramo = (a?: LugarCiudad, b?: LugarCiudad) => {
-    const poner = () =>
-      (m.getSource('tramo') as maplibregl.GeoJSONSource | undefined)?.setData({
-        type: 'FeatureCollection',
-        features:
-          a && b
-            ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[a.lon, a.lat], [b.lon, b.lat]] } }]
-            : [],
-      });
-    if (m.getSource('tramo')) poner();
-    else m.once('load', poner);
-  };
+  m.on('click', (ev) => {
+    const l = enPunto(ev.point);
+    if (l) alTocar(l);
+  });
+  m.on('mousemove', (ev) => {
+    m.getCanvas().style.cursor = enPunto(ev.point) ? 'pointer' : '';
+  });
 
   return {
     mapa: m,
-    ir(l: LugarCiudad) {
-      marcas.forEach((el, n) => {
-        el.classList.remove('punto--extremo');
-        el.classList.toggle('punto--activo', n === l.n);
-      });
-      tramo();
-      aclarar(Boolean(l.edificio));
-      m.flyTo({ center: [l.lon, l.lat], zoom: l.zoom, pitch: volumen && l.edificio ? 50 : inclinacion(), bearing: RUMBO, duration: dur(2200) });
+    /** Entrada: de la ciudad completa desde arriba, a Midtown con el parque al fondo. */
+    entrada() {
+      m.flyTo({ center: [-73.9805, 40.7565], zoom: 14.25, pitch: 66, bearing: RUMBO, duration: dur(4500), curve: 1.2 });
+    },
+    /** `tapado`: píxeles de abajo que cubre la ficha; el lugar se centra en lo que queda libre. */
+    ir(l: LugarCiudad, tapado = 0) {
+      activar(l.id);
+      e.tramo = null;
+      e.aclarar = Boolean(l.edificio) && !l.referencia;
+      pintar();
+      const alto = m.getContainer().clientHeight;
+      const pie = (alto - tapado) * (!e.volumen ? 0.55 : l.alto > 90 ? 0.86 : 0.68);
+      m.flyTo({ center: [l.lon, l.lat], zoom: l.zoom, pitch: e.volumen ? 58 : 0, bearing: RUMBO, offset: [0, Math.round(pie - alto / 2)], duration: dur(2400) });
+    },
+    soltar() {
+      activar();
+      e.aclarar = false;
+      pintar();
     },
     todos() {
-      marcas.forEach((el) => el.classList.remove('punto--activo', 'punto--extremo'));
-      tramo();
-      aclarar(false);
-      m.fitBounds(limites, { padding: { top: 70, bottom: 40, left: 45, right: 45 }, pitch: 0, bearing: RUMBO, duration: dur(1500) });
+      activar();
+      e.tramo = null;
+      e.aclarar = false;
+      pintar();
+      m.fitBounds(limites, { padding: MARGEN, pitch: e.volumen ? 35 : 0, bearing: RUMBO, duration: dur(2000) });
     },
     entre(a: LugarCiudad, b: LugarCiudad) {
-      marcas.forEach((el, n) => {
-        el.classList.remove('punto--activo');
-        el.classList.toggle('punto--extremo', n === a.n || n === b.n);
-      });
-      tramo(a, b);
-      aclarar(false);
-      const caja2 = new maplibregl.LngLatBounds([a.lon, a.lat], [a.lon, a.lat]).extend([b.lon, b.lat]);
-      m.fitBounds(caja2, { padding: { top: 80, bottom: 50, left: 55, right: 55 }, pitch: volumen ? 30 : 0, bearing: RUMBO, maxZoom: 15.5, duration: dur(1500) });
+      activar(a.id, b.id);
+      e.tramo = [a, b];
+      e.aclarar = false;
+      pintar();
+      const zona = new maplibregl.LngLatBounds([a.lon, a.lat], [a.lon, a.lat]).extend([b.lon, b.lat]);
+      m.fitBounds(zona, { padding: { ...MARGEN, top: 110 }, pitch: e.volumen ? 40 : 0, bearing: RUMBO, maxZoom: 15.5, duration: dur(1800) });
     },
     volumen(si: boolean) {
-      volumen = si;
-      ['edificios', 'destacados', 'figuras', 'haces'].forEach((id) => {
-        if (!m.getLayer(id)) return;
-        // En plano, los bloques quedan como siluetas en el suelo.
-        const alto = si ? (id === 'edificios' || id === 'destacados' ? ['coalesce', ['get', 'render_height'], 8] : ['get', 'alto']) : 0.5;
-        const base = si ? (id === 'edificios' || id === 'destacados' ? ['coalesce', ['get', 'render_min_height'], 0] : ['get', 'base']) : 0;
-        m.setPaintProperty(id, 'fill-extrusion-base', base);
-        m.setPaintProperty(id, 'fill-extrusion-height', alto);
-      });
-      m.easeTo({ pitch: inclinacion(), duration: dur(800) });
+      e.volumen = si;
+      pintar();
+      m.easeTo({ pitch: si ? 60 : 0, duration: dur(900) });
+    },
+    modo(modo: Modo) {
+      e.modo = modo;
+      pintar();
     },
   };
 }
