@@ -17,6 +17,8 @@ import momaGlb from '../../assets/modelos/moma.glb?url';
 import chelseaGlb from '../../assets/modelos/chelsea-market.glb?url';
 import empireGlb from '../../assets/modelos/empire-state.glb?url';
 import rockefellerGlb from '../../assets/modelos/rockefeller.glb?url';
+import puenteGlb from '../../assets/modelos/puente-brooklyn.glb?url';
+import memorialGlb from '../../assets/modelos/memorial.glb?url';
 
 const sky = 'inglaterra-y-escocia/isla-de-skye';
 const nz = 'nueva-zelanda/queenstown-y-glenorchy';
@@ -40,7 +42,7 @@ const lugares: Lugar[] = [
     edificio: { puntos: [[-74.006, 40.7424], [-74.0054, 40.74214], [-74.0067, 40.7427]], radio: 3 },
     frase: 'Un mercado de comida en la antigua fábrica de Nabisco, donde se inventó la galleta Oreo en 1912.',
     fotos: ejemplos(`${nz}/13-fergburger.jpg`, `${nz}/15-pub-cordero.jpg`, `${nz}/14-skyline-torta.jpg`) },
-  { id: 'memorial', nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', lat: 40.71155, lon: -74.01325, zoom: 15.2, alto: 30,
+  { id: 'memorial', nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', lat: 40.711585, lon: -74.013129, zoom: 16.35, alto: 34, mira: 29,
     frase: 'Dos grandes piletas ocupan el lugar donde estaban las Torres Gemelas. En el mapa, un haz de luz marca cada una.',
     fotos: ejemplos(`${esp}/16-alhambra-partal.jpg`, `${esp}/portada.jpg`) },
   { id: 'libertad', nombre: 'Estatua de la Libertad', tipo: 'Monumento', lat: 40.68925, lon: -74.0445, zoom: 16.7, alto: 100, mira: 5,
@@ -55,6 +57,8 @@ const lugares: Lugar[] = [
   { id: 'rockefeller', nombre: 'Top of the Rock', tipo: 'Mirador', lat: 40.759, lon: -73.97927, zoom: 15.5, alto: 275, referencia: true, mira: 338,
     edificio: { puntos: [[-73.97927, 40.759]], radio: 12 },
     frase: 'Es el mirador del 30 Rockefeller Plaza, terminado en 1933. Las terrazas están en los pisos 67, 69 y 70, y miran hacia Central Park y el Empire State.' },
+  { id: 'brooklyn', nombre: 'Puente de Brooklyn', tipo: 'Puente', lat: 40.705692, lon: -73.996346, zoom: 14.8, alto: 95, referencia: true, mira: 20,
+    frase: 'Se inauguró en 1883 y fue el puente colgante más largo del mundo. Entre sus dos torres hay 486 metros.' },
   { id: 'chrysler', nombre: 'Chrysler', tipo: 'Para ubicarse', lat: 40.75162, lon: -73.9755, zoom: 15.2, alto: 325, referencia: true,
     edificio: { puntos: [[-73.9755, 40.75162]], radio: 10 },
     frase: 'Se terminó en 1930 y mide 319 metros. Es el de la punta art déco.' },
@@ -124,11 +128,20 @@ export const nuevaYork: Ciudad = {
         planta: [[-85.3, -28.8], [43.5, -28.8], [43.5, 2.2], [85.7, 2.2], [85.7, 28.8], [-85.3, 28.8]] },
       { lugar: 'chelsea', archivo: chelseaGlb, punto: [-74.006054, 40.742563], rumbo: 29, alto: 40,
         planta: [[-30, -120.2], [30, -120.2], [30, 120.2], [-30, 120.2]] },
+      // Origen en la torre de Manhattan. Eje, torres y vanos: calles oficiales de la ciudad, carta náutica de NOAA y medidas
+      // publicadas. La planta es una franja angosta por el eje: basta para esconder lo que quede debajo.
+      { lugar: 'brooklyn', archivo: puenteGlb, punto: [-73.998336, 40.707273], rumbo: 136.24, alto: 85,
+        planta: [[-685, -2], [1055, -2], [1055, 2], [-685, 2]], puente: true,
+        toque: { borde: [[-322, -14], [809, -14], [809, 14], [-322, 14]], alto: 85 } },
+      // Origen entre las dos piletas. Piletas: OpenStreetMap; pabellón: NYC Building Footprints. Árboles, aproximados.
+      { lugar: 'memorial', archivo: memorialGlb, punto: [-74.013129, 40.711585], rumbo: 119.12, alto: 24,
+        planta: [[63.8, -2], [56.4, 31.4], [25.4, 15], [7.2, 9.9], [5.1, -3.4], [28.7, -4]],
+        toque: { borde: [[-55.5, -104], [98.5, -104], [82.5, -38], [62.8, 36], [49.7, 90], [-121, 90], [-107.5, 45], [-71.5, -55]], alto: 4 } },
     ],
     figuras: [
       { lugar: 'libertad', opacidad: 1, bloques: estatua },
-      // Un haz por torre. Es un símbolo: la posición es aproximada.
-      ...haz('memorial', [[-74.0132, 40.71205], [-74.0131, 40.711]]),
+      // Un haz por torre. Es un símbolo: sale del vacío que hay al centro de cada pileta.
+      ...haz('memorial', [[-74.013176, 40.712141], [-74.013082, 40.711029]], { radio: 7.6, giro: 0.277, acompana: true }),
     ],
   },
 };

@@ -99,6 +99,11 @@ bajo el título, van los años del primer al último viaje.
     de cada retranqueo según OpenStreetMap. Van como `referencia` (sin fotos ni recorrido) hasta que Roberto diga si subió.
     El MoMA (27 KB) y Chelsea Market (74 KB) salen de `scripts/modelos/barrio.py`, con contornos y alturas de los datos
     abiertos de la ciudad (`edificios.py`). El MoMA se mira desde el jardín, porque desde la calle lo tapa el Rockefeller.
+    El Puente de Brooklyn (62 KB, `brooklyn.py`) sigue el eje oficial de sus calzadas, la torre según la carta náutica de
+    NOAA y las medidas publicadas. Lleva `puente: true`, que deja de pintar sus calles sobre el agua, y va como
+    `referencia` hasta que Roberto diga si lo cruzó. El Memorial (85 KB, `memorial.py`) tiene las piletas hundidas bajo el
+    suelo del mapa y los haces de luz saliendo del vacío (`acompana: true`). Las piezas comunes están en `piezas.py`.
+    Los modelos se bajan todos a la vez y se ponen en un solo paso: agregarlos de a uno recalcula los edificios cada vez.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`. Las cuadras que trae son inventadas: antes de mostrarle a
     Roberto un modelo 3D, probarlo con calles y edificios reales (`datos-nueva-york.py` arma los de Manhattan) y revisar que
     no pise calzadas ni vecinos. Partir siempre del contorno oficial del edificio, nunca de una estimación.

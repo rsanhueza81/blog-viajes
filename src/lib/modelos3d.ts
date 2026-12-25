@@ -58,11 +58,36 @@ const COLORES: Record<string, Record<Modo, Color>> = {
   claraboya: { noche: { color: '#ffdc98', luz: true }, dia: { color: '#a9c6cf' } },
   cobre2: { noche: { color: '#7fb8a4', foco: 0.2 }, dia: { color: '#86b3a2' } },
   madera: { noche: { color: '#a5794f', foco: 0.1 }, dia: { color: '#a47c57' } },
+  // Puente de Brooklyn. De noche, las torres iluminadas y el collar de luces en los cables.
+  sillar_b: { noche: { color: '#dfb784', foco: 0.2 }, dia: { color: '#cbb798' } },
+  moldura: { noche: { color: '#f0cb96', foco: 0.24 }, dia: { color: '#d9c8ac' } },
+  arco_b: { noche: { color: '#4a4238' }, dia: { color: '#8f8371' } },
+  acero_p: { noche: { color: '#a8967a', foco: 0.12 }, dia: { color: '#a59a83' } },
+  reja: { noche: { color: '#94846c' }, dia: { color: '#a59a83' } },
+  asfalto_p: { noche: { color: '#3d4751' }, dia: { color: '#87898a' } },
+  tablas: { noche: { color: '#b98f60', foco: 0.2 }, dia: { color: '#b18e67' } },
+  cable: { noche: { color: '#cfd6dd', foco: 0.3 }, dia: { color: '#857d6e' } },
+  tirante: { noche: { color: '#8d9aa7', foco: 0.2 }, dia: { color: '#938c7f' } },
+  perla: { noche: { color: '#fff3d2', luz: true }, dia: { color: '#d9d2c2' } },
+  // Memorial del 11 de septiembre: agua que cae, bronce con los nombres y los robles de la plaza.
+  plaza: { noche: { color: '#5b646d' }, dia: { color: '#cfc9bd' } },
+  bronce_m: { noche: { color: '#8a6540', foco: 0.2 }, dia: { color: '#6d543b' } },
+  nombres: { noche: { color: '#ffd08a', luz: true }, dia: { color: '#8a6c4b' } },
+  granito_m: { noche: { color: '#22303c' }, dia: { color: '#6f7a80' } },
+  cascada: { noche: { color: '#a9cfe6', luz: true }, dia: { color: '#dbe8ec' } },
+  espuma: { noche: { color: '#dcefff', luz: true }, dia: { color: '#f1f6f7' } },
+  estanque: { noche: { color: '#2f5f7c', luz: true }, dia: { color: '#6d98a8' } },
+  vacio: { noche: { color: '#070b10', luz: true }, dia: { color: '#26333a', luz: true } },
+  acero_m: { noche: { color: '#b4c0cb', foco: 0.22 }, dia: { color: '#dcdfe0' } },
+  acero_n: { noche: { color: '#94a1ad', foco: 0.18 }, dia: { color: '#c6cbcd' } },
+  cesped: { noche: { color: '#3f6a48' }, dia: { color: '#9ab37b' } },
+  roble: { noche: { color: '#5d8c5a', foco: 0.12 }, dia: { color: '#86a566' } },
+  tronco: { noche: { color: '#5a4a3a' }, dia: { color: '#84705a' } },
   junta: { noche: { color: '#8a6e4b' }, dia: { color: '#b3a68f' } },
 };
 const SUAVES = new Set(['cobre', 'oro']);
 // Piezas finas y repetidas: de lejos parpadean, así que aparecen de a poco al acercarse.
-const FINAS = new Set(['ventana', 'encendida', 'baranda']);
+const FINAS = new Set(['ventana', 'encendida', 'baranda', 'reja', 'tirante', 'perla']);
 const finura = (zoom: number) => Math.min(1, Math.max(0, (zoom - 13.5) / 0.9));
 // Un solo dibujante para todos los modelos del mapa: cada uno ocupa memoria del celular.
 const pintores = new WeakMap<object, THREE.WebGLRenderer>();

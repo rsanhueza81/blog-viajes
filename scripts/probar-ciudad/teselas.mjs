@@ -3,7 +3,8 @@
 // nivel 13 los edificios vienen fundidos y sin altura.
 // Uso: node scripts/probar-ciudad/teselas.mjs <lat> <lon> <rumbo> [datos.json]   (escucha en el puerto 4555)
 // OJO: las cuadras inventadas no calzan con las reales, asi que un modelo 3D puede verse cruzando una calle.
-// Con [datos.json] usa calles y edificios de verdad: { edificios: [[alto, poligonos]], calles: [[clase, nombre, linea]] }.
+// Con [datos.json] usa calles y edificios de verdad: { edificios: [[alto, poligonos]], calles: [[clase, nombre, linea, 'bridge' si es puente]],
+// agua: poligonos (opcional) }.
 import fs from 'node:fs';
 import http from 'node:http';
 import { GeoJSONVT } from '@maplibre/geojson-vt';
@@ -18,6 +19,7 @@ const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
 
 const edificios = [];
 const calles = [];
+const agua = [];
 for (let j = -90; j < 90; j++)
   for (let i = -12; i < 12; i++)
     for (let k = 0; k < 5; k++) {
@@ -39,11 +41,12 @@ if (datos) {
   edificios.length = calles.length = 0;
   for (const [alto, coordinates] of datos.edificios)
     edificios.push({ type: 'Feature', properties: { render_height: alto, render_min_height: 0 }, geometry: { type: 'MultiPolygon', coordinates } });
-  for (const [clase, name, coordinates] of datos.calles) calles.push({ type: 'Feature', properties: { class: clase, name }, geometry: { type: 'LineString', coordinates } });
+  if (datos.agua) agua.push({ type: 'Feature', properties: { class: 'river' }, geometry: { type: 'MultiPolygon', coordinates: datos.agua } });
+  for (const [clase, name, coordinates, brunnel] of datos.calles) calles.push({ type: 'Feature', properties: { class: clase, name, ...(brunnel && { brunnel }) }, geometry: { type: 'LineString', coordinates } });
 }
 
 const capa = (features) => new GeoJSONVT({ type: 'FeatureCollection', features }, { maxZoom: 14 });
-const capas = { building: capa(edificios), transportation: capa(calles) };
+const capas = { building: capa(edificios), transportation: capa(calles), ...(agua.length && { water: capa(agua) }) };
 capas.transportation_name = capas.transportation;
 
 http

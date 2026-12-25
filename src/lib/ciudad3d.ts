@@ -39,7 +39,11 @@ export type Modelo = {
   // Contorno del edificio, en metros desde el origen: [a lo largo del frente, hacia el fondo].
   // Ahí se esconden los bloques del mapa, y tocarlo abre la ficha.
   planta: [number, number][];
+  // Zona que abre la ficha al tocarla, si es más grande que la planta (una plaza, un puente).
+  toque?: { borde: [number, number][]; alto: number };
   alto: number;
+  // El modelo es un puente: se dejan de pintar sus calles, que en el mapa van planas sobre el agua.
+  puente?: boolean;
   // Reconocimiento al autor, si el modelo parte de un trabajo ajeno con licencia que lo pide.
   credito?: { texto: string; enlace: string; licencia: string; enlaceLicencia: string };
 };
@@ -93,7 +97,7 @@ export type Tramo = { calle: number[][]; ferry: number[][] };
 type Estado = { modo: Modo; aclarar: boolean; tramo: Tramo[]; listos: Set<Modelo> };
 
 /** Contorno de un modelo en [lon, lat]. */
-function enMapa({ punto: [lon, lat], rumbo, planta }: Modelo) {
+function enMapa({ punto: [lon, lat], rumbo }: Modelo, planta: [number, number][]) {
   const a = (rumbo * Math.PI) / 180;
   const mLat = 111320;
   const mLon = mLat * Math.cos((lat * Math.PI) / 180);
@@ -105,10 +109,14 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
   const mapa = 'openmaptiles';
   const modelos = [...e.listos];
   const conEdificio = lugares.filter((l) => l.edificio && !modelos.some((x) => x.lugar === l.id));
-  const plantas = modelos.map((x) => ({ type: 'Polygon', coordinates: [enMapa(x)] }));
+  const plantas = modelos.map((x) => ({ type: 'Polygon', coordinates: [enMapa(x, x.planta)] }));
+  const toques = modelos.map((x) => ({ type: 'Polygon', coordinates: [enMapa(x, x.toque?.borde ?? x.planta)] }));
   // Un bloque pertenece a un lugar si está pegado a alguno de sus puntos.
   const cerca = (l: LugarCiudad) => ['<', ['distance', { type: 'MultiPoint', coordinates: l.edificio!.puntos }], l.edificio!.radio];
   const visible = ['all', ['!=', ['coalesce', ['get', 'hide_3d'], false], true], ...plantas.map((g) => ['>', ['distance', g], 0])];
+  // De lejos (bajo 14) el mapa trae varios puentes unidos en una sola línea, así que ahí no se toca nada.
+  const puentes = modelos.map((x, i) => (x.puente ? ['>', ['distance', plantas[i]], 14] : true)).filter((x) => x !== true);
+  const enSuelo = puentes.length ? ['any', ['!=', ['get', 'brunnel'], 'bridge'], ['<', ['zoom'], 14], ['all', ...puentes]] : true;
   const alto = ['coalesce', ['get', 'render_height'], 8];
   const piso = ['coalesce', ['get', 'render_min_height'], 0];
   // Los edificios aparecen de a poco al acercarse. En vista plana quedan como siluetas.
@@ -119,7 +127,8 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
     source: 'bloques',
     'source-layer': 'building',
     minzoom: CERCA,
-    filter: ['all', visible, filtro],
+    // Primero lo propio de la capa: descarta casi todo y evita medir de más.
+    filter: ['all', filtro, visible],
     paint: {
       'fill-extrusion-color': color,
       'fill-extrusion-base': piso,
@@ -133,7 +142,7 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
     source: mapa,
     'source-layer': 'transportation',
     minzoom,
-    filter: ['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['in', ['get', 'class'], ['literal', clases]]],
+    filter: ['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['in', ['get', 'class'], ['literal', clases]], enSuelo],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': color, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 10, ancho[0], 18, ancho[1]], ...extra },
   });
@@ -159,7 +168,7 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
         escena.areas.map((a) => [`a-${a.lugar}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [a.borde] } } }])
       ),
       ...Object.fromEntries(escena.figuras.map((f, i) => [`f-${i}`, { type: 'geojson', data: coleccion(f.bloques) }])),
-      ...Object.fromEntries(modelos.map((x, i) => [`m-${x.lugar}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: plantas[i] } }])),
+      ...Object.fromEntries(modelos.map((x, i) => [`m-${x.lugar}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: toques[i] } }])),
       puntos: {
         type: 'geojson',
         data: coleccion(
@@ -186,7 +195,7 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
       via('halo', [...grandes, 'secondary'], 9, p.halo, [4, 46], { 'line-blur': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 3, 18, 34], 'line-opacity': p.haloOp }),
       via('avenidas', grandes, 9, p.avenida, [0.7, 9], { 'line-opacity': 0.9 }),
       // Los nombres de calles van bajo los edificios, como pintados en el suelo.
-      { id: 'nombres', type: 'symbol', source: mapa, 'source-layer': 'transportation_name', minzoom: 14.8, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': p.texto, 'text-halo-color': p.bordeTexto, 'text-halo-width': 1.4 } },
+      { id: 'nombres', type: 'symbol', source: mapa, 'source-layer': 'transportation_name', minzoom: 14.8, filter: ['all', enSuelo], layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': p.texto, 'text-halo-color': p.bordeTexto, 'text-halo-width': 1.4 } },
       { id: 'sombra', type: 'fill', source: 'bloques', 'source-layer': 'building', minzoom: 13.4, paint: { 'fill-color': p.sombra, 'fill-opacity': p.sombraOp, 'fill-antialias': false, 'fill-translate-anchor': 'map', 'fill-translate': ['interpolate', ['exponential', 1.7], ['zoom'], 13, ['literal', [1.5 / FINO, -1 / FINO]], 17, ['literal', [16 / FINO, -10 / FINO]]] } },
       { id: 'brillo', type: 'circle', source: 'puntos', paint: { 'circle-color': p.brillo, 'circle-blur': 1, 'circle-opacity': p.brilloOp, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map', 'circle-radius': ['interpolate', ['exponential', 1.8], ['zoom'], 11, 16, 17, 230] } },
       // Los destacados van antes que el resto, para que se vean a través de los vecinos cuando estos se aclaran.
@@ -197,10 +206,10 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
         ['interpolate', ['linear'], alto, 5, p.edificios[0], 40, p.edificios[1], 120, p.edificios[2], 280, p.edificios[3]],
         e.aclarar ? 0.3 : 1
       ),
-      // La figura de bloques de un lugar se saca cuando llega su modelo.
+      // La figura de bloques de un lugar se saca cuando llega su modelo, salvo que lo acompañe (los haces del memorial).
       ...escena.figuras.map((f, i) => ({
         id: `f-${i}`,
-        layout: { visibility: modelos.some((x) => x.lugar === f.lugar) ? 'none' : 'visible' },
+        layout: { visibility: !f.acompana && modelos.some((x) => x.lugar === f.lugar) ? 'none' : 'visible' },
         type: 'fill-extrusion',
         source: `f-${i}`,
         paint: {
@@ -212,7 +221,7 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
         },
       })),
       // Invisible: sirve para que tocar el modelo abra su ficha.
-      ...modelos.map((x) => ({ id: `m-${x.lugar}`, type: 'fill-extrusion', source: `m-${x.lugar}`, minzoom: CERCA, paint: { 'fill-extrusion-height': x.alto, 'fill-extrusion-opacity': 0 } })),
+      ...modelos.map((x) => ({ id: `m-${x.lugar}`, type: 'fill-extrusion', source: `m-${x.lugar}`, minzoom: CERCA, paint: { 'fill-extrusion-height': x.toque?.alto ?? x.alto, 'fill-extrusion-opacity': 0 } })),
       { id: 'tramo-borde', type: 'line', source: 'tramo', filter: ['==', ['get', 'modo'], 'calle'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.bordeTexto, 'line-width': 8, 'line-opacity': 0.85 } },
       { id: 'tramo', type: 'line', source: 'tramo', filter: ['==', ['get', 'modo'], 'calle'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.linea, 'line-width': 4 } },
       { id: 'ferry', type: 'line', source: 'tramo', filter: ['==', ['get', 'modo'], 'ferry'], layout: { 'line-cap': 'round' }, paint: { 'line-color': p.linea, 'line-width': 3.5, 'line-dasharray': [0.4, 2] } },
@@ -280,19 +289,22 @@ export function crearCiudad(
     });
   });
 
-  // Los modelos se bajan cuando el mapa ya está andando. Cada uno reemplaza a sus bloques recién al llegar.
+  // Los modelos se bajan cuando el mapa ya está andando, todos a la vez, y reemplazan a sus bloques en un solo paso:
+  // cada cambio obliga a recalcular los edificios. Si uno falla, los demás aparecen igual y ese queda con sus bloques.
   const capa = (x: Modelo) => `modelo-${x.lugar}`;
   const ponerModelos = async () => {
     if (!escena.modelos?.length) return;
     const { capaModelo } = await import('./modelos3d');
-    for (const x of escena.modelos) {
-      const c = await capaModelo(x, capa(x), CERCA + 0.2, () => e.modo);
-      if (m.getLayer(capa(x))) continue;
+    const llegadas = await Promise.allSettled(escena.modelos.map((x) => capaModelo(x, capa(x), CERCA + 0.2, () => e.modo)));
+    llegadas.forEach((r, i) => {
+      const x = escena.modelos![i];
+      if (r.status === 'rejected') console.error('No se pudo cargar un modelo 3D', r.reason);
+      if (r.status === 'rejected' || m.getLayer(capa(x))) return;
       // Antes que los edificios, para que se vea a través de los vecinos cuando estos se aclaran.
-      m.addLayer(c, 'edificios');
+      m.addLayer(r.value, 'edificios');
       e.listos.add(x);
-      pintar();
-    }
+    });
+    pintar();
   };
 
   // Bruma: un velo del color del cielo sobre lo lejano. Va sobre el dibujo y bajo los puntos.

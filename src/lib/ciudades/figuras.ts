@@ -33,17 +33,18 @@ export const bloque = (borde: number[][], base: number, alto: number, color: Col
   geometry: { type: 'Polygon' as const, coordinates: [borde] },
 });
 
-/** Grupo de bloques con la misma opacidad. Tocarlo abre la ficha de `lugar`. */
-export type Figura = { lugar: string; opacidad: number; bloques: ReturnType<typeof bloque>[] };
+/** Grupo de bloques con la misma opacidad. Tocarlo abre la ficha de `lugar`. `acompana`: sigue ahí cuando llega el modelo. */
+export type Figura = { lugar: string; opacidad: number; acompana?: boolean; bloques: ReturnType<typeof bloque>[] };
 
 /** Haz de luz que se apaga hacia arriba, para marcar algo que ya no está o que es plano. */
-export function haz(lugar: string, bases: Punto[], alto = 880, radio = 17): Figura[] {
+export function haz(lugar: string, bases: Punto[], { alto = 880, radio = 17, giro = 0.6, acompana = false } = {}): Figura[] {
   const tramos = [0.62, 0.52, 0.42, 0.32, 0.23, 0.15, 0.09, 0.04];
   const t = alto / tramos.length;
   return tramos.map((opacidad, i) => ({
     lugar,
     opacidad,
-    bloques: bases.map((b) => bloque(contorno(b, radio, 4, 0.6), i * t, (i + 1) * t, COLORES.luz)),
+    acompana,
+    bloques: bases.map((b) => bloque(contorno(b, radio, 4, giro), i * t, (i + 1) * t, COLORES.luz)),
   }));
 }
 
