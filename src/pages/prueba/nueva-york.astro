@@ -1,0 +1,178 @@
+---
+// PRUEBA de la sección "Grandes Ciudades": Nueva York en 3D con lugares destacados.
+// Oculta: no está en el menú ni en el sitemap y lleva noindex. Borrar cuando exista la definitiva.
+import Base from '../../layouts/Base.astro';
+import { urlGoogleMaps } from '../../lib/lugares';
+import type { LugarCiudad } from '../../lib/ciudad3d';
+
+const lugares: LugarCiudad[] = [
+  { nombre: 'Central Park', tipo: 'Parque', lat: 40.7812, lon: -73.9665, zoom: 13.9 },
+  { nombre: 'The Met', tipo: 'Museo', lat: 40.77945, lon: -73.9633, zoom: 15.6, edificio: { puntos: [[-73.9633, 40.77945], [-73.9638, 40.7788], [-73.9628, 40.7801]], radio: 25 } },
+  { nombre: 'MoMA', tipo: 'Museo', lat: 40.7614, lon: -73.9776, zoom: 16, edificio: { puntos: [[-73.9776, 40.7614]], radio: 4 } },
+  { nombre: 'Chelsea Market', tipo: 'Mercado', lat: 40.7424, lon: -74.006, zoom: 16, edificio: { puntos: [[-74.006, 40.7424], [-74.0054, 40.74214], [-74.0067, 40.7427]], radio: 3 } },
+  { nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', lat: 40.71155, lon: -74.01325, zoom: 15.3 },
+  { nombre: 'Estatua de la Libertad', tipo: 'Monumento', lat: 40.68925, lon: -74.0445, zoom: 16.6, isla: true },
+].map((l, i) => ({ ...l, n: i + 1 }) as LugarCiudad);
+---
+
+<Base tema="arena" oculta titulo="Nueva York en 3D (prueba)" descripcion="Prueba de mapa en 3D.">
+  <div class="contenedor">
+    <p class="aviso">Página de prueba</p>
+    <h1 class="ancho">Nueva York</h1>
+    <section class="ciudad" data-lugares={JSON.stringify(lugares)}>
+      <div class="marco">
+        <div class="mapa" role="region" aria-label="Mapa en 3D de Nueva York"></div>
+        <p class="estado" role="status">Cargando la ciudad…</p>
+      </div>
+      <div class="lado">
+        <div class="botones">
+          <button type="button" data-todos>Ver todos</button>
+          <button type="button" data-volumen aria-pressed="true">Vista plana</button>
+        </div>
+        <ol class="lugares">
+          {lugares.map((l) => (
+            <li>
+              <button type="button" class="lugar" data-n={l.n}>
+                <span class="numero" aria-hidden="true">{l.n}</span>
+                <span><strong>{l.nombre}</strong><small>{l.tipo}</small></span>
+              </button>
+              <a href={urlGoogleMaps(l.lat, l.lon)} target="_blank" rel="noopener" aria-label={`${l.nombre} en Google Maps`}>Google Maps</a>
+            </li>
+          ))}
+        </ol>
+        <fieldset class="medir">
+          <legend class="semiancho">¿Qué tan lejos queda?</legend>
+          <label>Desde
+            <select data-desde><option value="">Elige un lugar</option>{lugares.map((l) => <option value={l.n}>{l.nombre}</option>)}</select>
+          </label>
+          <label>Hasta
+            <select data-hasta><option value="">Elige un lugar</option>{lugares.map((l) => <option value={l.n}>{l.nombre}</option>)}</select>
+          </label>
+          <p class="resultado" role="status" data-resultado></p>
+        </fieldset>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import type { LugarCiudad } from '../../lib/ciudad3d';
+
+  const s = document.querySelector<HTMLElement>('.ciudad')!;
+  const q = <T extends HTMLElement>(sel: string) => s.querySelector<T>(sel)!;
+  const lugares: LugarCiudad[] = JSON.parse(s.dataset.lugares!);
+  const estado = q('.estado');
+  const falla = 'No se pudo cargar el mapa. Revisa tu conexión y recarga la página.';
+
+  import('../../lib/ciudad3d')
+    .then(({ crearCiudad, metros }) => {
+      const por = (n: string) => lugares.find((l) => l.n === Number(n));
+      const marcar = (...ns: number[]) =>
+        s.querySelectorAll<HTMLElement>('.lugar').forEach((b) => {
+          if (ns.includes(Number(b.dataset.n))) b.setAttribute('aria-current', 'true');
+          else b.removeAttribute('aria-current');
+        });
+      const elegir = (l: LugarCiudad) => {
+        marcar(l.n);
+        ciudad.ir(l);
+      };
+      const ciudad = crearCiudad(q('.mapa'), lugares, elegir);
+      let listo = false;
+      ciudad.mapa.once('load', () => {
+        listo = true;
+        estado.hidden = true;
+      });
+      ciudad.mapa.on('error', (e) => {
+        console.error(e.error);
+        if (!listo) estado.textContent = falla;
+      });
+
+      s.querySelectorAll<HTMLElement>('.lugar').forEach((b) =>
+        b.addEventListener('click', () => {
+          elegir(por(b.dataset.n!)!);
+          q('.marco').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        })
+      );
+      q('[data-todos]').addEventListener('click', () => {
+        marcar();
+        ciudad.todos();
+      });
+      const bv = q('[data-volumen]');
+      bv.addEventListener('click', () => {
+        const si = bv.getAttribute('aria-pressed') !== 'true';
+        bv.setAttribute('aria-pressed', String(si));
+        bv.textContent = si ? 'Vista plana' : 'Vista en 3D';
+        ciudad.volumen(si);
+      });
+
+      const desde = q<HTMLSelectElement>('[data-desde]');
+      const hasta = q<HTMLSelectElement>('[data-hasta]');
+      const medir = () => {
+        const a = por(desde.value);
+        const b = por(hasta.value);
+        const r = q('[data-resultado]');
+        if (!a || !b) return;
+        if (a === b) {
+          r.textContent = 'Elige dos lugares distintos.';
+          return;
+        }
+        const d = metros(a, b);
+        const km = (d / 1000).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        // A pie: se suma 25% por las vueltas de las calles, a 4,8 km/h.
+        const min = Math.round((d * 1.25) / 80 / 5) * 5;
+        const h = Math.floor(min / 60);
+        const tiempo = h ? `${h} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`;
+        r.textContent =
+          a.isla || b.isla ? `${km} km en línea recta. A la isla se llega en ferry.` : `${km} km en línea recta, cerca de ${tiempo} a pie.`;
+        marcar(a.n, b.n);
+        ciudad.entre(a, b);
+        q('.marco').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      };
+      desde.addEventListener('change', medir);
+      hasta.addEventListener('change', medir);
+    })
+    .catch((e) => {
+      console.error(e);
+      estado.textContent = 'Este navegador no pudo abrir el mapa en 3D.';
+    });
+</script>
+
+<style>
+  .aviso { margin: 0 0 0.5rem; font-size: 0.9375rem; color: var(--texto-suave); }
+  h1 { font-size: clamp(2.5rem, 8vw, 5rem); margin-bottom: 1.5rem; }
+  .ciudad { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; align-items: start; }
+  .marco { position: relative; height: min(44rem, 78vh); background: var(--fondo-2); scroll-margin: 0.75rem; }
+  .mapa { position: absolute; inset: 0; font-family: var(--fuente); }
+  .estado { position: absolute; inset: 0; margin: 0; padding: 1.5rem; display: grid; place-items: center; text-align: center; pointer-events: none; }
+  .estado[hidden] { display: none; }
+  .botones { display: flex; gap: 0.75rem; }
+  .botones button { flex: 1; min-height: 44px; font: inherit; font-size: 1rem; font-weight: 600; color: var(--texto); background: none; border: 1px solid var(--texto-suave); border-radius: 2px; cursor: pointer; }
+  .botones button:hover { border-color: var(--acento); color: var(--acento); }
+  .lugares { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .lugares li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-bottom: 1px solid var(--regla); }
+  .lugares a { flex: none; font-size: 0.8125rem; color: var(--texto-suave); padding-block: 0.75rem; text-underline-offset: 3px; }
+  .lugar { flex: 1; display: flex; align-items: center; gap: 0.75rem; min-height: 52px; padding: 0.4rem 0; font: inherit; font-size: 1.0625rem; line-height: 1.25; text-align: left; color: var(--texto); background: none; border: 0; cursor: pointer; }
+  .lugar strong { font-weight: 600; }
+  .lugar small { display: block; font-size: 0.8125rem; color: var(--texto-suave); }
+  .lugar[aria-current] strong { color: var(--acento); }
+  .numero { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--acento); color: var(--fondo); font-size: 0.875rem; font-weight: 800; }
+  .medir { margin: 1.75rem 0 0; padding: 0; border: 0; display: grid; gap: 0.75rem; min-width: 0; }
+  .medir legend { padding: 0 0 0.75rem; font-size: 1.25rem; }
+  .medir label { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; font-size: 1rem; }
+  .medir select { width: 100%; min-height: 44px; padding: 0 0.5rem; font: inherit; color: var(--texto); background: var(--fondo); border: 1px solid var(--texto-suave); border-radius: 2px; }
+  .resultado { margin: 0; min-height: 3.2rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.5; }
+
+  .mapa :global(.punto) { padding: 0 0 9px; border: 0; background: none; cursor: pointer; }
+  .mapa :global(.punto__n) { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--acento); color: #fff; border: 2px solid #fff; font: 800 0.9375rem/1 var(--fuente); box-shadow: 0 2px 6px rgb(0 0 0 / 0.4); }
+  .mapa :global(.punto__n::after) { content: ''; position: absolute; top: 100%; left: 50%; width: 2px; height: 9px; margin-left: -1px; background: var(--acento); }
+  .mapa :global(.punto--activo), .mapa :global(.punto--extremo) { z-index: 2; }
+  .mapa :global(.punto--activo .punto__n), .mapa :global(.punto--extremo .punto__n) { background: var(--texto); }
+  /* La Estatua tiene su propia figura: de cerca, el número la taparía */
+  .mapa :global(.punto--figura.punto--activo) { visibility: hidden; pointer-events: none; }
+  .mapa :global(.maplibregl-ctrl-attrib) { font-size: 0.75rem; line-height: 1.5; color: #231f1a; }
+
+  @media (max-width: 60rem) {
+    .ciudad { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .marco { height: 66vh; height: 66svh; margin-inline: calc(var(--margen) * -1); }
+  }
+</style>

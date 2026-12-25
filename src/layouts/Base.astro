@@ -17,9 +17,11 @@ interface Props {
   tipo?: 'website' | 'article';
   // Ficha para buscadores (JSON-LD de schema.org). No se ve en la página.
   datos?: Record<string, unknown>;
+  // Páginas de prueba: se publican, pero se pide a los buscadores que no las muestren.
+  oculta?: boolean;
 }
 
-const { titulo, descripcion = SITIO.bajada, imagen, tema = 'pizarra', tipo = 'website', datos } = Astro.props;
+const { titulo, descripcion = SITIO.bajada, imagen, tema = 'pizarra', tipo = 'website', datos, oculta = false } = Astro.props;
 const tituloPagina = titulo ? `${titulo} | ${SITIO.titulo}` : `${SITIO.titulo}: ${SITIO.bajada}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const ruta = Astro.url.pathname;
@@ -44,6 +46,7 @@ const versionIcono = '2';
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <title>{tituloPagina}</title>
     <meta name="description" content={descripcion} />
+    {oculta && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonica} />
     <link rel="icon" href={`${base}/favicon.ico?v=${versionIcono}`} sizes="48x48" />
     <link rel="icon" href={`${base}/marca/favicon-32.png?v=${versionIcono}`} type="image/png" sizes="32x32" />
