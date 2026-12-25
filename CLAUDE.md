@@ -89,6 +89,8 @@ bajo el título, van los años del primer al último viaje.
     `<ciudad>-rutas.json` (tramos a pie, los arma `scripts/rutas-ciudad.mjs`). Formato en `tipos.ts`; piezas para
     figuras hechas a mano en `figuras.ts`. Si falta un tramo o una foto, el build falla y dice cuál.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`.
+  - La portada de cada ciudad es siempre una captura de su propio mapa, de noche, sin puntos ni botones, y en la misma
+    proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.
   - Hoy vive en `src/pages/prueba/` (portada `ciudades.astro`, mapa `[ciudad]/index.astro` y un rincón de ejemplo
     `[ciudad]/relato.astro`): fuera del sitemap y con `noindex` (prop `oculta` de `Base.astro`, que además muestra
     "Ciudades" en el menú solo ahí). Las fotos y frases de Nueva York son de ejemplo, y Londres es un ejemplo inventado
