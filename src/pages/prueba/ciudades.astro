@@ -5,9 +5,14 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/datos';
 import { nuevaYork } from '../../lib/ciudades/nueva-york';
 import { recorridoDe } from '../../lib/ciudades/tipos';
-import portada from '../../assets/ciudades/nueva-york.jpg';
+import { londres } from '../../lib/ciudades/londres';
+import portadaNuevaYork from '../../assets/ciudades/nueva-york.jpg';
+import portadaLondres from '../../content/rincones/inglaterra-y-escocia/isla-de-skye/02-sligachan-puente.jpg';
 
-const mapa = url(nuevaYork.mapa);
+const ciudades = [
+  { ciudad: nuevaYork, portada: portadaNuevaYork, nota: '' },
+  { ciudad: londres, portada: portadaLondres, nota: ', con foto de ejemplo' },
+];
 ---
 
 <Base tema="pizarra" oculta titulo="Grandes Ciudades (prueba)" descripcion="Prueba de la sección Grandes Ciudades.">
@@ -15,16 +20,18 @@ const mapa = url(nuevaYork.mapa);
     <h1 class="ancho">Grandes Ciudades</h1>
     <p class="bajada">Página de prueba. Las ciudades que recorrí, en un mapa en 3D: dónde queda cada lugar y cómo se llega de uno a otro caminando.</p>
     <ul class="ciudades">
-      <li>
-        <a class="foto" href={mapa} tabindex="-1" aria-hidden="true">
-          <Image src={portada} alt="" widths={[480, 1065]} sizes="(max-width: 48rem) 100vw, 40rem" />
-        </a>
-        <div>
-          <h2 class="semiancho"><a href={mapa}>Nueva York</a></h2>
-          <p class="meta">{recorridoDe(nuevaYork).length} lugares</p>
-          <p class="links"><a href={mapa}>Ver el mapa</a><a href={url(nuevaYork.relato)}>Leer el relato</a></p>
-        </div>
-      </li>
+      {ciudades.map(({ ciudad, portada, nota }) => (
+        <li>
+          <a class="foto" href={url(ciudad.mapa)} tabindex="-1" aria-hidden="true">
+            <Image src={portada} alt="" widths={[480, 1065]} sizes="(max-width: 48rem) 100vw, 40rem" />
+          </a>
+          <div>
+            <h2 class="semiancho"><a href={url(ciudad.mapa)}>{ciudad.nombre}</a></h2>
+            <p class="meta">{recorridoDe(ciudad).length} lugares{nota}</p>
+            <p class="links"><a href={url(ciudad.mapa)}>Ver el mapa</a><a href={url(ciudad.relato)}>Leer el relato</a></p>
+          </div>
+        </li>
+      ))}
     </ul>
   </div>
 </Base>
@@ -34,6 +41,7 @@ const mapa = url(nuevaYork.mapa);
   .bajada { margin: 1rem 0 2.5rem; max-width: 38rem; font-size: 1.0625rem; line-height: 1.55; color: var(--texto-cuerpo); }
   .ciudades { list-style: none; margin: 0; padding: 0; }
   .ciudades li { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 2rem; align-items: end; }
+  .ciudades li + li { margin-top: 3rem; }
   .foto :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
   h2 { font-size: 1.875rem; }
   h2 a { text-decoration: none; }

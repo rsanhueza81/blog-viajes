@@ -487,7 +487,7 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
   .resultado:empty { display: none; }
 
   .mapa :global(.bruma) { position: absolute; inset: 0 0 auto; height: 46%; pointer-events: none; background: linear-gradient(var(--cielo) 6%, var(--cielo-0)); }
-  .mapa :global(.punto) { padding: 0 0 9px; border: 0; background: none; cursor: pointer; }
+  .mapa :global(.punto) { z-index: 1; padding: 0 0 9px; border: 0; background: none; cursor: pointer; }
   .mapa :global(.punto__c) { position: relative; display: block; width: 48px; height: 48px; border-radius: 50%; background: var(--lugar); border: 3px solid var(--lugar); box-shadow: 0 4px 12px rgb(0 0 0 / 0.55); transition: transform 0.25s; transform-origin: 50% 120%; }
   .mapa :global(.punto__c::after) { content: ''; position: absolute; top: calc(100% + 2px); left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--lugar); border-bottom: 0; }
   .mapa :global(.punto__c img) { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }

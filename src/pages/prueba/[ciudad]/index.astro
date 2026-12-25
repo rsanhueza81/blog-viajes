@@ -1,18 +1,22 @@
 ---
-// PRUEBA de la sección "Grandes Ciudades": recorrido virtual de Nueva York.
+// PRUEBA de la sección "Grandes Ciudades": recorrido virtual de cada ciudad.
 // Oculta: no está en el sitemap y lleva noindex. Borrar la carpeta prueba/ cuando exista la definitiva.
 import Base from '../../../layouts/Base.astro';
 import CiudadMapa from '../../../components/CiudadMapa.astro';
 import { url } from '../../../lib/datos';
 import { nuevaYork } from '../../../lib/ciudades/nueva-york';
+import { londres } from '../../../lib/ciudades/londres';
+
+export const getStaticPaths = () => [nuevaYork, londres].map((ciudad) => ({ params: { ciudad: ciudad.id }, props: { ciudad } }));
+const { ciudad } = Astro.props;
 ---
 
-<Base tema="pizarra" oculta titulo="Nueva York en 3D (prueba)" descripcion="Prueba de mapa en 3D.">
+<Base tema="pizarra" oculta titulo={`${ciudad.nombre} en 3D (prueba)`} descripcion="Prueba de mapa en 3D.">
   <div class="contenedor">
     <p class="antetitulo"><a href={url('prueba/ciudades')}>Grandes Ciudades</a></p>
-    <h1 class="ancho">{nuevaYork.nombre}</h1>
-    <p class="aviso">Página de prueba. Las fotos son de otros viajes y los textos son datos generales, solo para ver cómo queda.</p>
-    <CiudadMapa ciudad={nuevaYork} />
+    <h1 class="ancho">{ciudad.nombre}</h1>
+    <p class="aviso">Página de prueba. El recorrido es inventado, las fotos son de otros viajes y los textos son datos generales, solo para ver cómo queda.</p>
+    <CiudadMapa ciudad={ciudad} />
   </div>
 </Base>
 

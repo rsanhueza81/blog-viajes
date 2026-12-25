@@ -89,10 +89,10 @@ bajo el título, van los años del primer al último viaje.
     `<ciudad>-rutas.json` (tramos a pie, los arma `scripts/rutas-ciudad.mjs`). Formato en `tipos.ts`; piezas para
     figuras hechas a mano en `figuras.ts`. Si falta un tramo o una foto, el build falla y dice cuál.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`.
-  - Hoy vive en `src/pages/prueba/` (portada `ciudades.astro`, `nueva-york/index.astro` y un rincón de ejemplo
-    `nueva-york/relato.astro`): fuera del sitemap y con `noindex` (prop `oculta` de `Base.astro`, que además muestra
-    "Ciudades" en el menú solo ahí). Las fotos y frases de Nueva York son de ejemplo. Al publicar la definitiva, borrar
-    esa carpeta.
+  - Hoy vive en `src/pages/prueba/` (portada `ciudades.astro`, mapa `[ciudad]/index.astro` y un rincón de ejemplo
+    `[ciudad]/relato.astro`): fuera del sitemap y con `noindex` (prop `oculta` de `Base.astro`, que además muestra
+    "Ciudades" en el menú solo ahí). Las fotos y frases de Nueva York son de ejemplo, y Londres es un ejemplo inventado
+    completo. Al publicar la definitiva, borrar esa carpeta y rehacer cada ciudad con el texto real de Roberto.
 - Nombre, bajada y autor del blog: `src/config.ts`.
 - Dominio y ruta base: `astro.config.mjs` (`SITE` y `BASE`).
 

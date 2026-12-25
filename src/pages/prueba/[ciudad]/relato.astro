@@ -1,23 +1,27 @@
 ---
-// PRUEBA: cómo se enlazaría el rincón de Nueva York con el mapa 3D, en los dos sentidos.
+// PRUEBA: cómo se enlazaría el rincón de una ciudad con el mapa 3D, en los dos sentidos.
 // No es el rincón: los párrafos marcan dónde va el texto de Roberto.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import { url } from '../../../lib/datos';
 import { nuevaYork } from '../../../lib/ciudades/nueva-york';
+import { londres } from '../../../lib/ciudades/londres';
 import { recorridoDe } from '../../../lib/ciudades/tipos';
+
+export const getStaticPaths = () => [nuevaYork, londres].map((ciudad) => ({ params: { ciudad: ciudad.id }, props: { ciudad } }));
+const { ciudad } = Astro.props;
 
 const archivos = import.meta.glob<{ default: ImageMetadata }>('../../../content/rincones/*/*/*.jpg', { eager: true });
 const foto = (ruta: string) => archivos[Object.keys(archivos).find((r) => r.endsWith(ruta))!].default;
-const recorrido = recorridoDe(nuevaYork);
-const mapa = url(nuevaYork.mapa);
+const recorrido = recorridoDe(ciudad);
+const mapa = url(ciudad.mapa);
 ---
 
-<Base tema="arena" oculta titulo="Nueva York, relato (prueba)" descripcion="Prueba de enlaces entre el relato y el mapa.">
+<Base tema="arena" oculta titulo={`${ciudad.nombre}, relato (prueba)`} descripcion="Prueba de enlaces entre el relato y el mapa.">
   <div class="contenedor">
-    <p class="aviso">Ejemplo de enlaces. Aquí iría tu rincón de Nueva York; las fotos son de otros viajes.</p>
-    <h1 class="ancho">Nueva York</h1>
+    <p class="aviso">Ejemplo de enlaces. Aquí iría tu rincón de {ciudad.nombre}; las fotos son de otros viajes.</p>
+    <h1 class="ancho">{ciudad.nombre}</h1>
     <a class="invita" href={`${mapa}#recorrer`}>
       <span><strong>Recorre la ciudad en el mapa</strong><small>El mismo orden de este relato, en 3D</small></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
