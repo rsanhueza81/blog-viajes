@@ -383,7 +383,7 @@ export function crearCiudad(
     ir(l: LugarCiudad, tapado = 0, lado = 0, tramo?: Tramo, ms = 2400) {
       activar(l.id);
       e.tramo = tramo ? [tramo] : [];
-      e.aclarar = Boolean(l.edificio) && !l.referencia;
+      e.aclarar = (Boolean(l.edificio) && !l.referencia) || Boolean(escena.modelos?.some((x) => x.lugar === l.id));
       pintar();
       const alto = m.getContainer().clientHeight;
       const libre = alto - tapado;

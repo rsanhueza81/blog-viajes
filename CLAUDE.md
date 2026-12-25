@@ -95,6 +95,8 @@ bajo el título, van los años del primer al último viaje.
     atrás son aproximados. Se arma con `scripts/modelos/met.py` (Blender como módulo de Python). Meta: menos de 300 KB.
     La Estatua de la Libertad (102 KB) parte de un escaneo de una réplica con licencia CC BY 4.0: el `credito` del modelo
     se muestra bajo las distancias y no se puede sacar. Pedestal y fuerte se hicieron aparte (`scripts/modelos/libertad.py`).
+    El Empire State (26 KB) y el Top of the Rock (35 KB) salen de `scripts/modelos/torres.py`, con el contorno y la altura
+    de cada retranqueo según OpenStreetMap. Van como `referencia` (sin fotos ni recorrido) hasta que Roberto diga si subió.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`.
   - La portada de cada ciudad es siempre una captura de su propio mapa, de noche, sin puntos ni botones, y en la misma
     proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.

@@ -28,9 +28,23 @@ const COLORES: Record<string, Record<Modo, Color>> = {
   muralla: { noche: { color: '#8b8076' }, dia: { color: '#bfb3a3' } },
   terraza: { noche: { color: '#6f7780' }, dia: { color: '#d3cabb' } },
   hueco: { noche: { color: '#ffd98f', luz: true }, dia: { color: '#5a4f47' } },
+  // Rascacielos. De noche los focos van en la corona, como en los reales.
+  fuste: { noche: { color: '#dcc49a', foco: 0.14 }, dia: { color: '#e8decb' } },
+  corona: { noche: { color: '#ffedc9', foco: 0.4 }, dia: { color: '#f0e8d8' } },
+  ventana: { noche: { color: '#3a424c' }, dia: { color: '#56636e' } },
+  encendida: { noche: { color: '#ffd98f', luz: true }, dia: { color: '#6f7d88' } },
+  metal: { noche: { color: '#d5dde6', foco: 0.35 }, dia: { color: '#b9c1c8' } },
+  faro: { noche: { color: '#fff0cc', luz: true }, dia: { color: '#a9c4d0' } },
+  antena: { noche: { color: '#c9d2dc', foco: 0.25 }, dia: { color: '#9aa1a8' } },
+  baranda: { noche: { color: '#86a9ba' }, dia: { color: '#a5c3cf' } },
   junta: { noche: { color: '#8a6e4b' }, dia: { color: '#b3a68f' } },
 };
 const SUAVES = new Set(['cobre', 'oro']);
+// Piezas finas y repetidas: de lejos parpadean, así que aparecen de a poco al acercarse.
+const FINAS = new Set(['ventana', 'encendida', 'baranda']);
+const finura = (zoom: number) => Math.min(1, Math.max(0, (zoom - 13.5) / 0.9));
+// Un solo dibujante para todos los modelos del mapa: cada uno ocupa memoria del celular.
+const pintores = new WeakMap<object, THREE.WebGLRenderer>();
 const LUZ = {
   noche: { cielo: '#7d9cc4', suelo: '#8a6a3c', ambiente: 1.1, sol: '#ffe0b0', fuerza: 3.4 },
   dia: { cielo: '#ffffff', suelo: '#d8c9ae', ambiente: 1.9, sol: '#fff3df', fuerza: 1.7 },
@@ -56,7 +70,7 @@ export async function capaModelo(modelo: Modelo, id: string, desdeZoom: number, 
   gltf.scene.traverse((o) => {
     if (o instanceof THREE.Mesh) piezas.push({ malla: o, nombre: o.name });
   });
-  // Más claro abajo y más apagado arriba, como un edificio iluminado desde el suelo.
+  // Más claro abajo y más apagado arriba, como un edificio iluminado desde el suelo. Los rascacielos, al revés.
   const v = new THREE.Vector3();
   piezas.forEach(({ malla, nombre }) => {
     if (SUAVES.has(nombre)) malla.geometry.computeVertexNormals();
@@ -64,7 +78,8 @@ export async function capaModelo(modelo: Modelo, id: string, desdeZoom: number, 
     const tono = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
       const z = SUAVES.has(nombre) ? 0 : v.fromBufferAttribute(pos, i).applyMatrix4(malla.matrixWorld).z;
-      tono.fill(1.12 - 0.42 * Math.min(1, Math.max(0, z / modelo.alto)), i * 3, i * 3 + 3);
+      const h = Math.min(1, Math.max(0, z / modelo.alto));
+      tono.fill(modelo.alto > 200 ? 0.6 + 0.4 * h : 1.12 - 0.42 * h, i * 3, i * 3 + 3);
     }
     malla.geometry.setAttribute('color', new THREE.BufferAttribute(tono, 3));
     malla.frustumCulled = false;
@@ -82,8 +97,8 @@ export async function capaModelo(modelo: Modelo, id: string, desdeZoom: number, 
       const c = (COLORES[nombre] ?? COLORES.piedra)[m];
       (malla.material as THREE.Material).dispose();
       malla.material = c.luz
-        ? new THREE.MeshBasicMaterial({ color: c.color, side: THREE.DoubleSide })
-        : new THREE.MeshLambertMaterial({ color: c.color, emissive: c.color, emissiveIntensity: c.foco ?? 0, vertexColors: m === 'noche', flatShading: !SUAVES.has(nombre), side: THREE.DoubleSide });
+        ? new THREE.MeshBasicMaterial({ color: c.color, side: THREE.DoubleSide, transparent: FINAS.has(nombre) })
+        : new THREE.MeshLambertMaterial({ color: c.color, emissive: c.color, emissiveIntensity: c.foco ?? 0, vertexColors: m === 'noche', flatShading: !SUAVES.has(nombre), transparent: FINAS.has(nombre), side: THREE.DoubleSide });
     });
   };
 
@@ -105,15 +120,19 @@ export async function capaModelo(modelo: Modelo, id: string, desdeZoom: number, 
     renderingMode: '3d',
     onAdd(m, gl) {
       mapa = m;
-      pintor = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl as WebGL2RenderingContext, antialias: true });
+      pintor = pintores.get(gl) ?? new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl as WebGL2RenderingContext, antialias: true });
       pintor.autoClear = false;
-    },
-    onRemove() {
-      pintor?.dispose();
+      pintores.set(gl, pintor);
     },
     render(_gl, args) {
       if (!pintor || mapa.getZoom() < desdeZoom) return;
       if (pintado !== modo()) pintar(modo());
+      const f = finura(mapa.getZoom());
+      piezas.forEach(({ malla, nombre }) => {
+        if (!FINAS.has(nombre)) return;
+        malla.visible = f > 0;
+        (malla.material as THREE.Material).opacity = f;
+      });
       camara.projectionMatrix.fromArray(args.defaultProjectionData.mainMatrix as unknown as number[]).multiply(base);
       pintor.resetState();
       pintor.render(escena, camara);

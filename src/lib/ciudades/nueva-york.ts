@@ -13,6 +13,8 @@ import { bloque, contorno, haz, COLORES, type Punto } from './figuras';
 import rutas from './nueva-york-rutas.json';
 import metGlb from '../../assets/modelos/met.glb?url';
 import libertadGlb from '../../assets/modelos/libertad.glb?url';
+import empireGlb from '../../assets/modelos/empire-state.glb?url';
+import rockefellerGlb from '../../assets/modelos/rockefeller.glb?url';
 
 const sky = 'inglaterra-y-escocia/isla-de-skye';
 const nz = 'nueva-zelanda/queenstown-y-glenorchy';
@@ -45,9 +47,12 @@ const lugares: Lugar[] = [
     frase: 'Fue un regalo de Francia y se inauguró en 1886. Mide 93 metros desde el suelo hasta la antorcha.',
     fotos: ejemplos(`${esp}/02-catamaran.jpg`, `${sky}/10-neist-point.jpg`) },
 
-  { id: 'empire', nombre: 'Empire State', tipo: 'Para ubicarse', lat: 40.74844, lon: -73.98566, zoom: 14.9, alto: 450, referencia: true,
+  { id: 'empire', nombre: 'Empire State', tipo: 'Mirador', lat: 40.74844, lon: -73.98566, zoom: 15, alto: 450, referencia: true, mira: 346,
     edificio: { puntos: [[-73.98566, 40.74844]], radio: 12 },
-    frase: 'Se terminó en 1931 y mide 443 metros con la antena.' },
+    frase: 'Se terminó en 1931 y mide 443 metros con la antena. Tiene miradores en los pisos 86 y 102.' },
+  { id: 'rockefeller', nombre: 'Top of the Rock', tipo: 'Mirador', lat: 40.759, lon: -73.97927, zoom: 15.5, alto: 275, referencia: true, mira: 338,
+    edificio: { puntos: [[-73.97927, 40.759]], radio: 12 },
+    frase: 'Es el mirador del 30 Rockefeller Plaza, terminado en 1933. Las terrazas están en los pisos 67, 69 y 70, y miran hacia Central Park y el Empire State.' },
   { id: 'chrysler', nombre: 'Chrysler', tipo: 'Para ubicarse', lat: 40.75162, lon: -73.9755, zoom: 15.2, alto: 325, referencia: true,
     edificio: { puntos: [[-73.9755, 40.75162]], radio: 10 },
     frase: 'Se terminó en 1930 y mide 319 metros. Es el de la punta art déco.' },
@@ -106,6 +111,11 @@ export const nuevaYork: Ciudad = {
           texto: 'Bronze replica Statue of Liberty, de jerryfisher', enlace: 'https://sketchfab.com/models/8200b4562e494d0b8aed7e316303e0b8',
           licencia: 'CC BY 4.0', enlaceLicencia: 'https://creativecommons.org/licenses/by/4.0/deed.es',
         } },
+      // Los dos rascacielos: contorno y altura de cada retranqueo según OpenStreetMap; fachadas y remates, aproximados.
+      { lugar: 'empire', archivo: empireGlb, punto: [-73.985659, 40.748442], rumbo: 29, alto: 443,
+        planta: [[-28.3, -63.5], [28.8, -63.5], [28.8, 63.5], [-28.3, 63.5]] },
+      { lugar: 'rockefeller', archivo: rockefellerGlb, punto: [-73.97965, 40.759163], rumbo: 29.4, alto: 262,
+        planta: [[-27.4, 60.0], [-27.6, -78.7], [-15.1, -78.4], [-15.1, -80.2], [-8.6, -80.3], [8.2, -80.2], [14.8, -80.1], [14.8, -78.3], [27.6, -78.2], [27.6, 59.3], [22.5, 59.4], [20.9, 59.4], [20.8, 80.3], [-18.4, 80.0], [-23.1, 80.0], [-23.0, 60.2]] },
     ],
     figuras: [
       { lugar: 'libertad', opacidad: 1, bloques: estatua },
