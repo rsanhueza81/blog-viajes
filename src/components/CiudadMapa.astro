@@ -110,6 +110,11 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
       <p class="resultado" role="status" data-resultado></p>
       <p class="nota" data-metro hidden><a target="_blank" rel="noopener">Ver cómo ir en metro</a></p>
       <p class="fuente">Distancias a pie según las rutas de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. {ciudad.notaDistancias}</p>
+      {escena.modelos?.filter((x) => x.credito).map(({ lugar, credito }) => (
+        <p class="fuente">
+          {lugares.find((l) => l.id === lugar)!.nombre} en 3D: adaptada de <a href={credito!.enlace} target="_blank" rel="noopener">{credito!.texto}</a> (<a href={credito!.enlaceLicencia} target="_blank" rel="noopener">{credito!.licencia}</a>).
+        </p>
+      ))}
     </fieldset>
   </div>
   <dialog class="visor" aria-label="Fotos">

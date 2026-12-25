@@ -7,8 +7,8 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { CustomLayerInterface, Map as Mapa } from 'maplibre-gl';
 import type { Modelo, Modo } from './ciudad3d';
 
-// `luz: true`: la pieza brilla con luz propia (ventanas de noche).
-type Color = { color: string; luz?: boolean };
+// `luz: true`: la pieza brilla con luz propia (ventanas de noche). `foco`: cuánto la aclaran los focos, de 0 a 1.
+type Color = { color: string; luz?: boolean; foco?: number };
 const COLORES: Record<string, Record<Modo, Color>> = {
   piedra: { noche: { color: '#f0c98e' }, dia: { color: '#efe5d2' } },
   cornisa: { noche: { color: '#b08f63' }, dia: { color: '#cdc1ab' } },
@@ -21,8 +21,16 @@ const COLORES: Record<string, Record<Modo, Color>> = {
   lona: { noche: { color: '#3f5a68' }, dia: { color: '#4d7484' } },
   pileta: { noche: { color: '#3a444e' }, dia: { color: '#5a5f63' } },
   agua: { noche: { color: '#5f8ea6', luz: true }, dia: { color: '#9cc3d3' } },
+  // Estatua de la Libertad. `cobre` va suavizado: los pliegues se ven redondos y no en facetas.
+  cobre: { noche: { color: '#9fe8d2', foco: 0.3 }, dia: { color: '#7fb9a2' } },
+  oro: { noche: { color: '#ffc94d', luz: true }, dia: { color: '#e2a33a' } },
+  sillar: { noche: { color: '#c79f78' }, dia: { color: '#d9c3ab' } },
+  muralla: { noche: { color: '#8b8076' }, dia: { color: '#bfb3a3' } },
+  terraza: { noche: { color: '#6f7780' }, dia: { color: '#d3cabb' } },
+  hueco: { noche: { color: '#ffd98f', luz: true }, dia: { color: '#5a4f47' } },
   junta: { noche: { color: '#8a6e4b' }, dia: { color: '#b3a68f' } },
 };
+const SUAVES = new Set(['cobre', 'oro']);
 const LUZ = {
   noche: { cielo: '#7d9cc4', suelo: '#8a6a3c', ambiente: 1.1, sol: '#ffe0b0', fuerza: 3.4 },
   dia: { cielo: '#ffffff', suelo: '#d8c9ae', ambiente: 1.9, sol: '#fff3df', fuerza: 1.7 },
@@ -50,12 +58,13 @@ export async function capaModelo(modelo: Modelo, id: string, desdeZoom: number, 
   });
   // Más claro abajo y más apagado arriba, como un edificio iluminado desde el suelo.
   const v = new THREE.Vector3();
-  piezas.forEach(({ malla }) => {
+  piezas.forEach(({ malla, nombre }) => {
+    if (SUAVES.has(nombre)) malla.geometry.computeVertexNormals();
     const pos = malla.geometry.getAttribute('position');
     const tono = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
-      const z = v.fromBufferAttribute(pos, i).applyMatrix4(malla.matrixWorld).z;
-      tono.fill(1.12 - 0.42 * Math.min(1, Math.max(0, z / 30)), i * 3, i * 3 + 3);
+      const z = SUAVES.has(nombre) ? 0 : v.fromBufferAttribute(pos, i).applyMatrix4(malla.matrixWorld).z;
+      tono.fill(1.12 - 0.42 * Math.min(1, Math.max(0, z / modelo.alto)), i * 3, i * 3 + 3);
     }
     malla.geometry.setAttribute('color', new THREE.BufferAttribute(tono, 3));
     malla.frustumCulled = false;
@@ -74,7 +83,7 @@ export async function capaModelo(modelo: Modelo, id: string, desdeZoom: number, 
       (malla.material as THREE.Material).dispose();
       malla.material = c.luz
         ? new THREE.MeshBasicMaterial({ color: c.color, side: THREE.DoubleSide })
-        : new THREE.MeshLambertMaterial({ color: c.color, vertexColors: m === 'noche', flatShading: true, side: THREE.DoubleSide });
+        : new THREE.MeshLambertMaterial({ color: c.color, emissive: c.color, emissiveIntensity: c.foco ?? 0, vertexColors: m === 'noche', flatShading: !SUAVES.has(nombre), side: THREE.DoubleSide });
     });
   };
 

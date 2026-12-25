@@ -12,6 +12,7 @@ import type { Ciudad, Lugar } from './tipos';
 import { bloque, contorno, haz, COLORES, type Punto } from './figuras';
 import rutas from './nueva-york-rutas.json';
 import metGlb from '../../assets/modelos/met.glb?url';
+import libertadGlb from '../../assets/modelos/libertad.glb?url';
 
 const sky = 'inglaterra-y-escocia/isla-de-skye';
 const nz = 'nueva-zelanda/queenstown-y-glenorchy';
@@ -38,7 +39,7 @@ const lugares: Lugar[] = [
   { id: 'memorial', nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', lat: 40.71155, lon: -74.01325, zoom: 15.2, alto: 30,
     frase: 'Dos grandes piletas ocupan el lugar donde estaban las Torres Gemelas. En el mapa, un haz de luz marca cada una.',
     fotos: ejemplos(`${esp}/16-alhambra-partal.jpg`, `${esp}/portada.jpg`) },
-  { id: 'libertad', nombre: 'Estatua de la Libertad', tipo: 'Monumento', lat: 40.68925, lon: -74.0445, zoom: 16.7, alto: 100,
+  { id: 'libertad', nombre: 'Estatua de la Libertad', tipo: 'Monumento', lat: 40.68925, lon: -74.0445, zoom: 16.7, alto: 100, mira: 5,
     // Se llega en ferry: el tramo a pie termina en el embarcadero de Battery Park.
     embarque: { punto: [-74.016775, 40.703463], nombre: 'el embarcadero de Battery Park' },
     frase: 'Fue un regalo de Francia y se inauguró en 1886. Mide 93 metros desde el suelo hasta la antorcha.',
@@ -97,6 +98,14 @@ export const nuevaYork: Ciudad = {
     modelos: [
       { lugar: 'met', archivo: metGlb, punto: [-73.962738, 40.779156], rumbo: 29.1, alto: 26,
         planta: [[-150, -13], [-102, -13], [-102, 3], [102, 3], [102, -13], [150, -13], [150, 112], [100, 112], [100, 150], [30, 150], [0, 182], [-30, 150], [-100, 150], [-100, 112], [-150, 112]] },
+      // La figura parte de un escaneo de una réplica en bronce del siglo XIX, llevado a las medidas del Servicio de
+      // Parques. Pedestal y fuerte, hechos aparte: medidas generales reales, detalles aproximados.
+      { lugar: 'libertad', archivo: libertadGlb, punto: [-74.04453, 40.689235], rumbo: 57.1, alto: 93,
+        planta: [[0.0, -47.5], [10.3, -35.0], [25.7, -40.0], [27.6, -23.9], [43.2, -19.7], [36.1, -5.2], [47.0, 6.8], [33.2, 15.2], [35.9, 31.1], [19.7, 30.7], [13.4, 45.6], [0.0, 36.5], [-13.4, 45.6], [-19.7, 30.7], [-35.9, 31.1], [-33.2, 15.2], [-47.0, 6.8], [-36.1, -5.2], [-43.2, -19.7], [-27.6, -23.9], [-25.7, -40.0], [-10.3, -35.0]],
+        credito: {
+          texto: 'Bronze replica Statue of Liberty, de jerryfisher', enlace: 'https://sketchfab.com/models/8200b4562e494d0b8aed7e316303e0b8',
+          licencia: 'CC BY 4.0', enlaceLicencia: 'https://creativecommons.org/licenses/by/4.0/deed.es',
+        } },
     ],
     figuras: [
       { lugar: 'libertad', opacidad: 1, bloques: estatua },

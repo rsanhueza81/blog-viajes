@@ -93,6 +93,8 @@ bajo el título, van los años del primer al último viaje.
     pieza. Se bajan después del mapa y esconden los bloques de su `planta`; si fallan, quedan los bloques de siempre.
     `mira` en el lugar es el giro para que se vea la fachada. El primero es The Met (129 KB): alturas, techos y parte de
     atrás son aproximados. Se arma con `scripts/modelos/met.py` (Blender como módulo de Python). Meta: menos de 300 KB.
+    La Estatua de la Libertad (102 KB) parte de un escaneo de una réplica con licencia CC BY 4.0: el `credito` del modelo
+    se muestra bajo las distancias y no se puede sacar. Pedestal y fuerte se hicieron aparte (`scripts/modelos/libertad.py`).
   - Para probar sin el mapa real: `scripts/probar-ciudad/`.
   - La portada de cada ciudad es siempre una captura de su propio mapa, de noche, sin puntos ni botones, y en la misma
     proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.

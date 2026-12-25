@@ -40,6 +40,8 @@ export type Modelo = {
   // Ahí se esconden los bloques del mapa, y tocarlo abre la ficha.
   planta: [number, number][];
   alto: number;
+  // Reconocimiento al autor, si el modelo parte de un trabajo ajeno con licencia que lo pide.
+  credito?: { texto: string; enlace: string; licencia: string; enlaceLicencia: string };
 };
 
 /** Lo propio de cada ciudad para dibujar el mapa. */
@@ -195,8 +197,10 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
         ['interpolate', ['linear'], alto, 5, p.edificios[0], 40, p.edificios[1], 120, p.edificios[2], 280, p.edificios[3]],
         e.aclarar ? 0.3 : 1
       ),
+      // La figura de bloques de un lugar se saca cuando llega su modelo.
       ...escena.figuras.map((f, i) => ({
         id: `f-${i}`,
+        layout: { visibility: modelos.some((x) => x.lugar === f.lugar) ? 'none' : 'visible' },
         type: 'fill-extrusion',
         source: `f-${i}`,
         paint: {
