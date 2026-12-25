@@ -71,7 +71,7 @@ const coleccion = (features: unknown[]) => ({ type: 'FeatureCollection' as const
 /** Trazado de un tramo: por las calles y, si corresponde, en ferry. */
 export type Tramo = { calle: number[][]; ferry: number[][] };
 
-type Estado = { modo: Modo; volumen: boolean; aclarar: boolean; tramo: Tramo[] };
+type Estado = { modo: Modo; aclarar: boolean; tramo: Tramo[] };
 
 function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
   const p = PALETA[e.modo];
@@ -93,8 +93,8 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
     filter: ['all', visible, filtro],
     paint: {
       'fill-extrusion-color': color,
-      'fill-extrusion-base': e.volumen ? piso : 0,
-      'fill-extrusion-height': e.volumen ? alto : 0.5,
+      'fill-extrusion-base': piso,
+      'fill-extrusion-height': alto,
       'fill-extrusion-opacity': aparecer(opacidad),
     },
   });
@@ -157,7 +157,7 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
       via('avenidas', grandes, 9, p.avenida, [0.7, 9], { 'line-opacity': 0.9 }),
       // Los nombres de calles van bajo los edificios, como pintados en el suelo.
       { id: 'nombres', type: 'symbol', source: mapa, 'source-layer': 'transportation_name', minzoom: 14.8, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': p.texto, 'text-halo-color': p.bordeTexto, 'text-halo-width': 1.4 } },
-      { id: 'sombra', type: 'fill', source: 'bloques', 'source-layer': 'building', minzoom: 13.4, paint: { 'fill-color': p.sombra, 'fill-opacity': e.volumen ? p.sombraOp : 0, 'fill-antialias': false, 'fill-translate-anchor': 'map', 'fill-translate': ['interpolate', ['exponential', 1.7], ['zoom'], 13, ['literal', [1.5 / FINO, -1 / FINO]], 17, ['literal', [16 / FINO, -10 / FINO]]] } },
+      { id: 'sombra', type: 'fill', source: 'bloques', 'source-layer': 'building', minzoom: 13.4, paint: { 'fill-color': p.sombra, 'fill-opacity': p.sombraOp, 'fill-antialias': false, 'fill-translate-anchor': 'map', 'fill-translate': ['interpolate', ['exponential', 1.7], ['zoom'], 13, ['literal', [1.5 / FINO, -1 / FINO]], 17, ['literal', [16 / FINO, -10 / FINO]]] } },
       { id: 'brillo', type: 'circle', source: 'puntos', paint: { 'circle-color': p.brillo, 'circle-blur': 1, 'circle-opacity': p.brilloOp, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map', 'circle-radius': ['interpolate', ['exponential', 1.8], ['zoom'], 11, 16, 17, 230] } },
       // Los destacados van antes que el resto, para que se vean a través de los vecinos cuando estos se aclaran.
       ...conEdificio.map((l) => bloques(`b-${l.id}`, cerca(l), l.referencia ? p.referencia : p.lugar)),
@@ -174,8 +174,8 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
         paint: {
           'fill-extrusion-color': ['get', e.modo],
           'fill-extrusion-vertical-gradient': f.opacidad === 1,
-          'fill-extrusion-base': e.volumen ? ['get', 'base'] : 0,
-          'fill-extrusion-height': e.volumen ? ['get', 'alto'] : 0.5,
+          'fill-extrusion-base': ['get', 'base'],
+          'fill-extrusion-height': ['get', 'alto'],
           'fill-extrusion-opacity': f.opacidad,
         },
       })),
@@ -197,7 +197,7 @@ export function crearCiudad(
   maplibregl.setWorkerUrl(workerUrl);
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dur = (ms: number) => (quieto ? 0 : ms);
-  const e: Estado = { modo: 'noche', volumen: true, aclarar: false, tramo: [] };
+  const e: Estado = { modo: 'noche', aclarar: false, tramo: [] };
   const propios = lugares.filter((l) => !l.referencia);
 
   const limites = new maplibregl.LngLatBounds();
@@ -278,7 +278,7 @@ export function crearCiudad(
       const dy = (mercY(l.lat) - mercY(c.lat)) * mundo;
       const der = dx * Math.cos(b) + dy * Math.sin(b);
       const ade = dx * Math.sin(b) - dy * Math.cos(b);
-      const z = e.volumen ? (l.alto * mundo) / (40075016.7 * Math.cos(c.lat * r)) : 0;
+      const z = (l.alto * mundo) / (40075016.7 * Math.cos(c.lat * r));
       // Qué tan lejos queda de la cámara. Si es casi cero o negativo, el lugar quedó detrás de quien
       // mira: se esconde, porque si no aparece reflejado en medio del mapa.
       const fondo = (h: number) => d + ade * Math.sin(pi) - h * Math.cos(pi);
@@ -329,7 +329,7 @@ export function crearCiudad(
       m.flyTo({ center: escena.entrada.centro, zoom: escena.entrada.zoom, pitch: 66, bearing: escena.rumbo, duration: dur(4500), curve: 1.2 });
     },
     /** `tapado` y `lado`: píxeles de abajo y de la izquierda que cubre la ficha; el lugar se centra en lo que queda libre. */
-    ir(l: LugarCiudad, tapado = 0, lado = 0, tramo?: Tramo) {
+    ir(l: LugarCiudad, tapado = 0, lado = 0, tramo?: Tramo, ms = 2400) {
       activar(l.id);
       e.tramo = tramo ? [tramo] : [];
       e.aclarar = Boolean(l.edificio) && !l.referencia;
@@ -338,8 +338,8 @@ export function crearCiudad(
       const libre = alto - tapado;
       // Con poco espacio libre se mira de un poco más lejos, para que el lugar quepa.
       const zoom = l.zoom + Math.max(-1, Math.min(0, Math.log2(libre / 330)));
-      const pie = libre * (!e.volumen ? 0.55 : l.alto > 90 ? 0.86 : 0.68);
-      m.flyTo({ center: [l.lon, l.lat], zoom, pitch: e.volumen ? 58 : 0, bearing: escena.rumbo, offset: [Math.round(lado / 2), Math.round(pie - alto / 2)], duration: dur(2400) });
+      const pie = libre * (l.alto > 90 ? 0.86 : 0.68);
+      m.flyTo({ center: [l.lon, l.lat], zoom, pitch: 58, bearing: escena.rumbo, offset: [Math.round(lado / 2), Math.round(pie - alto / 2)], duration: dur(ms) });
     },
     soltar() {
       activar();
@@ -351,7 +351,7 @@ export function crearCiudad(
       e.tramo = tramos;
       e.aclarar = false;
       pintar();
-      m.fitBounds(limites, { padding: MARGEN, pitch: e.volumen ? 35 : 0, bearing: escena.rumbo, duration: dur(2000) });
+      m.fitBounds(limites, { padding: MARGEN, pitch: 35, bearing: escena.rumbo, duration: dur(2000) });
     },
     entre(a: LugarCiudad, b: LugarCiudad, t: Tramo) {
       activar(a.id, b.id);
@@ -360,12 +360,7 @@ export function crearCiudad(
       pintar();
       const zona = new maplibregl.LngLatBounds();
       [...t.calle, ...t.ferry, [a.lon, a.lat], [b.lon, b.lat]].forEach((c) => zona.extend(c as [number, number]));
-      m.fitBounds(zona, { padding: { ...MARGEN, top: 110 }, pitch: e.volumen ? 40 : 0, bearing: escena.rumbo, maxZoom: 15.5, duration: dur(1800) });
-    },
-    volumen(si: boolean) {
-      e.volumen = si;
-      pintar();
-      m.easeTo({ pitch: si ? 60 : 0, duration: dur(900) });
+      m.fitBounds(zona, { padding: { ...MARGEN, top: 110 }, pitch: 40, bearing: escena.rumbo, maxZoom: 15.5, duration: dur(1800) });
     },
     modo(modo: Modo) {
       e.modo = modo;

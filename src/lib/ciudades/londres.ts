@@ -28,7 +28,7 @@ const lugares: Lugar[] = [
     edificio: { puntos: [[-0.0759, 51.5081]], radio: 14 },
     frase: 'Más que una torre es un castillo del siglo XI, al lado del río y a pasos del Tower Bridge.',
     fotos: ejemplos(`${sky}/01-eilean-donan.jpg`, `${sky}/07-dunvegan.jpg`) },
-  { id: 'tower-bridge', nombre: 'Tower Bridge', tipo: 'Puente', lat: 51.5055, lon: -0.0754, zoom: 16.8, alto: 72,
+  { id: 'tower-bridge', nombre: 'Tower Bridge', tipo: 'Puente', lat: 51.5055, lon: -0.0754, zoom: 16.2, alto: 72,
     frase: 'Se inauguró en 1894 y todavía se levanta para dejar pasar los barcos. Sus torres miden 65 metros.',
     fotos: ejemplos(`${sky}/02-sligachan-puente.jpg`, `${esp}/08-ronda-puente-nuevo.jpg`) },
 
