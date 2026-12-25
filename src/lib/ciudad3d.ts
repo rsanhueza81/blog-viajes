@@ -37,8 +37,8 @@ export type Modelo = {
   punto: [number, number];
   rumbo: number;
   // Contorno del edificio, en metros desde el origen: [a lo largo del frente, hacia el fondo].
-  // Ahí se esconden los bloques del mapa, y tocarlo abre la ficha.
-  planta: [number, number][];
+  // Ahí se esconden los bloques del mapa, y tocarlo abre la ficha. Sin planta no esconde nada (los árboles de un parque).
+  planta?: [number, number][];
   // Zona que abre la ficha al tocarla, si es más grande que la planta (una plaza, un puente).
   toque?: { borde: [number, number][]; alto: number };
   alto: number;
@@ -57,7 +57,8 @@ export type Escena = {
   // Vista con que termina la entrada animada.
   entrada: { centro: [number, number]; zoom: number };
   // Parques o plazas que se pintan enteros. Tocarlos abre la ficha de `lugar`.
-  areas: { lugar: string; borde: number[][] }[];
+  // `claros`: prados, en un tono más claro. `senderos`: paseos que el mapa de fondo no dibuja.
+  areas: { lugar: string; borde: number[][]; claros?: number[][][]; senderos?: number[][][] }[];
   figuras: Figura[];
   modelos?: Modelo[];
 };
@@ -66,7 +67,7 @@ export type Modo = 'noche' | 'dia';
 
 const PALETA = {
   noche: {
-    fondo: '#18222c', verde: '#1f3a30', parque: '#24493a', agua: '#0c141c',
+    fondo: '#18222c', verde: '#1f3a30', parque: '#24493a', claro: '#3a6b4b', sendero: '#9a8a63', agua: '#0c141c',
     calle: '#8a6a3c', avenida: '#f0b560', halo: '#e08a2e', haloOp: 0.35,
     edificios: ['#26333f', '#364655', '#76808a', '#d3c9b8'],
     lugar: '#f5b04a', referencia: '#b7c9d8', sombra: '#060b10', sombraOp: 0.55,
@@ -74,7 +75,7 @@ const PALETA = {
     luz: { color: '#f3f1ff', intensity: 0.45 }, cielo: '#1d2b3a', horizonte: '#5b5148',
   },
   dia: {
-    fondo: '#d5ccbd', verde: '#a9b98a', parque: '#84a26c', agua: '#7ba4b8',
+    fondo: '#d5ccbd', verde: '#a9b98a', parque: '#84a26c', claro: '#adc585', sendero: '#ece3cd', agua: '#7ba4b8',
     calle: '#eee7da', avenida: '#fbf6ec', halo: '#ffffff', haloOp: 0,
     edificios: ['#e2d8c7', '#ece4d6', '#f5f0e6', '#ffffff'],
     lugar: '#cf4a1f', referencia: '#7f9bb0', sombra: '#5d5140', sombraOp: 0.3,
@@ -107,10 +108,10 @@ function enMapa({ punto: [lon, lat], rumbo }: Modelo, planta: [number, number][]
 function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
   const p = PALETA[e.modo];
   const mapa = 'openmaptiles';
-  const modelos = [...e.listos];
+  const modelos = [...e.listos].filter((x) => x.planta);
   const conEdificio = lugares.filter((l) => l.edificio && !modelos.some((x) => x.lugar === l.id));
-  const plantas = modelos.map((x) => ({ type: 'Polygon', coordinates: [enMapa(x, x.planta)] }));
-  const toques = modelos.map((x) => ({ type: 'Polygon', coordinates: [enMapa(x, x.toque?.borde ?? x.planta)] }));
+  const plantas = modelos.map((x) => ({ type: 'Polygon', coordinates: [enMapa(x, x.planta!)] }));
+  const toques = modelos.map((x) => ({ type: 'Polygon', coordinates: [enMapa(x, x.toque?.borde ?? x.planta!)] }));
   // Un bloque pertenece a un lugar si está pegado a alguno de sus puntos.
   const cerca = (l: LugarCiudad) => ['<', ['distance', { type: 'MultiPoint', coordinates: l.edificio!.puntos }], l.edificio!.radio];
   const visible = ['all', ['!=', ['coalesce', ['get', 'hide_3d'], false], true], ...plantas.map((g) => ['>', ['distance', g], 0])];
@@ -167,6 +168,8 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
       ...Object.fromEntries(
         escena.areas.map((a) => [`a-${a.lugar}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [a.borde] } } }])
       ),
+      claros: { type: 'geojson', data: coleccion(escena.areas.flatMap((a) => (a.claros ?? []).map((c) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [c] } })))) },
+      senderos: { type: 'geojson', data: coleccion(escena.areas.flatMap((a) => (a.senderos ?? []).map((c) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c } })))) },
       ...Object.fromEntries(escena.figuras.map((f, i) => [`f-${i}`, { type: 'geojson', data: coleccion(f.bloques) }])),
       ...Object.fromEntries(modelos.map((x, i) => [`m-${x.lugar}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: toques[i] } }])),
       puntos: {
@@ -190,7 +193,9 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
       { id: 'fondo', type: 'background', paint: { 'background-color': p.fondo } },
       { id: 'verde', type: 'fill', source: mapa, 'source-layer': 'landcover', filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood']]], paint: { 'fill-color': p.verde, 'fill-opacity': 0.7 } },
       ...escena.areas.map((a) => ({ id: `a-${a.lugar}`, type: 'fill', source: `a-${a.lugar}`, paint: { 'fill-color': p.parque } })),
+      { id: 'claros', type: 'fill', source: 'claros', paint: { 'fill-color': p.claro } },
       { id: 'agua', type: 'fill', source: mapa, 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': p.agua } },
+      { id: 'senderos', type: 'line', source: 'senderos', minzoom: 12.5, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.sendero, 'line-opacity': 0.8, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12.5, 0.6, 18, 12] } },
       via('calles', ['minor', 'tertiary', 'secondary'], 12, p.calle, [0.4, 7], { 'line-opacity': 0.75 }),
       via('halo', [...grandes, 'secondary'], 9, p.halo, [4, 46], { 'line-blur': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 3, 18, 34], 'line-opacity': p.haloOp }),
       via('avenidas', grandes, 9, p.avenida, [0.7, 9], { 'line-opacity': 0.9 }),
@@ -395,7 +400,7 @@ export function crearCiudad(
     ir(l: LugarCiudad, tapado = 0, lado = 0, tramo?: Tramo, ms = 2400) {
       activar(l.id);
       e.tramo = tramo ? [tramo] : [];
-      e.aclarar = (Boolean(l.edificio) && !l.referencia) || Boolean(escena.modelos?.some((x) => x.lugar === l.id));
+      e.aclarar = (Boolean(l.edificio) && !l.referencia) || Boolean(escena.modelos?.some((x) => x.planta && x.lugar === l.id));
       pintar();
       const alto = m.getContainer().clientHeight;
       const libre = alto - tapado;

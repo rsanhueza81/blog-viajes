@@ -11,6 +11,7 @@
 import type { Ciudad, Lugar } from './tipos';
 import { bloque, contorno, haz, COLORES, type Punto } from './figuras';
 import rutas from './nueva-york-rutas.json';
+import parque from './nueva-york-parque.json';
 import metGlb from '../../assets/modelos/met.glb?url';
 import libertadGlb from '../../assets/modelos/libertad.glb?url';
 import momaGlb from '../../assets/modelos/moma.glb?url';
@@ -18,6 +19,7 @@ import chelseaGlb from '../../assets/modelos/chelsea-market.glb?url';
 import empireGlb from '../../assets/modelos/empire-state.glb?url';
 import rockefellerGlb from '../../assets/modelos/rockefeller.glb?url';
 import puenteGlb from '../../assets/modelos/puente-brooklyn.glb?url';
+import parqueGlb from '../../assets/modelos/central-park.glb?url';
 import memorialGlb from '../../assets/modelos/memorial.glb?url';
 
 const sky = 'inglaterra-y-escocia/isla-de-skye';
@@ -103,11 +105,14 @@ export const nuevaYork: Ciudad = {
     rumbo: 29, // Las avenidas de Manhattan quedan verticales
     zona: [-74.06, 40.68, -73.915, 40.825], // Manhattan y sus orillas
     entrada: { centro: [-73.9805, 40.7565], zoom: 14.25 }, // Midtown, con el parque al fondo
-    areas: [{ lugar: 'parque', borde: [[-73.9816, 40.7682], [-73.973, 40.7645], [-73.9494, 40.7969], [-73.9581, 40.8005], [-73.9816, 40.7682]] }],
+    // Contorno, prados y paseos según OpenStreetMap (scripts/modelos/parque.py).
+    areas: [{ lugar: 'parque', ...parque }],
     // The Met, modelado en Blender con las fotos de Roberto y con el contorno oficial de la
     // ciudad (NYC Building Footprints). Alturas y techos, aproximados.
     // El origen es la entrada, frente a la calle 82, a 39 m del eje de la Quinta Avenida.
     modelos: [
+      // Los árboles: una sola forma repetida. No hay registro público de dónde está cada uno, así que la posición es inventada.
+      { lugar: 'parque', archivo: parqueGlb, punto: [-73.9655, 40.7825], rumbo: 29, alto: 20 },
       { lugar: 'met', archivo: metGlb, punto: [-73.962704, 40.779128], rumbo: 29.1, alto: 26,
         planta: [[-152.6, -14.6], [-154.5, 32], [-147.8, 32], [-147.8, 94.9], [-154.8, 94.8], [-154.8, 103.4], [-142.9, 103.4], [-142.4, 157.4], [-89.3, 157.4], [-89.3, 135], [-17.3, 134.6], [-20.8, 143.5], [-29.8, 143.5], [-29.8, 153.6], [-6.5, 177.6], [4.7, 177.6], [28.6, 154.5], [28.7, 143.6], [19.1, 143.6], [16.2, 134.6], [87.1, 134.5], [87.7, 158.5], [141, 158.5], [141.1, 102.3], [155.2, 102.3], [155.2, 93.8], [147.8, 93.8], [147.8, 32], [154.5, 32], [152.5, -13.5], [88.4, -13.5], [87.8, -2.2], [32.6, -2.3], [27.4, -6], [-27.4, -6], [-33.7, -2], [-87.8, -2], [-88.1, -14.6]] },
       // La figura parte de un escaneo de una réplica en bronce del siglo XIX, llevado a las medidas del Servicio de

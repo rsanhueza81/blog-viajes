@@ -69,6 +69,10 @@ const COLORES: Record<string, Record<Modo, Color>> = {
   cable: { noche: { color: '#cfd6dd', foco: 0.3 }, dia: { color: '#857d6e' } },
   tirante: { noche: { color: '#8d9aa7', foco: 0.2 }, dia: { color: '#938c7f' } },
   perla: { noche: { color: '#fff3d2', luz: true }, dia: { color: '#d9d2c2' } },
+  // Los árboles de un parque, en tres verdes.
+  arbol1: { noche: { color: '#4f8a5f', foco: 0.12 }, dia: { color: '#6f9a55' } },
+  arbol2: { noche: { color: '#5f9a68', foco: 0.12 }, dia: { color: '#83aa60' } },
+  arbol3: { noche: { color: '#437a59', foco: 0.12 }, dia: { color: '#5f8b50' } },
   // Memorial del 11 de septiembre: agua que cae, bronce con los nombres y los robles de la plaza.
   plaza: { noche: { color: '#5b646d' }, dia: { color: '#cfc9bd' } },
   bronce_m: { noche: { color: '#8a6540', foco: 0.2 }, dia: { color: '#6d543b' } },
@@ -125,7 +129,9 @@ export async function capaModelo(modelo: Modelo, id: string, desdeZoom: number, 
     for (let i = 0; i < pos.count; i++) {
       const z = SUAVES.has(nombre) ? 0 : v.fromBufferAttribute(pos, i).applyMatrix4(malla.matrixWorld).z;
       const h = Math.min(1, Math.max(0, z / modelo.alto));
-      tono.fill(modelo.alto > 200 ? 0.6 + 0.4 * h : 1.12 - 0.42 * h, i * 3, i * 3 + 3);
+      // Un árbol repetido mide 1 m de alto y se estira al ponerlo: la copa va más clara que la base.
+      if (malla instanceof THREE.InstancedMesh) tono.fill(0.55 + 0.55 * z, i * 3, i * 3 + 3);
+      else tono.fill(modelo.alto > 200 ? 0.6 + 0.4 * h : 1.12 - 0.42 * h, i * 3, i * 3 + 3);
     }
     malla.geometry.setAttribute('color', new THREE.BufferAttribute(tono, 3));
     malla.frustumCulled = false;
@@ -144,7 +150,7 @@ export async function capaModelo(modelo: Modelo, id: string, desdeZoom: number, 
       (malla.material as THREE.Material).dispose();
       malla.material = c.luz
         ? new THREE.MeshBasicMaterial({ color: c.color, side: THREE.DoubleSide, transparent: FINAS.has(nombre) })
-        : new THREE.MeshLambertMaterial({ color: c.color, emissive: c.color, emissiveIntensity: c.foco ?? 0, vertexColors: m === 'noche', flatShading: !SUAVES.has(nombre), transparent: FINAS.has(nombre), side: THREE.DoubleSide });
+        : new THREE.MeshLambertMaterial({ color: c.color, emissive: c.color, emissiveIntensity: c.foco ?? 0, vertexColors: m === 'noche' || malla instanceof THREE.InstancedMesh, flatShading: !SUAVES.has(nombre), transparent: FINAS.has(nombre), side: THREE.DoubleSide });
     });
   };
 

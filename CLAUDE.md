@@ -104,6 +104,11 @@ bajo el título, van los años del primer al último viaje.
     `referencia` hasta que Roberto diga si lo cruzó. El Memorial (85 KB, `memorial.py`) tiene las piletas hundidas bajo el
     suelo del mapa y los haces de luz saliendo del vacío (`acompana: true`). Las piezas comunes están en `piezas.py`.
     Los modelos se bajan todos a la vez y se ponen en un solo paso: agregarlos de a uno recalcula los edificios cada vez.
+  - Un parque (Central Park): el contorno, los prados (`claros`) y los paseos (`senderos`) van pintados en el suelo, en `areas`,
+    desde `nueva-york-parque.json`. Los 5.169 árboles son un modelo sin `planta` (`central-park.glb`, 40 KB): una sola forma
+    repetida. Todo lo arma `scripts/modelos/parque.py` y lo comprime `comprimir-arboles.mjs`. La posición de cada árbol es
+    inventada, porque la ciudad no publica los del parque; el validador revisa que ninguno caiga en agua, prados, paseos ni
+    edificios. Falta sumar los hitos en 3D (fuente Bethesda, Belvedere y obelisco ya tienen su espacio despejado).
   - Para probar sin el mapa real: `scripts/probar-ciudad/`. Las cuadras que trae son inventadas: antes de mostrarle a
     Roberto un modelo 3D, probarlo con calles y edificios reales (`datos-nueva-york.py` arma los de Manhattan) y revisar que
     no pise calzadas ni vecinos. Partir siempre del contorno oficial del edificio, nunca de una estimación.

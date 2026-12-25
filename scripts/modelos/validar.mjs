@@ -15,6 +15,8 @@
 //             las piletas son planas y solo el pabellón es un bloque).
 //     apoyos: solo para puentes, cajas de lo que toca el suelo (torres, anclajes, accesos). La calzada y los vecinos se
 //             revisan ahí, porque el resto pasa por encima. En un puente la planta es una franja y no tiene que cubrirlo.
+//     arboles: true en un parque. Se revisa árbol por árbol: dentro del `contorno`, y fuera de todo lo `despejado`
+//             ({ nombre: anillos }) y de los `paseos` ([[ancho, línea], ...]) y calles.
 import fs from 'node:fs';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -77,12 +79,36 @@ function medir(f) { // centro y dirección del eje largo
 }
 
 let malos = 0;
+const todos = [...ts.matchAll(/lugar: '([\w-]+)', archivo: (\w+), punto: \[([-\d.]+), ([-\d.]+)\], rumbo: ([\d.]+)/g)];
+const glb = (variable) => ts.match(new RegExp(`import ${variable} from '.*?assets/modelos/([\\w-]+\\.glb)`))[1];
+for (const [, lugar, variable, lon, lat, rumbo] of todos.filter((m) => datos.modelos[m[1]]?.arboles)) {
+  const o = datos.modelos[lugar], b = leer(`src/assets/modelos/${glb(variable)}`), puntos = [];
+  const { scene } = await cargador.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '');
+  scene.traverse((m) => { if (m.isInstancedMesh) for (let i = 0; i < m.count; i++) puntos.push([m.instanceMatrix.array[i * 16 + 12], m.instanceMatrix.array[i * 16 + 13], m.instanceMatrix.array[i * 16]]); });
+  // Metros tal como los mide el mapa (esfera): en un parque de 4 km la diferencia se nota.
+  const r = (rumbo * Math.PI) / 180, ky = 111319.49, kx = ky * Math.cos((lat * Math.PI) / 180);
+  const f = ([x, y]) => { const e = (x - lon) * kx, n = (y - lat) * ky; return [e * Math.sin(r) + n * Math.cos(r), -e * Math.cos(r) + n * Math.sin(r)]; };
+  const caja = (a) => { const p = a.map(f), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]); return { p, c: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; };
+  const en = ([x, y], { p, c }) => { if (x < c[0] || x > c[2] || y < c[1] || y > c[3]) return false; let s = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) s = !s; return s; };
+  const lejos = ([x, y], p) => { let m = Infinity; for (let i = 0; i + 1 < p.length; i++) { const [a, b2] = [p[i], p[i + 1]], dx = b2[0] - a[0], dy = b2[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)); } return m; };
+  const borde = o.contorno.map(caja);
+  const pruebas = [['fuera del parque', puntos.filter((p) => !borde.some((a) => en(p, a))).length]];
+  for (const [que, anillos] of Object.entries(o.despejado)) { const A = anillos.map(caja); pruebas.push([`sobre ${que}`, puntos.filter((p) => A.filter((a) => en(p, a)).length % 2).length]); } // una isla es un anillo dentro de otro
+  const vias = [...o.paseos, ...datos.calles.map(([, w, l]) => [w, l])].map(([w, l]) => { const q = caja(l); return { w, ...q }; });
+  pruebas.push(['sobre un paseo o una calle', puntos.filter((p) => vias.some((v) => p[0] > v.c[0] - 9 && p[0] < v.c[2] + 9 && p[1] > v.c[1] - 9 && p[1] < v.c[3] + 9 && lejos(p, v.p) < v.w / 2)).length]);
+  const bien = puntos.length > 0 && pruebas.every(([, n]) => n === 0);
+  if (!bien) malos++;
+  console.log(`\n${lugar}: ${bien ? 'ok' : 'MALO'}   ${puntos.length} árboles (contorno: ${o.fuente})`);
+  for (const [n, v] of pruebas) console.log(`  ${v === 0 ? 'ok  ' : 'MALO'} ${n}: ${v}`);
+}
 const modelos = [...ts.matchAll(/\{\s*lugar: '([\w-]+)', archivo: (\w+), punto: \[([-\d.]+), ([-\d.]+)\], rumbo: ([\d.]+), alto: ([\d.]+),\s*planta: (\[\[.*?\]\])/gs)];
 if (!modelos.length) throw new Error('No encontré modelos en el archivo de la ciudad.');
+// Ninguno se salta en silencio.
+for (const [, lugar] of todos) if (!datos.modelos[lugar]?.arboles && !modelos.some((m) => m[1] === lugar)) { console.log(`\n${lugar}: MALO, no se pudo revisar (falta su planta)`); malos++; }
 for (const [, lugar, variable, lon, lat, rumbo, , planta] of modelos) {
   const oficial = datos.modelos[lugar];
   if (!oficial?.contorno?.length) { console.log(`\n${lugar}: MALO, sin contorno oficial en contornos/${ciudad}.json`); malos++; continue; }
-  const archivo = ts.match(new RegExp(`import ${variable} from '.*?assets/modelos/([\\w-]+\\.glb)`))[1];
+  const archivo = glb(variable);
   const T = await triangulos(`src/assets/modelos/${archivo}`);
   const f = marco([+lon, +lat], +rumbo);
   LADO = Math.max(1200, ...oficial.contorno.flat().map(f).flat().map((v) => 4 * (Math.ceil(Math.abs(v)) + 20)));
