@@ -297,19 +297,25 @@ export function crearCiudad(
   // Los modelos se bajan cuando el mapa ya está andando, todos a la vez, y reemplazan a sus bloques en un solo paso:
   // cada cambio obliga a recalcular los edificios. Si uno falla, los demás aparecen igual y ese queda con sus bloques.
   const capa = (x: Modelo) => `modelo-${x.lugar}`;
+  // El mapa avisa más de una vez que su estilo está listo: se bajan y arman solo la primera.
+  const bajarModelos = async () => {
+    const { capaModelo } = await import('./modelos3d');
+    const llegadas = await Promise.allSettled(escena.modelos!.map((x) => capaModelo(x, capa(x), CERCA + 0.2, () => e.modo)));
+    return llegadas.flatMap((r, i) => {
+      if (r.status === 'fulfilled') return [{ x: escena.modelos![i], capa: r.value }];
+      console.error('No se pudo cargar un modelo 3D', r.reason);
+      return [];
+    });
+  };
+  let bajados: ReturnType<typeof bajarModelos> | undefined;
   const ponerModelos = async () => {
     if (!escena.modelos?.length) return;
-    const { capaModelo } = await import('./modelos3d');
-    const llegadas = await Promise.allSettled(escena.modelos.map((x) => capaModelo(x, capa(x), CERCA + 0.2, () => e.modo)));
-    llegadas.forEach((r, i) => {
-      const x = escena.modelos![i];
-      if (r.status === 'rejected') console.error('No se pudo cargar un modelo 3D', r.reason);
-      if (r.status === 'rejected' || m.getLayer(capa(x))) return;
+    const nuevos = (await (bajados ??= bajarModelos())).filter(({ x, capa }) => {
       // Antes que los edificios, para que se vea a través de los vecinos cuando estos se aclaran.
-      m.addLayer(r.value, 'edificios');
-      e.listos.add(x);
+      if (!m.getLayer(capa.id)) m.addLayer(capa, 'edificios');
+      return !e.listos.has(x) && e.listos.add(x);
     });
-    pintar();
+    if (nuevos.length) pintar();
   };
 
   // Bruma: un velo del color del cielo sobre lo lejano. Va sobre el dibujo y bajo los puntos.
