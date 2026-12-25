@@ -104,6 +104,13 @@ export const nuevaYork: Ciudad = {
   escena: {
     rumbo: 29, // Las avenidas de Manhattan quedan verticales
     zona: [-74.06, 40.68, -73.915, 40.825], // Manhattan y sus orillas
+    // Manhattan con sus islas y la orilla de Brooklyn junto al puente. Va por el medio de los ríos.
+    recorte: [
+      [-74.049, 40.687], [-74.02, 40.682], [-74.008, 40.687], [-73.985, 40.6895], [-73.981, 40.696], [-73.9805, 40.7065],
+      [-73.9745, 40.709], [-73.969, 40.72], [-73.9665, 40.73], [-73.9675, 40.74], [-73.958, 40.75], [-73.9485, 40.76],
+      [-73.938, 40.77], [-73.94, 40.78], [-73.934, 40.79], [-73.9278, 40.8], [-73.9334, 40.81], [-73.9335, 40.826],
+      [-73.964, 40.826], [-73.975, 40.805], [-74.013, 40.75], [-74.022, 40.703], [-74.0455, 40.7015],
+    ],
     entrada: { centro: [-73.9805, 40.7565], zoom: 14.25 }, // Midtown, con el parque al fondo
     // Contorno, prados y paseos según OpenStreetMap (scripts/modelos/parque.py).
     areas: [{ lugar: 'parque', ...parque }],

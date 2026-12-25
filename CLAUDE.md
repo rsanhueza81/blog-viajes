@@ -103,7 +103,11 @@ bajo el título, van los años del primer al último viaje.
     NOAA y las medidas publicadas. Lleva `puente: true`, que deja de pintar sus calles sobre el agua, y va como
     `referencia` hasta que Roberto diga si lo cruzó. El Memorial (85 KB, `memorial.py`) tiene las piletas hundidas bajo el
     suelo del mapa y los haces de luz saliendo del vacío (`acompana: true`). Las piezas comunes están en `piezas.py`.
-    Los modelos se bajan todos a la vez y se ponen en un solo paso: agregarlos de a uno recalcula los edificios cada vez.
+    Los modelos se bajan todos a la vez y se ponen en un solo paso: agregarlos de a uno recalcula los edificios cada vez. El
+    estilo del mapa avisa varias veces que está listo: se bajan una sola vez (`bajados`).
+  - `recorte` en la escena (optativo): contorno que dice qué parte de la `zona` lleva edificios; el resto queda con suelo,
+    agua y calles. En Nueva York, Manhattan y la orilla de Brooklyn. Alivia las vistas que miran hacia afuera, no la de
+    entrada. Para medirlo hacen falta edificios también fuera del recorte: `manhattan.json` solo trae los de la isla.
   - Un parque (Central Park): el contorno, los prados (`claros`) y los paseos (`senderos`) van pintados en el suelo, en `areas`,
     desde `nueva-york-parque.json`. Los 5.169 árboles son un modelo sin `planta` (`central-park.glb`, 40 KB): una sola forma
     repetida. Todo lo arma `scripts/modelos/parque.py` y lo comprime `comprimir-arboles.mjs`. La posición de cada árbol es

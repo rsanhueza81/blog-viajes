@@ -54,6 +54,9 @@ export type Escena = {
   rumbo: number;
   // [oeste, sur, este, norte]: hasta dónde se bajan edificios. Más grande = más pesado.
   zona: [number, number, number, number];
+  // Contorno a mano, [lon, lat], de la parte de la zona que lleva edificios (una isla, un centro). El resto queda con su
+  // suelo, agua y calles. Trazarlo por el agua o por una avenida: el edificio que lo toca, queda.
+  recorte?: [number, number][];
   // Vista con que termina la entrada animada.
   entrada: { centro: [number, number]; zoom: number };
   // Parques o plazas que se pintan enteros. Tocarlos abre la ficha de `lugar`.
@@ -115,6 +118,8 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
   // Un bloque pertenece a un lugar si está pegado a alguno de sus puntos.
   const cerca = (l: LugarCiudad) => ['<', ['distance', { type: 'MultiPoint', coordinates: l.edificio!.puntos }], l.edificio!.radio];
   const visible = ['all', ['!=', ['coalesce', ['get', 'hide_3d'], false], true], ...plantas.map((g) => ['>', ['distance', g], 0])];
+  const r = escena.recorte;
+  const dentro = r ? ['==', ['distance', { type: 'Polygon', coordinates: [[...r, r[0]]] }], 0] : true;
   // De lejos (bajo 14) el mapa trae varios puentes unidos en una sola línea, así que ahí no se toca nada.
   const puentes = modelos.map((x, i) => (x.puente ? ['>', ['distance', plantas[i]], 14] : true)).filter((x) => x !== true);
   const enSuelo = puentes.length ? ['any', ['!=', ['get', 'brunnel'], 'bridge'], ['<', ['zoom'], 14], ['all', ...puentes]] : true;
@@ -129,7 +134,7 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
     'source-layer': 'building',
     minzoom: CERCA,
     // Primero lo propio de la capa: descarta casi todo y evita medir de más.
-    filter: ['all', filtro, visible],
+    filter: ['all', filtro, visible, dentro],
     paint: {
       'fill-extrusion-color': color,
       'fill-extrusion-base': piso,
@@ -201,7 +206,7 @@ function estilo(escena: Escena, lugares: LugarCiudad[], e: Estado) {
       via('avenidas', grandes, 9, p.avenida, [0.7, 9], { 'line-opacity': 0.9 }),
       // Los nombres de calles van bajo los edificios, como pintados en el suelo.
       { id: 'nombres', type: 'symbol', source: mapa, 'source-layer': 'transportation_name', minzoom: 14.8, filter: ['all', enSuelo], layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': p.texto, 'text-halo-color': p.bordeTexto, 'text-halo-width': 1.4 } },
-      { id: 'sombra', type: 'fill', source: 'bloques', 'source-layer': 'building', minzoom: 13.4, paint: { 'fill-color': p.sombra, 'fill-opacity': p.sombraOp, 'fill-antialias': false, 'fill-translate-anchor': 'map', 'fill-translate': ['interpolate', ['exponential', 1.7], ['zoom'], 13, ['literal', [1.5 / FINO, -1 / FINO]], 17, ['literal', [16 / FINO, -10 / FINO]]] } },
+      { id: 'sombra', type: 'fill', source: 'bloques', 'source-layer': 'building', minzoom: 13.4, filter: ['all', dentro], paint: { 'fill-color': p.sombra, 'fill-opacity': p.sombraOp, 'fill-antialias': false, 'fill-translate-anchor': 'map', 'fill-translate': ['interpolate', ['exponential', 1.7], ['zoom'], 13, ['literal', [1.5 / FINO, -1 / FINO]], 17, ['literal', [16 / FINO, -10 / FINO]]] } },
       { id: 'brillo', type: 'circle', source: 'puntos', paint: { 'circle-color': p.brillo, 'circle-blur': 1, 'circle-opacity': p.brilloOp, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map', 'circle-radius': ['interpolate', ['exponential', 1.8], ['zoom'], 11, 16, 17, 230] } },
       // Los destacados van antes que el resto, para que se vean a través de los vecinos cuando estos se aclaran.
       ...conEdificio.map((l) => bloques(`b-${l.id}`, cerca(l), l.referencia ? p.referencia : p.lugar)),
@@ -283,12 +288,28 @@ export function crearCiudad(
   // Pantalla completa con la ficha incluida, por eso es el marco y no solo el mapa.
   m.addControl(new maplibregl.FullscreenControl({ container: caja.parentElement! }), 'top-right');
 
+  // El mapa viene en cuadros de casi 2 km: los que no tocan el recorte ni se cargan. Se prueban 100 puntos de cada uno.
+  const enRecorte = ({ x, y }: { x: number; y: number }) => {
+    const r = escena.recorte;
+    if (!r) return true;
+    return Array.from({ length: 100 }, (_, i) => {
+      const lon = ((x + ((i % 10) + 0.5) / 10) / 2 ** 14) * 360 - 180;
+      const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + (Math.floor(i / 10) + 0.5) / 10)) / 2 ** 14))) * 180) / Math.PI;
+      return r.reduce((d, [a, b], j) => {
+        const [c, f] = r[(j + 1) % r.length];
+        return b > lat !== f > lat && lon < a + ((c - a) * (lat - b)) / (f - b) ? !d : d;
+      }, false);
+    }).some(Boolean);
+  };
+
   m.on('style.load', () => {
     ponerModelos().catch((error) => console.error('No se pudo cargar un modelo 3D', error));
     const f = m.getSource('bloques');
     if (!f) return;
+    const enZona = f.hasTile!.bind(f);
     Object.assign(f, {
       tileSize: 512 / FINO,
+      hasTile: (t: Parameters<typeof enZona>[0]) => enZona(t) && enRecorte(t.canonical),
       // Con el mapa inclinado: detalle completo hasta 3,6 veces la distancia al centro; más allá lo tapa la bruma.
       calculateTileZoom: (_zoom: number, plano: number, alto: number, centro: number) => (Math.hypot(plano, alto) < centro * 3.6 ? 14 : 0),
     });
