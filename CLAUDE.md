@@ -107,6 +107,8 @@ bajo el título, van los años del primer al último viaje.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`. Las cuadras que trae son inventadas: antes de mostrarle a
     Roberto un modelo 3D, probarlo con calles y edificios reales (`datos-nueva-york.py` arma los de Manhattan) y revisar que
     no pise calzadas ni vecinos. Partir siempre del contorno oficial del edificio, nunca de una estimación.
+  - Carga del mapa: `python3 scripts/probar-ciudad/carga.py prueba/nueva-york` dice cuánto demora y cuánto pesan los modelos.
+    Medir antes y después de agregar uno o de tocar `ciudad3d.ts`.
   - Validación de los modelos 3D: `node scripts/modelos/validar.mjs <ciudad>` los compara con el contorno, la altura, las
     calles y los vecinos reales, anotados en `scripts/modelos/contornos/<ciudad>.json` (formato en el mismo script). Si uno
     no pasa, no se muestra ni se publica.
