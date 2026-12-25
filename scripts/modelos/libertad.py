@@ -19,12 +19,14 @@ def cbox(m,x0,x1,y0,y1,z0,z1,ks=range(4)):   # caja en la cara -y, repetida en l
     for k in ks: add(m,[rot(p,k) for p in vs],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
 P='granito'
 # ---- Fort Wood: estrella de once puntas, con una punta al frente
-def estrella(R,r,ry=1):
-    return [((R if i%2==0 else r)*math.sin(i*math.pi/11),-(R if i%2==0 else r)*math.cos(i*math.pi/11)) for i in range(22)]
+# las puntas no son parejas: angulo desde el frente y radio de cada vertice (NYC Building Footprints)
+PT=[(0,49.5),(29.5,36.2),(44.3,48),(66,36.7),(80.3,47.2),(94,35.3),(107.5,48),(120.5,38.8),(137,49),(154.5,39.7),(168,50.1),(180,41)]; PT+=[(360-a,r) for a,r in PT[-2:0:-1]]
+def estrella(R,r,ry=1):    # R,r: punta y entrante; aqui solo cuentan como diferencia con R0,r0
+    return [((q+(R-R0 if i%2==0 else r-r0))*math.sin(math.radians(a)),-(q+(R-R0 if i%2==0 else r-r0))*math.cos(math.radians(a))) for i,(a,q) in enumerate(PT)]
 def prisma(m,a,b,z0,z1,tapa=True):
     n=len(a); add(m,[(x,y,z0) for x,y in a]+[(x,y,z1) for x,y in b],[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]+([] if not tapa else [tuple(range(n,2*n))]))
 def abanico(m,a,z): add(m,[(0,0,z)]+[(x,y,z) for x,y in a],[(0,i+1,(i+1)%len(a)+1) for i in range(len(a))])
-R0,r0=47.5,36.5
+R0,r0=49.5,36.5
 prisma('muralla',estrella(R0,r0),estrella(R0-.9,r0-.7),0,6.2,False)
 prisma('cordon',estrella(R0-.5,r0-.4),estrella(R0-.5,r0-.4),6.2,6.7,False)
 prisma('muralla',estrella(R0-.9,r0-.7),estrella(R0-1,r0-.8),6.7,7.5,False)

@@ -100,15 +100,16 @@ export const nuevaYork: Ciudad = {
     zona: [-74.06, 40.68, -73.915, 40.825], // Manhattan y sus orillas
     entrada: { centro: [-73.9805, 40.7565], zoom: 14.25 }, // Midtown, con el parque al fondo
     areas: [{ lugar: 'parque', borde: [[-73.9816, 40.7682], [-73.973, 40.7645], [-73.9494, 40.7969], [-73.9581, 40.8005], [-73.9816, 40.7682]] }],
-    // The Met, modelado en Blender con las fotos de Roberto (alturas y parte de atrás, aproximadas).
-    // El origen es la entrada, frente a la calle 82, a 43 m del eje de la Quinta Avenida.
+    // The Met, modelado en Blender con las fotos de Roberto y con el contorno oficial de la
+    // ciudad (NYC Building Footprints). Alturas y techos, aproximados.
+    // El origen es la entrada, frente a la calle 82, a 39 m del eje de la Quinta Avenida.
     modelos: [
-      { lugar: 'met', archivo: metGlb, punto: [-73.962738, 40.779156], rumbo: 29.1, alto: 26,
-        planta: [[-150, -13], [-102, -13], [-102, 3], [102, 3], [102, -13], [150, -13], [150, 112], [100, 112], [100, 150], [30, 150], [0, 182], [-30, 150], [-100, 150], [-100, 112], [-150, 112]] },
+      { lugar: 'met', archivo: metGlb, punto: [-73.962704, 40.779128], rumbo: 29.1, alto: 26,
+        planta: [[-152.6, -14.6], [-154.5, 32], [-147.8, 32], [-147.8, 94.9], [-154.8, 94.8], [-154.8, 103.4], [-142.9, 103.4], [-142.4, 157.4], [-89.3, 157.4], [-89.3, 135], [-17.3, 134.6], [-20.8, 143.5], [-29.8, 143.5], [-29.8, 153.6], [-6.5, 177.6], [4.7, 177.6], [28.6, 154.5], [28.7, 143.6], [19.1, 143.6], [16.2, 134.6], [87.1, 134.5], [87.7, 158.5], [141, 158.5], [141.1, 102.3], [155.2, 102.3], [155.2, 93.8], [147.8, 93.8], [147.8, 32], [154.5, 32], [152.5, -13.5], [88.4, -13.5], [87.8, -2.2], [32.6, -2.3], [27.4, -6], [-27.4, -6], [-33.7, -2], [-87.8, -2], [-88.1, -14.6]] },
       // La figura parte de un escaneo de una réplica en bronce del siglo XIX, llevado a las medidas del Servicio de
-      // Parques. Pedestal y fuerte, hechos aparte: medidas generales reales, detalles aproximados.
+      // Parques. El fuerte sigue su contorno oficial (NYC Building Footprints). Pedestal y detalles, aproximados.
       { lugar: 'libertad', archivo: libertadGlb, punto: [-74.04453, 40.689235], rumbo: 57.1, alto: 93,
-        planta: [[0.0, -47.5], [10.3, -35.0], [25.7, -40.0], [27.6, -23.9], [43.2, -19.7], [36.1, -5.2], [47.0, 6.8], [33.2, 15.2], [35.9, 31.1], [19.7, 30.7], [13.4, 45.6], [0.0, 36.5], [-13.4, 45.6], [-19.7, 30.7], [-35.9, 31.1], [-33.2, 15.2], [-47.0, 6.8], [-36.1, -5.2], [-43.2, -19.7], [-27.6, -23.9], [-25.7, -40.0], [-10.3, -35.0]],
+        planta: [[0.2, -50], [-18, -32.1], [-33.9, -34.7], [-34, -15.2], [-47, -8], [-35.9, 2.5], [-46.3, 14.5], [-33.9, 20], [-33.8, 36.2], [-17.4, 36.3], [-10.5, 49.5], [0, 41.6], [10.6, 49.5], [17.4, 36.3], [33.8, 36.2], [33.9, 20], [46.3, 14.5], [35.9, 2.5], [47, -8], [34, -15.2], [33.9, -34.6], [18, -32.1]],
         credito: {
           texto: 'Bronze replica Statue of Liberty, de jerryfisher', enlace: 'https://sketchfab.com/models/8200b4562e494d0b8aed7e316303e0b8',
           licencia: 'CC BY 4.0', enlaceLicencia: 'https://creativecommons.org/licenses/by/4.0/deed.es',

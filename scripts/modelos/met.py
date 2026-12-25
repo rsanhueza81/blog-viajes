@@ -163,7 +163,7 @@ def console(x,y,z0,z1):
     for k in range(6):
         t=k/6; box(S,x-.17,x+.17,y-.15-.55*t*t,y,z0+(z1-z0)*t,z0+(z1-z0)*(t+1/6))
 for s in(-1,1):
-    y=3; a,b=(W,LX) if s>0 else(-LX,-W)
+    y=1.2; a,b=(W,LX) if s>0 else(-LX,-W)
     box(S,a,b,y,32,0,22); rustic(a,b,y-.35,.6,FL-.4,y); box(S,a,b,y-.6,y,0,.6); box(S,a,b,y-.65,y,FL-.4,FL+.1); box(S,a,b,y-.35,y,5.2,5.7)
     d=(b-a)/3
     for k in range(3):
@@ -223,7 +223,7 @@ def arcade(a,b,y,n):
     for i in range(n*3+1): lathe('cornisa',a+.3+i*(b-a-.6)/(n*3),y-.8,[(.1,16.6),(.34,16.9),(.28,17.3),(.05,17.7)],8)
     box('techo',a,b,y+1.4,45,16.6,17.2)
 def pavilion(a,b,y,H,n):
-    box(S,a+.02,b-.02,y+1.2,45,0,H-.3); rustic(a,b,y-.35,.6,FL-.5,45); box(S,a-.35,b+.35,y-.6,45,0,.6); box(S,a-.3,b+.3,y-.6,45,FL-.5,FL)
+    box(S,a+.02,b-.02,y+1.2,PD,0,H-.3); rustic(a,b,y-.35,.6,FL-.5,PD); box(S,a-.35,b+.35,y-.6,PD,0,.6); box(S,a-.3,b+.3,y-.6,PD,FL-.5,FL)
     d=(b-a)/n
     for i in range(n):
         x=a+d*(i+.5); r=1.45
@@ -237,7 +237,7 @@ def pavilion(a,b,y,H,n):
             if a+.4<x<b-.4: column(x,y-.55,FL,H-3.6,.52)
     box(S,a,b,y-1.25,y+1.3,H-3.6,H-2.9); box(S,a,b,y-1.2,y+1.3,H-2.9,H-2.1); cornice('cornisa',a,b,y-1.1,H-2.1,1,2.4)
     for sx,q in((a,-1),(b,1)):
-        for z0,z1,p in((H-3.6,H-2.9,.2),(H-2.1,H-1.4,.5),(H-1.4,H-.6,1.2)): box('cornisa' if p>.4 else S,sx+q*p,sx-q*.1,y-1,45,z0,z1)
+        for z0,z1,p in((H-3.6,H-2.9,.2),(H-2.1,H-1.4,.5),(H-1.4,H-.6,1.2)): box('cornisa' if p>.4 else S,sx+q*p,sx-q*.1,y-1,PD,z0,z1)
         ym=y+(3-y)/2+.5; yy=[]   # ventana unica del costado
         n_=16; P=[(ym+1.35*math.cos(math.pi*k/n_),9.8+1.35*math.sin(math.pi*k/n_)) for k in range(n_+1)]
         add('vidrio',[(sx+q*.03,ym-1.35,6),(sx+q*.03,ym+1.35,6)]+[(sx+q*.03,u,v) for u,v in P],[tuple(range(n_+3))])
@@ -247,17 +247,17 @@ def pavilion(a,b,y,H,n):
             add(S,[pt(t0,1.35,.25),pt(t1,1.35,.25),pt(t1,1.85,.25),pt(t0,1.85,.25),pt(t0,1.35,0),pt(t1,1.35,0),pt(t1,1.85,0),pt(t0,1.85,0)],[(0,1,2,3),(3,2,6,7),(0,4,5,1)])
         for g in(7.4,8.8): box('bronce',sx,sx+q*.08,ym-1.35,ym+1.35,g-.04,g+.04)
         box('bronce',sx,sx+q*.08,ym-.04,ym+.04,6,11.1)
-    box(S,a+2.2,b-2.2,y+2,44,H-1,H+3); box('cornisa',a+1.7,b-1.7,y+1.5,44.4,H+3,H+3.5)
-    x0,x1,y0,y1=a+3,b-3,y+3,43; k=9; z=H+3.5; h=4
+    box(S,a+2.2,b-2.2,y+2,PD-1,H-1,H+3); box('cornisa',a+1.7,b-1.7,y+1.5,PD-.6,H+3,H+3.5)
+    x0,x1,y0,y1=a+3,b-3,y+3,PD-2; k=9; z=H+3.5; h=4
     add('vidrio2',[(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z),(x0+k,y0+k,z+h),(x1-k,y0+k,z+h),(x1-k,y1-k,z+h),(x0+k,y1-k,z+h)],[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)])
     for i in range(1,18):
         x=x0+(x1-x0)*i/18; xt=min(max(x,x0+k),x1-k); (LITE or 1) and addm('metal',[(x-.07,y0,z+.05),(x+.07,y0,z+.05),(xt+.07,y0+k,z+h+.05),(xt-.07,y0+k,z+h+.05)],[(0,1,2,3)])
         v=y0+(y1-y0)*i/18; vt=min(max(v,y0+k),y1-k)
         for xa,xb in((x0,x0+k),(x1,x1-k)): (LITE or 1) and addm('metal',[(xa,v-.07,z+.05),(xa,v+.07,z+.05),(xb,vt+.07,z+h+.05),(xb,vt-.07,z+h+.05)],[(0,1,2,3)])
-PY=-13
+PY=-10; PX,PF=90,150.6; PD=31    # pabellon: borde interior, exterior y fondo
 for s in(-1,1):
     f=lambda a,b:(a,b) if s>0 else(-b,-a)
-    arcade(*f(LX,102),3.6,13); pavilion(*f(102,150),PY,20,7)
+    arcade(*f(LX,PX),1.2,10); pavilion(*f(PX,PF),PY,20,9)
 # ---------- cuerpo posterior y vidrios de Roche
 def glassroof(x0,x1,y0,y1,z,h):
     xm=(x0+x1)/2; add('vidrio2',[(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z),(xm,y0,z+h),(xm,y1,z+h)],[(0,1,4),(1,2,5,4),(2,3,5),(3,0,4,5)])
@@ -265,7 +265,7 @@ def glassroof(x0,x1,y0,y1,z,h):
     for i in range(n+1):
         y=y0+(y1-y0)*i/n
         for xa in(x0,x1): (LITE or 1) and addm('metal',[(xa,y-.08,z+.05),(xa,y+.08,z+.05),(xm,y+.08,z+h+.05),(xm,y-.08,z+h+.05)],[(0,1,2,3)])
-box('concreto',-118,118,30,128,0,17); box('techo',-117,117,45,127,17,17.4)
+box('concreto',-118,118,30,133.5,0,17); box('techo',-117,117,45,132.5,17,17.4)
 for sx in(-1,1):
     for k in range(4): 
         x=sx*(30+k*21); glassroof(x-6.5,x+6.5,50,118,17.4,3)
@@ -280,18 +280,18 @@ def slanted(x0,x1,y0,y1,h,s):   # invernadero inclinado hacia afuera (norte s=1 
         y=y0+(y1-y0)*i/n; (LITE or 1) and addm('metal',[(xo+s*.1,y-.09,.6),(xo+s*.1,y+.09,.6),(xi+s*.1,y+.09,h+.1),(xi+s*.1,y-.09,h+.1)],[(0,1,2,3)])
     for k in range(1,9):
         t=k/9; x=xo+(xi-xo)*t+s*.1; z=.5+(h-.5)*t; (LITE or 1) and addm('metal',[(x,y0,z),(x,y1,z),(x-s*.12,y1,z+.14),(x-s*.12,y0,z+.14)],[(0,1,2,3)])
-slanted(100,150,47,112,21,1); slanted(-150,-100,47,112,21,-1)
-# Lehman: piramide de vidrio
-c=(0,152); h=22
-add('concreto',[(c[0]+30*math.cos(a),c[1]+30*math.sin(a),z) for z in(0,7.5) for a in(0,math.pi/2,math.pi,1.5*math.pi)],[(4,5,6,7)]+[(i,(i+1)%4,(i+1)%4+4,i+4) for i in range(4)])
-ap=Vector((c[0],c[1],7.5+13)); B=[Vector((c[0]+18*x,c[1]+18*y,7.6)) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]
+slanted(96.8,146.8,32.6,92,21,1); slanted(-146.8,-96.8,32.6,92,21,-1)
+# Lehman: piramide de vidrio sobre una base en punta
+c=(-.6,152); PL=[(-15.9,133),(15.1,133),(15.1,140),(18.6,144.6),(27.6,144.6),(27.6,154),(4.6,176.6),(-5.9,176.6),(-28.9,153.2),(-28.9,144.6),(-20.4,144.6),(-15.9,140)]; n=len(PL)
+add('concreto',[(x,y,z) for z in(0,7.5) for x,y in PL],[tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)])
+ap=Vector((c[0],c[1],7.5+10)); B=[Vector((c[0]+13*x,c[1]+13*y,7.6)) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]
 for i in range(4):
     p,q=B[i],B[(i+1)%4]; add('vidrio2',[tuple(p),tuple(q),tuple(ap)],[(0,1,2)])
     for k in range(13):
         u=p.lerp(q,k/12); e=(q-p).normalized()*.09; up=Vector((0,0,.1)); t=u.lerp(ap,1); (LITE or 1) and addm('metal',[tuple(u-e+up),tuple(u+e+up),tuple(t+up)],[(0,1,2)])
-box('concreto',30,100,112,150,0,15); glassroof(40,90,116,146,15,6)     # patio del Ala Americana
-box('concreto',-100,-30,112,150,0,17); box('deck',-92,-45,116,146,17,17.3)  # terraza
-for x in range(-92,-44,6): box('seto',x,x+5,116,117.2,17.3,18.6)
+box('concreto',88.1,140.1,92,157.6,0,15); glassroof(97,131,104,150,15,6)     # patio del Ala Americana
+box('concreto',-141.9,-90.4,92,156.4,0,17); box('deck',-134,-98,112,150,17,17.3)  # terraza
+for x in range(-134,-100,6): box('seto',x,x+5,112,113.2,17.3,18.6)
 # ---------- escalinata y plaza
 N=28
 for k in range(N):
@@ -307,7 +307,7 @@ box('vereda',-400,400,-34,-31,-.15,0); box('asfalto',-400,400,-52,-34,-.4,-.15);
 for x in range(-390,390,9):
     for y in(-40,-46): box('blanco',x,x+3.2,y-.07,y+.07,-.15,-.14)
 for s in(-1,1):
-    x0,x1=sorted((s*31,s*55)); y0,y1=-28,-9
+    x0,x1=sorted((s*31,s*55)); y0,y1=-27,-9
     box('granito_o',x0,x1,y0,y1,0,.62); box('agua',x0+.7,x1-.7,y0+.7,y1-.7,.62,.66)
     cx,cy=(x0+x1)/2,(y0+y1)/2
     for i in range(48):

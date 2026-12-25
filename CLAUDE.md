@@ -91,8 +91,8 @@ bajo el título, van los años del primer al último viaje.
   - Monumentos en 3D hechos en Blender (`modelos` en la escena de la ciudad): archivo `.glb` en `src/assets/modelos/`,
     en metros y solo con formas; los colores de noche y de día salen de `src/lib/modelos3d.ts` según el nombre de cada
     pieza. Se bajan después del mapa y esconden los bloques de su `planta`; si fallan, quedan los bloques de siempre.
-    `mira` en el lugar es el giro para que se vea la fachada. El primero es The Met (129 KB): alturas, techos y parte de
-    atrás son aproximados. Se arma con `scripts/modelos/met.py` (Blender como módulo de Python). Meta: menos de 300 KB.
+    `mira` en el lugar es el giro para que se vea la fachada. El primero es The Met (127 KB): alturas y techos son
+    aproximados. Se arma con `scripts/modelos/met.py` (Blender como módulo de Python). Meta: menos de 300 KB.
     La Estatua de la Libertad (102 KB) parte de un escaneo de una réplica con licencia CC BY 4.0: el `credito` del modelo
     se muestra bajo las distancias y no se puede sacar. Pedestal y fuerte se hicieron aparte (`scripts/modelos/libertad.py`).
     El Empire State (26 KB) y el Top of the Rock (35 KB) salen de `scripts/modelos/torres.py`, con el contorno y la altura
@@ -101,7 +101,8 @@ bajo el título, van los años del primer al último viaje.
     abiertos de la ciudad (`edificios.py`). El MoMA se mira desde el jardín, porque desde la calle lo tapa el Rockefeller.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`. Las cuadras que trae son inventadas: antes de mostrarle a
     Roberto un modelo 3D, probarlo con calles y edificios reales (`datos-nueva-york.py` arma los de Manhattan) y revisar que
-    no pise calzadas ni vecinos.
+    no pise calzadas ni vecinos. Los seis modelos de Nueva York cubren cerca del 98% o más de su contorno oficial (NYC
+    Building Footprints u OpenStreetMap): partir siempre de ese contorno, no de una estimación.
   - La portada de cada ciudad es siempre una captura de su propio mapa, de noche, sin puntos ni botones, y en la misma
     proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.
   - Hoy vive en `src/pages/prueba/` (portada `ciudades.astro`, mapa `[ciudad]/index.astro` y un rincón de ejemplo
