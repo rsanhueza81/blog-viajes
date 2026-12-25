@@ -1,0 +1,52 @@
+---
+// PRUEBA: cómo se enlazaría el rincón de Nueva York con el mapa 3D, en los dos sentidos.
+// No es el rincón: los párrafos marcan dónde va el texto de Roberto.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import { url } from '../../../lib/datos';
+import { recorrido, RUTA_MAPA } from '../../../lib/ciudades/nueva-york';
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../../content/rincones/*/*/*.jpg', { eager: true });
+const foto = (ruta: string) => archivos[Object.keys(archivos).find((r) => r.endsWith(ruta))!].default;
+const mapa = url(RUTA_MAPA);
+---
+
+<Base tema="arena" oculta titulo="Nueva York, relato (prueba)" descripcion="Prueba de enlaces entre el relato y el mapa.">
+  <div class="contenedor">
+    <p class="aviso">Ejemplo de enlaces. Aquí iría tu rincón de Nueva York; las fotos son de otros viajes.</p>
+    <h1 class="ancho">Nueva York</h1>
+    <a class="invita" href={`${mapa}#recorrer`}>
+      <span><strong>Recorre la ciudad en el mapa</strong><small>El mismo orden de este relato, en 3D</small></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
+    {recorrido.map((l) => (
+      <section id={l.id} class="lugar">
+        <h2 class="semiancho">{l.nombre}</h2>
+        <Image src={foto(l.fotos![0])} alt="Foto de ejemplo" widths={[480, 900]} sizes="(max-width: 48rem) 100vw, 46rem" loading="lazy" />
+        <div class="prosa">
+          <p>
+            [Aquí va lo que cuentas de este lugar.] Si en el texto nombras otro sitio del recorrido, como{' '}
+            <a href={`${mapa}#${recorrido[(recorrido.indexOf(l) + 1) % recorrido.length].id}`}>{recorrido[(recorrido.indexOf(l) + 1) % recorrido.length].nombre}</a>,
+            el enlace abre el mapa justo ahí.
+          </p>
+        </div>
+        <a class="ver" href={`${mapa}#${l.id}`}>Ver {l.nombre} en el mapa</a>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .aviso { margin: 0 0 0.5rem; font-size: 0.9375rem; color: var(--texto-suave); }
+  h1 { font-size: clamp(2.5rem, 8vw, 5rem); }
+  .invita { margin: 1.75rem 0 0; max-width: var(--ancho-texto); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; color: #f1ede6; background: #2a3642; border-radius: 6px; text-decoration: none; line-height: 1.35; }
+  .invita strong { display: block; font-size: 1.125rem; }
+  .invita small { font-size: 0.9375rem; color: #c3cad1; }
+  .invita svg { flex: none; width: 28px; height: 28px; color: #f0b560; }
+  .lugar { margin-top: 3.5rem; max-width: var(--ancho-texto); scroll-margin-top: 1rem; }
+  .lugar h2 { font-size: 1.75rem; margin-bottom: 1rem; }
+  .lugar img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .lugar .prosa { margin-top: 1rem; }
+  .ver { display: inline-block; margin-top: 0.75rem; padding-block: 0.375rem; font-weight: 600; font-size: 1rem; color: var(--acento); text-underline-offset: 4px; }
+</style>

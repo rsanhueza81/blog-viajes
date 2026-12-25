@@ -78,10 +78,11 @@ const versionIcono = '2';
     <a class="saltar" href="#contenido">Ir al contenido</a>
     <header class="contenedor cabecera">
       <a class="marca ancho" href={url()}><img class="marca__logo" src={logoCabecera} width="99" height="60" alt="" />{SITIO.titulo}</a>
-      <nav aria-label="Principal">
+      <nav aria-label="Principal" class:list={{ 'nav--cinco': oculta }}>
         <a href={url()} aria-current={enInicio ? 'page' : undefined}>Rincones</a>
         <a href={url('viajes')} aria-current={enViajes ? 'page' : undefined}>Viajes</a>
         <a href={url('museos')} aria-current={enMuseos ? 'page' : undefined}>Museos</a>
+        {oculta && <a href={url('prueba/ciudades')} aria-current={ruta.startsWith(url('prueba')) ? 'page' : undefined}>Ciudades</a>}
         <a href={url('sobre-mi')} aria-current={enSobreMi ? 'page' : undefined}>Sobre mí</a>
       </nav>
     </header>
@@ -132,6 +133,15 @@ const versionIcono = '2';
     gap: clamp(1.1rem, 5.5vw, 1.75rem);
     font-size: 0.9375rem;
     font-weight: 500;
+  }
+  /* Prueba de cómo queda el menú con la sección Ciudades */
+  @media (max-width: 30rem) {
+    .nav--cinco {
+      gap: 0;
+      width: 100%;
+      justify-content: space-between;
+      font-size: 0.875rem;
+    }
   }
   nav a {
     text-decoration: none;
