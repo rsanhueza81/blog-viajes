@@ -97,7 +97,11 @@ bajo el título, van los años del primer al último viaje.
     se muestra bajo las distancias y no se puede sacar. Pedestal y fuerte se hicieron aparte (`scripts/modelos/libertad.py`).
     El Empire State (26 KB) y el Top of the Rock (35 KB) salen de `scripts/modelos/torres.py`, con el contorno y la altura
     de cada retranqueo según OpenStreetMap. Van como `referencia` (sin fotos ni recorrido) hasta que Roberto diga si subió.
-  - Para probar sin el mapa real: `scripts/probar-ciudad/`.
+    El MoMA (27 KB) y Chelsea Market (74 KB) salen de `scripts/modelos/barrio.py`, con contornos y alturas de los datos
+    abiertos de la ciudad (`edificios.py`). El MoMA se mira desde el jardín, porque desde la calle lo tapa el Rockefeller.
+  - Para probar sin el mapa real: `scripts/probar-ciudad/`. Las cuadras que trae son inventadas: antes de mostrarle a
+    Roberto un modelo 3D, probarlo con calles y edificios reales (`datos-nueva-york.py` arma los de Manhattan) y revisar que
+    no pise calzadas ni vecinos.
   - La portada de cada ciudad es siempre una captura de su propio mapa, de noche, sin puntos ni botones, y en la misma
     proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.
   - Hoy vive en `src/pages/prueba/` (portada `ciudades.astro`, mapa `[ciudad]/index.astro` y un rincón de ejemplo

@@ -1,7 +1,10 @@
 // Mapa simulado, para probar una ciudad cuando no se puede descargar el real (sesiones de Claude).
 // Entrega una ciudad cuadriculada inventada, en el mismo formato de OpenFreeMap. Como en el real, en el
 // nivel 13 los edificios vienen fundidos y sin altura.
-// Uso: node scripts/probar-ciudad/teselas.mjs <lat> <lon> <rumbo>   (escucha en el puerto 4555)
+// Uso: node scripts/probar-ciudad/teselas.mjs <lat> <lon> <rumbo> [datos.json]   (escucha en el puerto 4555)
+// OJO: las cuadras inventadas no calzan con las reales, asi que un modelo 3D puede verse cruzando una calle.
+// Con [datos.json] usa calles y edificios de verdad: { edificios: [[alto, poligonos]], calles: [[clase, nombre, linea]] }.
+import fs from 'node:fs';
 import http from 'node:http';
 import { GeoJSONVT } from '@maplibre/geojson-vt';
 import { fromGeojsonVt } from '@maplibre/vt-pbf';
@@ -30,6 +33,14 @@ for (let j = -90; j < 90; j++)
 const linea = (a, b, clase, name) => calles.push({ type: 'Feature', properties: { class: clase, name }, geometry: { type: 'LineString', coordinates: [a, b] } });
 for (let i = -12; i <= 12; i++) linea(punto(i * 270 - 32, -7200), punto(i * 270 - 32, 7200), 'primary', `Avenida ${i}`);
 for (let j = -90; j <= 90; j++) linea(punto(-3300, j * 80 - 38), punto(3300, j * 80 - 38), j % 9 ? 'minor' : 'secondary', `Calle ${j}`);
+
+const datos = process.argv[5] && JSON.parse(fs.readFileSync(process.argv[5], 'utf8'));
+if (datos) {
+  edificios.length = calles.length = 0;
+  for (const [alto, coordinates] of datos.edificios)
+    edificios.push({ type: 'Feature', properties: { render_height: alto, render_min_height: 0 }, geometry: { type: 'MultiPolygon', coordinates } });
+  for (const [clase, name, coordinates] of datos.calles) calles.push({ type: 'Feature', properties: { class: clase, name }, geometry: { type: 'LineString', coordinates } });
+}
 
 const capa = (features) => new GeoJSONVT({ type: 'FeatureCollection', features }, { maxZoom: 14 });
 const capas = { building: capa(edificios), transportation: capa(calles) };

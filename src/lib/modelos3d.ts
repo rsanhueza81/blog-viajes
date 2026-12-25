@@ -37,6 +37,27 @@ const COLORES: Record<string, Record<Modo, Color>> = {
   faro: { noche: { color: '#fff0cc', luz: true }, dia: { color: '#a9c4d0' } },
   antena: { noche: { color: '#c9d2dc', foco: 0.25 }, dia: { color: '#9aa1a8' } },
   baranda: { noche: { color: '#86a9ba' }, dia: { color: '#a5c3cf' } },
+  // MoMA: granito negro, vidrio, aluminio y el mármol blanco de 1939.
+  granito: { noche: { color: '#565f69', foco: 0.12 }, dia: { color: '#4b5056' } },
+  vidrio_c: { noche: { color: '#ffe2ab', luz: true }, dia: { color: '#a9c6cf' } },
+  vidrio_g: { noche: { color: '#7d765f', luz: true }, dia: { color: '#6d7c86' } },
+  vidrio_b: { noche: { color: '#fff0d2', luz: true }, dia: { color: '#dfe8e8' } },
+  marmol: { noche: { color: '#f4ead8', foco: 0.3 }, dia: { color: '#fbf8f2' } },
+  torre: { noche: { color: '#66727f', foco: 0.1 }, dia: { color: '#8c98a2' } },
+  losa: { noche: { color: '#59636e' }, dia: { color: '#c3bfb6' } },
+  aluminio: { noche: { color: '#c3ccd4', foco: 0.2 }, dia: { color: '#d5d9dc' } },
+  jardin: { noche: { color: '#c4b38f', foco: 0.2 }, dia: { color: '#e2ded5' } },
+  hoja: { noche: { color: '#5f9a5c', foco: 0.2 }, dia: { color: '#7fa35c' } },
+  // Chelsea Market: ladrillos de varios tonos, según la época de cada edificio.
+  ladrillo: { noche: { color: '#c0694a', foco: 0.26 }, dia: { color: '#b9694e' } },
+  ladrillo2: { noche: { color: '#d68a55', foco: 0.26 }, dia: { color: '#cf8f62' } },
+  ladrillo3: { noche: { color: '#a55a45', foco: 0.26 }, dia: { color: '#a05c48' } },
+  ladrillo4: { noche: { color: '#c87e59', foco: 0.26 }, dia: { color: '#c18264' } },
+  remate: { noche: { color: '#d3ad85', foco: 0.12 }, dia: { color: '#d9bfa3' } },
+  acero_o: { noche: { color: '#4c5661' }, dia: { color: '#565c61' } },
+  claraboya: { noche: { color: '#ffdc98', luz: true }, dia: { color: '#a9c6cf' } },
+  cobre2: { noche: { color: '#7fb8a4', foco: 0.2 }, dia: { color: '#86b3a2' } },
+  madera: { noche: { color: '#a5794f', foco: 0.1 }, dia: { color: '#a47c57' } },
   junta: { noche: { color: '#8a6e4b' }, dia: { color: '#b3a68f' } },
 };
 const SUAVES = new Set(['cobre', 'oro']);

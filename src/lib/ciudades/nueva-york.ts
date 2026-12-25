@@ -13,6 +13,8 @@ import { bloque, contorno, haz, COLORES, type Punto } from './figuras';
 import rutas from './nueva-york-rutas.json';
 import metGlb from '../../assets/modelos/met.glb?url';
 import libertadGlb from '../../assets/modelos/libertad.glb?url';
+import momaGlb from '../../assets/modelos/moma.glb?url';
+import chelseaGlb from '../../assets/modelos/chelsea-market.glb?url';
 import empireGlb from '../../assets/modelos/empire-state.glb?url';
 import rockefellerGlb from '../../assets/modelos/rockefeller.glb?url';
 
@@ -30,11 +32,11 @@ const lugares: Lugar[] = [
     edificio: { puntos: [[-73.9633, 40.77945], [-73.9638, 40.7788], [-73.9628, 40.7801]], radio: 25 },
     frase: 'Se fundó en 1870. El edificio está dentro de Central Park, al borde de la Quinta Avenida.',
     fotos: ejemplos(`${esp}/13-alhambra-leones.jpg`, `${esp}/15-alhambra-cupula.jpg`) },
-  { id: 'moma', nombre: 'MoMA', tipo: 'Museo', lat: 40.7614, lon: -73.9776, zoom: 16, alto: 60,
+  { id: 'moma', nombre: 'MoMA', tipo: 'Museo', lat: 40.7614, lon: -73.9776, zoom: 16.2, alto: 88, mira: 222,
     edificio: { puntos: [[-73.9776, 40.7614]], radio: 4 },
     frase: 'El museo de arte moderno abrió en 1929. En su colección está La noche estrellada, de Van Gogh.',
     fotos: ejemplos(`${sky}/08-dunvegan-biblioteca.jpg`, `${esp}/14-alhambra-techo-reyes.jpg`) },
-  { id: 'chelsea', nombre: 'Chelsea Market', tipo: 'Mercado', lat: 40.7424, lon: -74.006, zoom: 16, alto: 45,
+  { id: 'chelsea', nombre: 'Chelsea Market', tipo: 'Mercado', lat: 40.7424, lon: -74.006, zoom: 16.1, alto: 52, mira: 66,
     edificio: { puntos: [[-74.006, 40.7424], [-74.0054, 40.74214], [-74.0067, 40.7427]], radio: 3 },
     frase: 'Un mercado de comida en la antigua fábrica de Nabisco, donde se inventó la galleta Oreo en 1912.',
     fotos: ejemplos(`${nz}/13-fergburger.jpg`, `${nz}/15-pub-cordero.jpg`, `${nz}/14-skyline-torta.jpg`) },
@@ -116,6 +118,11 @@ export const nuevaYork: Ciudad = {
         planta: [[-28.3, -63.5], [28.8, -63.5], [28.8, 63.5], [-28.3, 63.5]] },
       { lugar: 'rockefeller', archivo: rockefellerGlb, punto: [-73.97965, 40.759163], rumbo: 29.4, alto: 262,
         planta: [[-27.4, 60.0], [-27.6, -78.7], [-15.1, -78.4], [-15.1, -80.2], [-8.6, -80.3], [8.2, -80.2], [14.8, -80.1], [14.8, -78.3], [27.6, -78.2], [27.6, 59.3], [22.5, 59.4], [20.9, 59.4], [20.8, 80.3], [-18.4, 80.0], [-23.1, 80.0], [-23.0, 60.2]] },
+      // Contornos y alturas: datos abiertos de la ciudad (NYC Building Footprints). Fachadas y divisiones, aproximadas.
+      { lugar: 'moma', archivo: momaGlb, punto: [-73.977053, 40.761345], rumbo: 119, alto: 182,
+        planta: [[-85.3, -28.8], [43.5, -28.8], [43.5, 2.2], [85.7, 2.2], [85.7, 28.8], [-85.3, 28.8]] },
+      { lugar: 'chelsea', archivo: chelseaGlb, punto: [-74.006054, 40.742563], rumbo: 29, alto: 40,
+        planta: [[-30, -120.2], [30, -120.2], [30, 120.2], [-30, 120.2]] },
     ],
     figuras: [
       { lugar: 'libertad', opacidad: 1, bloques: estatua },
