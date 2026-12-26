@@ -15,6 +15,7 @@
 //             las piletas son planas y solo el pabellón es un bloque).
 //     apoyos: solo para puentes, cajas de lo que toca el suelo (torres, anclajes, accesos). La calzada y los vecinos se
 //             revisan ahí, porque el resto pasa por encima. En un puente la planta es una franja y no tiene que cubrirlo.
+//     plantas: piezas del modelo que son vegetación y no se miden (los arbustos del High Line).
 //     arboles: true en un parque. Se revisa árbol por árbol: dentro del `contorno`, y fuera de todo lo `despejado`
 //             ({ nombre: anillos }) y de los `paseos` ([[ancho, línea], ...]) y calles.
 import fs from 'node:fs';
@@ -32,13 +33,13 @@ const PASO = 0.5; // metros por celda
 
 globalThis.self ??= globalThis;
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-async function triangulos(archivo) {
+async function triangulos(archivo, plantas = []) {
   const b = leer(archivo);
   const { scene } = await cargador.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '');
   const salida = [];
   scene.updateMatrixWorld(true);
   scene.traverse((o) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || plantas.includes(o.name)) return;
     const p = o.geometry.attributes.position;
     const v = Array.from({ length: p.count }, (_, i) => o.localToWorld(o.position.clone().fromBufferAttribute(p, i)));
     const n = o.geometry.index?.count ?? p.count;
@@ -47,10 +48,10 @@ async function triangulos(archivo) {
   return salida;
 }
 
-// De lon, lat a los metros del modelo: x según el rumbo, y hacia el fondo.
+// De lon, lat a los metros del modelo: x según el rumbo, y hacia el fondo. En una esfera, como los mide el mapa: en algo de
+// 2 km, medir con la forma real de la Tierra corre las puntas 3 m.
 function marco([lon, lat], rumbo) {
-  const a = (lat * Math.PI) / 180, r = (rumbo * Math.PI) / 180;
-  const kx = 111412.84 * Math.cos(a) - 93.5 * Math.cos(3 * a), ky = 111132.92 - 559.82 * Math.cos(2 * a) + 1.175 * Math.cos(4 * a);
+  const r = (rumbo * Math.PI) / 180, ky = 111319.49, kx = ky * Math.cos((lat * Math.PI) / 180);
   return ([x, y]) => { const e = (x - lon) * kx, n = (y - lat) * ky; return [e * Math.sin(r) + n * Math.cos(r), -e * Math.cos(r) + n * Math.sin(r)]; };
 }
 
@@ -109,7 +110,7 @@ for (const [, lugar, variable, lon, lat, rumbo, , planta] of modelos) {
   const oficial = datos.modelos[lugar];
   if (!oficial?.contorno?.length) { console.log(`\n${lugar}: MALO, sin contorno oficial en contornos/${ciudad}.json`); malos++; continue; }
   const archivo = glb(variable);
-  const T = await triangulos(`src/assets/modelos/${archivo}`);
+  const T = await triangulos(`src/assets/modelos/${archivo}`, oficial.plantas);
   const f = marco([+lon, +lat], +rumbo);
   LADO = Math.max(1200, ...oficial.contorno.flat().map(f).flat().map((v) => 4 * (Math.ceil(Math.abs(v)) + 20)));
   const modelo = vacia(), real = vacia(), vecinos = vacia(), calzada = vacia(), extra = vacia(), encima = vacia(), apoyo = vacia(), cubierta = vacia(), viejo = vacia(), alturas = new Float32Array(LADO * LADO);

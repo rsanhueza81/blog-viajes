@@ -149,11 +149,7 @@ else:
     for s in(-1,1): 
         x=s*W; box('remate',x-.5,x+.5,a0-.2,a1+.2,25.9,26.6); box('hueco_o',s*(W-9)-.1,s*(W-9)+.1,a0,a1,7.6,16.2)
         for z in(18.4,22.4): box('ventana' if LITE else 'vidrio',x-.08,x+.08,a0+1,a1-1,z,z+2.4)
-        # tramo del High Line que asoma por las calles 15 y 16
-        x0,x1=sorted((s*(W-9),s*(W+18))); box('acero_o',x0,x1,a0+.8,a1-.8,6.6,8.2); 
-        for y in(a0+.8,a1-1.1): box('acero_o',x0,x1,y,y+.3,8.2,9.4)
-        box('hoja',x0,x1,a0+1.4,a0+3.4,8.2,9.2); box('hoja',x0,x1,a1-3.6,a1-1.4,8.2,9.0); box('paseo',x0,x1,a0+3.6,a1-3.8,8.2,8.3)
-        for y in(a0+1.6,a1-2.2): xx=s*(W+15); box('acero_o',xx-.4,xx+.4,y,y+.6,0,6.6)
+        # el High Line que pasa por el tunel es otro modelo (highline.py)
     # puente de aluminio sobre la Decima Avenida, hacia el 85 Tenth Avenue
     y1=F+30.5
     for z in(12.4,16.4): box('aluminio',-3.4,3.4,F-.2,y1,z,z+3.9); [box('ventana' if LITE else 'vidrio',x-.05,x+.05,F+1,y1-1,z+1.1,z+2.9) for x in(-3.42,3.42)]

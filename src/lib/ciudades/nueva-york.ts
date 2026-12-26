@@ -20,6 +20,8 @@ import empireGlb from '../../assets/modelos/empire-state.glb?url';
 import rockefellerGlb from '../../assets/modelos/rockefeller.glb?url';
 import puenteGlb from '../../assets/modelos/puente-brooklyn.glb?url';
 import parqueGlb from '../../assets/modelos/central-park.glb?url';
+import barclaysGlb from '../../assets/modelos/barclays.glb?url';
+import highlineGlb from '../../assets/modelos/highline.glb?url';
 import memorialGlb from '../../assets/modelos/memorial.glb?url';
 
 const sky = 'inglaterra-y-escocia/isla-de-skye';
@@ -61,7 +63,9 @@ const lugares: Lugar[] = [
     frase: 'Es el mirador del 30 Rockefeller Plaza, terminado en 1933. Las terrazas están en los pisos 67, 69 y 70, y miran hacia Central Park y el Empire State.' },
   { id: 'brooklyn', nombre: 'Puente de Brooklyn', tipo: 'Puente', lat: 40.705692, lon: -73.996346, zoom: 14.8, alto: 95, referencia: true, mira: 20,
     frase: 'Se inauguró en 1883 y fue el puente colgante más largo del mundo. Entre sus dos torres hay 486 metros.' },
-  { id: 'barclays', nombre: 'Barclays Center', tipo: 'Estadio', lat: 40.68266, lon: -73.97523, zoom: 15.9, alto: 62, referencia: true, mira: 130,
+  { id: 'highline', nombre: 'High Line', tipo: 'Parque', lat: 40.745315, lon: -74.006585, zoom: 16.3, alto: 30, referencia: true, mira: 209,
+    frase: 'Un parque de 2,3 kilómetros sobre un viaducto de trenes de 1934, a unos nueve metros de la calle. Abrió en 2009 y pasa por dentro de Chelsea Market.' },
+  { id: 'barclays', nombre: 'Barclays Center', tipo: 'Estadio', lat: 40.68266, lon: -73.97523, zoom: 16.5, alto: 78, referencia: true, mira: 130,
     edificio: { puntos: [[-73.97523, 40.68266]], radio: 4 },
     frase: 'Es el estadio de los Brooklyn Nets, de la NBA. Abrió en 2012, en el cruce de las avenidas Atlantic y Flatbush.' },
   { id: 'chrysler', nombre: 'Chrysler', tipo: 'Para ubicarse', lat: 40.75162, lon: -73.9755, zoom: 15.2, alto: 325, referencia: true,
@@ -143,6 +147,15 @@ export const nuevaYork: Ciudad = {
         planta: [[-85.3, -28.8], [43.5, -28.8], [43.5, 2.2], [85.7, 2.2], [85.7, 28.8], [-85.3, 28.8]] },
       { lugar: 'chelsea', archivo: chelseaGlb, punto: [-74.006054, 40.742563], rumbo: 29, alto: 40,
         planta: [[-30, -120.2], [30, -120.2], [30, 120.2], [-30, 120.2]] },
+      // Origen en la entrada, frente a Atlantic con Flatbush. Contorno y altura: NYC Building Footprints; marquesina: OpenStreetMap.
+      { lugar: 'barclays', archivo: barclaysGlb, punto: [-73.97606, 40.68302], rumbo: 220, alto: 42,
+        planta: [[-44.8, 142.8], [-40.0, 145.9], [-47.5, 162.5], [-31.7, 169.7], [-23.5, 151.2], [-13.2, 153.3], [25.7, 171.5], [42.7, 135.0], [35.1, 131.4], [60.8, 76.3], [26.6, -5.0], [12.1, -0.1], [-5.2, 1.1], [-20.5, 0.6], [-33.9, -3.0], [-35.1, -0.6], [-39.2, -2.6], [-86.3, 98.8], [-84.5, 99.5], [-81.3, 108.4], [-72.9, 120.2]],
+        toque: { borde: [[14, -34], [-24, -29], [-33, -22], [-89, 100], [-86, 102], [-83, 110], [-74, 123], [-61, 135], [-43, 147], [-50, 164], [-29, 173], [-21, 156], [-13, 156], [27, 175], [34, 161], [44, 166], [50, 154], [39, 149], [46, 134], [39, 131], [64, 77], [23, -28]], alto: 42 } },
+      // Origen en el cruce con la calle 23. Eje completo: calles oficiales de la ciudad; borde hasta la calle 30: NYC Parks.
+      // La planta es un pedacito sobre la calle 22, donde no hay nada que esconder: el parque pasa por encima y por dentro de edificios.
+      { lugar: 'highline', archivo: highlineGlb, punto: [-74.00474, 40.74793], rumbo: 29, alto: 15,
+        planta: [[-87, -2], [-81, -2], [-81, 2], [-87, 2]],
+        toque: { borde: [[644, -152], [644, -170], [571, -169], [562, -160], [547, -54], [564, -16], [565, 52], [528, 14], [480, -7], [-237, -11], [-411, -20], [-514, -87], [-661, -87], [-972, -210], [-980, -193], [-665, -69], [-519, -69], [-439, -13], [-414, -2], [-238, 7], [242, 7], [494, 16], [538, 46], [566, 90], [566, 379], [585, 435], [620, 469], [656, 482], [753, 485], [797, 480], [824, 465], [851, 437], [869, 373], [851, 372], [843, 413], [820, 445], [792, 462], [761, 466], [671, 466], [637, 458], [605, 432], [586, 395], [582, -18], [566, -63], [577, -71], [580, -151]], alto: 12 } },
       // Origen en la torre de Manhattan. Eje, torres y vanos: calles oficiales de la ciudad, carta náutica de NOAA y medidas
       // publicadas. La planta es una franja angosta por el eje: basta para esconder lo que quede debajo.
       { lugar: 'brooklyn', archivo: puenteGlb, punto: [-73.998336, 40.707273], rumbo: 136.24, alto: 85,

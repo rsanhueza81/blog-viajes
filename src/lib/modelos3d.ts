@@ -73,6 +73,28 @@ const COLORES: Record<string, Record<Modo, Color>> = {
   arbol1: { noche: { color: '#4f8a5f', foco: 0.12 }, dia: { color: '#6f9a55' } },
   arbol2: { noche: { color: '#5f9a68', foco: 0.12 }, dia: { color: '#83aa60' } },
   arbol3: { noche: { color: '#437a59', foco: 0.12 }, dia: { color: '#5f8b50' } },
+  // Barclays Center: láminas de acero oxidado en tres tonos, vidrio encendido y techo de plantas con sus costillas.
+  oxido: { noche: { color: '#a2583b', foco: 0.2 }, dia: { color: '#8b5340' } },
+  oxido2: { noche: { color: '#b56845', foco: 0.22 }, dia: { color: '#9b614a' } },
+  oxido3: { noche: { color: '#86462f', foco: 0.18 }, dia: { color: '#744233' } },
+  vidrio_ba: { noche: { color: '#ffd593', luz: true }, dia: { color: '#8fa9b3' } },
+  montante: { noche: { color: '#5b4630' }, dia: { color: '#5d666b' } },
+  cielo: { noche: { color: '#7a4a30', foco: 0.2 }, dia: { color: '#8a5a41' } },
+  pantalla: { noche: { color: '#d5ecff', luz: true }, dia: { color: '#dfeaf0' } },
+  sedum: { noche: { color: '#5b8450', foco: 0.16 }, dia: { color: '#87a04e' } },
+  sedum2: { noche: { color: '#6d9154', foco: 0.16 }, dia: { color: '#98aa5a' } },
+  costilla: { noche: { color: '#2d4a35' }, dia: { color: '#5e7844' } },
+  // High Line: el viaducto oscuro, el paseo iluminado y las plantas.
+  viga: { noche: { color: '#5a6874', foco: 0.12 }, dia: { color: '#5d666b' } },
+  lecho: { noche: { color: '#4f7a4e', foco: 0.2 }, dia: { color: '#93a566' } },
+  paseo_h: { noche: { color: '#ffdfa6', luz: true }, dia: { color: '#e6dfd0' } },
+  pasto_h: { noche: { color: '#6fb562', foco: 0.25 }, dia: { color: '#86b25a' } },
+  riel: { noche: { color: '#c59a6a', foco: 0.2 }, dia: { color: '#7a5640' } },
+  tablon: { noche: { color: '#d09a5e', foco: 0.25 }, dia: { color: '#b07c4c' } },
+  hoja_a: { noche: { color: '#5fa267', foco: 0.18 }, dia: { color: '#6f9a4e' } },
+  hoja_b: { noche: { color: '#77b06a', foco: 0.18 }, dia: { color: '#88a955' } },
+  mata_a: { noche: { color: '#8fa860', foco: 0.18 }, dia: { color: '#a8ab62' } },
+  mata_b: { noche: { color: '#b0a468', foco: 0.18 }, dia: { color: '#c3ad72' } },
   // Memorial del 11 de septiembre: agua que cae, bronce con los nombres y los robles de la plaza.
   plaza: { noche: { color: '#5b646d' }, dia: { color: '#cfc9bd' } },
   bronce_m: { noche: { color: '#8a6540', foco: 0.2 }, dia: { color: '#6d543b' } },
@@ -91,7 +113,7 @@ const COLORES: Record<string, Record<Modo, Color>> = {
 };
 const SUAVES = new Set(['cobre', 'oro']);
 // Piezas finas y repetidas: de lejos parpadean, así que aparecen de a poco al acercarse.
-const FINAS = new Set(['ventana', 'encendida', 'baranda', 'reja', 'tirante', 'perla']);
+const FINAS = new Set(['ventana', 'encendida', 'baranda', 'reja', 'tirante', 'perla', 'riel', 'montante', 'costilla']);
 const finura = (zoom: number) => Math.min(1, Math.max(0, (zoom - 13.5) / 0.9));
 // Un solo dibujante para todos los modelos del mapa: cada uno ocupa memoria del celular.
 const pintores = new WeakMap<object, THREE.WebGLRenderer>();
