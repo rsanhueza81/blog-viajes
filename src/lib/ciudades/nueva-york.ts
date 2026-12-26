@@ -61,6 +61,9 @@ const lugares: Lugar[] = [
     frase: 'Es el mirador del 30 Rockefeller Plaza, terminado en 1933. Las terrazas están en los pisos 67, 69 y 70, y miran hacia Central Park y el Empire State.' },
   { id: 'brooklyn', nombre: 'Puente de Brooklyn', tipo: 'Puente', lat: 40.705692, lon: -73.996346, zoom: 14.8, alto: 95, referencia: true, mira: 20,
     frase: 'Se inauguró en 1883 y fue el puente colgante más largo del mundo. Entre sus dos torres hay 486 metros.' },
+  { id: 'barclays', nombre: 'Barclays Center', tipo: 'Estadio', lat: 40.68266, lon: -73.97523, zoom: 15.9, alto: 62, referencia: true, mira: 130,
+    edificio: { puntos: [[-73.97523, 40.68266]], radio: 4 },
+    frase: 'Es el estadio de los Brooklyn Nets, de la NBA. Abrió en 2012, en el cruce de las avenidas Atlantic y Flatbush.' },
   { id: 'chrysler', nombre: 'Chrysler', tipo: 'Para ubicarse', lat: 40.75162, lon: -73.9755, zoom: 15.2, alto: 325, referencia: true,
     edificio: { puntos: [[-73.9755, 40.75162]], radio: 10 },
     frase: 'Se terminó en 1930 y mide 319 metros. Es el de la punta art déco.' },
@@ -103,11 +106,11 @@ export const nuevaYork: Ciudad = {
   notaDistancias: 'Central Park se mide desde el lago.',
   escena: {
     rumbo: 29, // Las avenidas de Manhattan quedan verticales
-    zona: [-74.06, 40.68, -73.915, 40.825], // Manhattan y sus orillas
-    // Manhattan con sus islas y la orilla de Brooklyn junto al puente. Va por el medio de los ríos.
+    zona: [-74.06, 40.675, -73.915, 40.825], // Manhattan y Brooklyn hasta el estadio de los Nets
+    // Manhattan con sus islas, y Brooklyn desde el puente hasta unas cuadras detrás del Barclays Center.
     recorte: [
-      [-74.049, 40.687], [-74.02, 40.682], [-74.008, 40.687], [-73.985, 40.6895], [-73.981, 40.696], [-73.9805, 40.7065],
-      [-73.9745, 40.709], [-73.969, 40.72], [-73.9665, 40.73], [-73.9675, 40.74], [-73.958, 40.75], [-73.9485, 40.76],
+      [-74.049, 40.687], [-74.02, 40.682], [-74.0085, 40.6875], [-74.0015, 40.684], [-73.99, 40.6785], [-73.978, 40.6755],
+      [-73.9685, 40.6755], [-73.9655, 40.684], [-73.9665, 40.697], [-73.971, 40.7045], [-73.9745, 40.709], [-73.969, 40.72], [-73.9665, 40.73], [-73.9675, 40.74], [-73.958, 40.75], [-73.9485, 40.76],
       [-73.938, 40.77], [-73.94, 40.78], [-73.934, 40.79], [-73.9278, 40.8], [-73.9334, 40.81], [-73.9335, 40.826],
       [-73.964, 40.826], [-73.975, 40.805], [-74.013, 40.75], [-74.022, 40.703], [-74.0455, 40.7015],
     ],
