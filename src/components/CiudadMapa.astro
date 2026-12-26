@@ -522,6 +522,7 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
   .mapa :global(.punto__c) { position: relative; display: block; width: 48px; height: 48px; border-radius: 50%; background: var(--lugar); border: 3px solid var(--lugar); box-shadow: 0 4px 12px rgb(0 0 0 / 0.55); transition: transform 0.25s; transform-origin: 50% 120%; }
   .mapa :global(.punto__c::after) { content: ''; position: absolute; top: calc(100% + 2px); left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--lugar); border-bottom: 0; }
   .mapa :global(.punto__c img) { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .mapa:global(.lejos) :global(.punto__c) { transform: scale(0.6); }
   .mapa :global(.punto.activo) { z-index: 3; }
   .mapa :global(.punto.activo .punto__c) { transform: scale(1.15); }
   .mapa :global(.ref) { padding: 6px 4px; border: 0; background: none; color: #fff; font: 600 0.8125rem/1.1 var(--fuente); text-shadow: 0 0 4px #0b1218, 0 1px 6px #0b1218, 0 0 1px #0b1218; cursor: pointer; visibility: hidden; }

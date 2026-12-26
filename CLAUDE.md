@@ -96,18 +96,18 @@ bajo el título, van los años del primer al último viaje.
     La Estatua de la Libertad (102 KB) parte de un escaneo de una réplica con licencia CC BY 4.0: el `credito` del modelo
     se muestra bajo las distancias y no se puede sacar. Pedestal y fuerte se hicieron aparte (`scripts/modelos/libertad.py`).
     El Empire State (26 KB) y el Top of the Rock (35 KB) salen de `scripts/modelos/torres.py`, con el contorno y la altura
-    de cada retranqueo según OpenStreetMap. Van como `referencia` (sin fotos ni recorrido) hasta que Roberto diga si subió.
+    de cada retranqueo según OpenStreetMap.
     El MoMA (27 KB) y Chelsea Market (74 KB) salen de `scripts/modelos/barrio.py`, con contornos y alturas de los datos
     abiertos de la ciudad (`edificios.py`). El MoMA se mira desde el jardín, porque desde la calle lo tapa el Rockefeller.
     El Puente de Brooklyn (62 KB, `brooklyn.py`) sigue el eje oficial de sus calzadas, la torre según la carta náutica de
-    NOAA y las medidas publicadas. Lleva `puente: true`, que deja de pintar sus calles sobre el agua, y va como
-    `referencia` hasta que Roberto diga si lo cruzó. El Memorial (85 KB, `memorial.py`) tiene las piletas hundidas bajo el
+    NOAA y las medidas publicadas. Lleva `puente: true`, que deja de pintar sus calles sobre el agua. El Memorial (85 KB, `memorial.py`) tiene las piletas hundidas bajo el
     suelo del mapa y los haces de luz saliendo del vacío (`acompana: true`). Las piezas comunes están en `piezas.py`.
     El High Line (45 KB, `highline.py`) sigue el eje oficial completo, de Gansevoort a la calle 34, con el borde real hasta la 30; la altura
     (9 m), las columnas y las plantas son aproximadas. Pasa por el túnel de Chelsea Market, que es otro modelo: si cambia uno, revisar el
     otro. Su `planta` es un pedacito sobre la calle 22, porque no hay nada que esconder. El Barclays Center (55 KB, `barclays.py`) tiene
     exactos el contorno, la altura y la marquesina; las alturas de las franjas de acero salieron de comparar el modelo con fotos reales,
-    con la cámara puesta en el mismo lugar. Por Dean y la Sexta no hubo foto, y va sin el letrero, que es una marca. Los dos van como `referencia`.
+    con la cámara puesta en el mismo lugar. Por Dean y la Sexta no hubo foto, y va sin el letrero, que es una marca.
+    Todos los lugares con modelo son parte del recorrido (lo pidió Roberto); solo el Chrysler y el One World Trade Center quedan como `referencia`.
     Los modelos se bajan todos a la vez y se ponen en un solo paso: agregarlos de a uno recalcula los edificios cada vez. El
     estilo del mapa avisa varias veces que está listo: se bajan una sola vez (`bajados`).
   - `recorte` en la escena (optativo): contorno que dice qué parte de la `zona` lleva edificios; el resto queda con suelo,

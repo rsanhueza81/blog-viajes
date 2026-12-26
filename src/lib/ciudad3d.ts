@@ -389,6 +389,7 @@ export function crearCiudad(
     });
     bruma.style.opacity = String(Math.min(1, Math.max(0, (m.getPitch() - 30) / 30)));
     caja.classList.toggle('cerca', m.getZoom() > CERCA + 0.5);
+    caja.classList.toggle('lejos', m.getZoom() < 12); // Con muchas paradas, de lejos los puntos se tapan: van más chicos.
   };
   m.on('move', acomodar);
   m.on('resize', acomodar);
