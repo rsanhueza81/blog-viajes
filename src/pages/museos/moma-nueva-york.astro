@@ -1,0 +1,293 @@
+---
+// Página de museo: una descripción corta y la selección de obras, para quien quiere profundizar.
+// Las fotos de obras van sin marca de autor (scripts/preparar-fotos.mjs --sin-marca); las vistas de salas y exteriores, con marca.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { imagenCompartir } from '../../lib/compartir';
+import { urlGoogleMaps } from '../../lib/lugares';
+import { url } from '../../lib/datos';
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/museos/moma-nueva-york/*.jpg', { eager: true });
+const foto = (n: string) => {
+  const k = Object.keys(archivos).find((r) => r.includes(`/${n}-`));
+  if (!k) throw new Error(`Falta la foto ${n}`);
+  return archivos[k].default;
+};
+const obras = (lista: string[][]) => lista.map(([n, titulo, autor, dato]) => ({ img: foto(n), titulo, autor, dato }));
+const rincon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/estados-unidos/nueva-york/`;
+
+const coleccion = obras([
+  ['02', 'La tormenta', 'Edvard Munch', '1893'],
+  ['03', 'Las señoritas de Avignon', 'Pablo Picasso', 'París, junio-julio de 1907'],
+  ['05', 'La danza (I)', 'Henri Matisse', 'París, comienzos de 1909'],
+  ['04', 'Hombre con guitarra', 'Georges Braque', 'Céret, verano de 1911 a comienzos de 1912'],
+  ['10', 'Persona lanzando una piedra a un pájaro', 'Joan Miró', 'Montroig, 1926'],
+  ['11', 'Interior holandés (I)', 'Joan Miró', 'Montroig, julio-diciembre de 1928'],
+  ['12', 'Naturaleza muerta con zapato viejo', 'Joan Miró', 'París, 1937'],
+  ['06', 'Fulang-Chang y yo', 'Frida Kahlo', '1937'],
+  ['09', 'El mundo de Cristina', 'Andrew Wyeth', '1948'],
+  ['08', 'One: Number 31, 1950', 'Jackson Pollock', '1950'],
+]);
+
+const mapa = urlGoogleMaps(40.7614, -73.9776);
+const og = await imagenCompartir(foto('15'), 'center');
+---
+
+<Base tema="arena" imagen={og} titulo="MoMA, Nueva York" descripcion="Lo que vimos en el Museo de Arte Moderno de Nueva York: Van Gogh, Dalí, Picasso, Matisse, Miró y la muestra de diseño con el Fiat 500.">
+  <div class="contenedor">
+    <p class="antetitulo"><a href={url('museos')}>Museos</a> · <a href={rincon}>Nueva York</a></p>
+    <h1 class="titular ancho">MoMA</h1>
+    <div class="prosa prosa--inicio intro">
+      <p>
+        El Museo de Arte Moderno fue lo primero que hicimos en Nueva York: nos quedaba cerca del hotel y entramos apenas llegamos. Yo quería ver principalmente a Van Gogh y el cuadro de Dalí.
+      </p>
+    </div>
+    <figure class="vista vista--vertical">
+      <Image src={foto('15')} alt="El jardín de esculturas del MoMA, con gente sentada y los edificios de Manhattan alrededor" widths={[500, 900, 1400]} sizes="(max-width: 64rem) 100vw, 60rem" loading="lazy" />
+      <figcaption>El jardín de esculturas, en medio de los edificios.</figcaption>
+    </figure>
+
+    <h2 class="seccion semiancho">El museo</h2>
+    <div class="prosa intro">
+      <p>
+        El MoMA existe desde 1929, el mismo año en que compró sus primeras obras. Hoy su colección tiene cerca de 200.000 piezas de los últimos 150 años: pintura, escultura, grabado, dibujo, fotografía, arquitectura, diseño y cine.
+      </p>
+    </div>
+
+    <h2 class="seccion semiancho">Cómo llegar</h2>
+    <div class="prosa intro">
+      <p>
+        Está en la calle 53, entre la Quinta y la Sexta Avenida, en el centro de Manhattan. Nosotros llegamos caminando desde el hotel y entramos con el New York Pass.
+      </p>
+      <p class="llegar">
+        Coordenadas: 40.7614, -73.9776 · <a href={mapa}>Ver en Google Maps</a>
+      </p>
+    </div>
+
+    <h2 class="seccion semiancho">Dos obras para detenerse</h2>
+    <div class="prosa intro">
+      <p>
+        Las dos que yo quería ver.
+      </p>
+    </div>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('01')} alt="La noche estrellada, de Vincent van Gogh" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">La noche estrellada</h3>
+        <p class="dato">Vincent van Gogh · Saint-Rémy, junio de 1889</p>
+        <p>
+          Van Gogh la pintó a mediados de junio de 1889, inspirado en la vista desde su ventana del asilo de Saint-Paul-de-Mausole, en Saint-Rémy, en el sur de Francia, donde pasó doce meses. La escena es de noche, pero el cuadro lo hizo de día, en varias sesiones.
+        </p>
+        <p>
+          El cielo ocupa casi todo: la luna a la derecha, Venus al centro y los remolinos de azules y amarillos.
+        </p>
+      </div>
+    </div>
+    <div class="destacada destacada--inversa">
+      <figure>
+        <Image src={foto('07')} alt="La persistencia de la memoria, de Salvador Dalí" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">La persistencia de la memoria</h3>
+        <p class="dato">Salvador Dalí · 1931</p>
+        <p>
+          Es un cuadro muy pequeño, lleno de detalle minucioso. Los relojes blandos cuelgan y se derriten sobre un paisaje de costa, y sobre el reloj dorado de la esquina caminan hormigas. Dalí llegó a llamarlos «el camembert del tiempo».
+        </p>
+      </div>
+    </div>
+
+    <h2 class="seccion semiancho">La colección</h2>
+    <div class="obras">
+      {coleccion.map((o) => (
+        <figure class="obra">
+          <Image src={o.img} alt={o.autor ? `${o.titulo}, de ${o.autor}` : o.titulo} widths={[400, 700, 1000]} sizes="(max-width: 48rem) 100vw, (max-width: 75rem) 50vw, 26rem" loading="lazy" />
+          <figcaption>
+            <strong>{o.titulo}</strong>
+            <span>{[o.autor, o.dato].filter(Boolean).join(' · ')}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <h2 class="seccion semiancho">Diseño: el Fiat 500</h2>
+    <div class="prosa intro">
+      <p>
+        Cuando fuimos estaba la muestra «The Value of Good Design», sobre diseño industrial con piezas de la colección del museo. La pieza central era un Fiat 500 de la serie F, la que se fabricó entre 1965 y 1972 del modelo que Dante Giacosa diseñó y que se lanzó en 1957. El museo lo había comprado en 2017 y era la primera vez que lo mostraba al público.
+      </p>
+    </div>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('14')} alt="Fiat 500 serie F, de Dante Giacosa" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Fiat 500 serie F</h3>
+        <p class="dato">Dante Giacosa · Modelo lanzado en 1957</p>
+        <p>
+          Un auto chico y barato, pensado para la Europa de la posguerra, estacionado en una sala de museo.
+        </p>
+      </div>
+    </div>
+    <figure class="vista">
+      <Image src={foto('13')} alt="Una sala del MoMA con objetos de diseño, una bicicleta y un Fiat 500 al fondo" widths={[500, 900, 1400]} sizes="(max-width: 64rem) 100vw, 60rem" loading="lazy" />
+      <figcaption>La sala de la muestra de diseño.</figcaption>
+    </figure>
+
+    <p class="fuentes">
+      Todas las fotos de esta página las tomamos nosotros durante la visita, en abril de 2019.
+    </p>
+    <p class="fuentes fuentes--segunda">
+      Los datos del museo y de las obras salen del <a href="https://www.moma.org/">MoMA</a> y de la prensa de la muestra de diseño.
+    </p>
+    <p class="volver"><a href={rincon}>← Volver al rincón Nueva York</a></p>
+  </div>
+</Base>
+
+<style>
+  .antetitulo {
+    margin: 3rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+  }
+  .antetitulo a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  .titular {
+    margin: 0.75rem 0 2.5rem;
+    font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+    line-height: 0.95;
+  }
+  .intro {
+    max-width: var(--ancho-texto);
+  }
+  .seccion {
+    margin: 4rem 0 1.5rem;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+  .obras {
+    columns: 3;
+    column-gap: 2rem;
+  }
+  .obra {
+    break-inside: avoid;
+    margin: 0 0 2.25rem;
+  }
+  .obra :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .obra figcaption {
+    margin-top: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .obra figcaption span {
+    color: var(--texto-suave);
+  }
+  .destacada {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    margin: 0 0 3rem;
+  }
+  .destacada--inversa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  }
+  .destacada--inversa figure {
+    order: 2;
+  }
+  .destacada figure {
+    margin: 0;
+  }
+  .destacada :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .destacada h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .destacada .dato {
+    margin: 0.35rem 0 1rem;
+    font-family: var(--fuente);
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+    text-align: left;
+  }
+  .fuentes {
+    margin: 3rem 0 0;
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  .fuentes--segunda {
+    margin-top: 0.5rem;
+  }
+  .llegar {
+    font-family: var(--fuente);
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+  .llegar a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  .fuentes a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 48rem) {
+    .destacada,
+    .destacada--inversa {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .destacada--inversa figure {
+      order: 0;
+    }
+  }
+  .volver {
+    margin: 1.5rem 0 1rem;
+    font-weight: 600;
+  }
+  .volver a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 75rem) {
+    .obras {
+      columns: 2;
+    }
+  }
+  @media (max-width: 48rem) {
+    .obras {
+      columns: 1;
+    }
+  }
+  .vista {
+    margin: 0 0 1rem;
+    max-width: 60rem;
+  }
+  .vista :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .vista figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+  }
+  .vista--vertical {
+    max-width: 30rem;
+  }
+</style>

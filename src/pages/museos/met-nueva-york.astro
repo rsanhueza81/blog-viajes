@@ -1,0 +1,349 @@
+---
+// Página de museo: una descripción corta y la selección de obras, para quien quiere profundizar.
+// Las fotos de obras van sin marca de autor (scripts/preparar-fotos.mjs --sin-marca); las vistas de salas y exteriores, con marca.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { imagenCompartir } from '../../lib/compartir';
+import { urlGoogleMaps } from '../../lib/lugares';
+import { url } from '../../lib/datos';
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/museos/met-nueva-york/*.jpg', { eager: true });
+const foto = (n: string) => {
+  const k = Object.keys(archivos).find((r) => r.includes(`/${n}-`));
+  if (!k) throw new Error(`Falta la foto ${n}`);
+  return archivos[k].default;
+};
+const obras = (lista: string[][]) => lista.map(([n, titulo, autor, dato]) => ({ img: foto(n), titulo, autor, dato }));
+const rincon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/estados-unidos/nueva-york/`;
+
+const egipto = obras([
+  ['02', 'Tumba de Perneb', '', 'Arte egipcio'],
+  ['05', 'Momia y ataúd de Tasheriteniset', '', '332–30 a. C.'],
+  ['03', 'Estatua de la diosa Sejmet', '', 'Reinado de Amenhotep III, hacia 1390–1352 a. C.'],
+  ['04', 'Libro de los Muertos del sacerdote Imhotep', '', 'Hacia 332–200 a. C.'],
+  ['06', 'Sarcófago de Harkhebit', '', '595–526 a. C.'],
+]);
+const vanGogh = obras([
+  ['13', 'Autorretrato con sombrero de paja', 'Vincent van Gogh', '1887'],
+  ['14', 'La arlesiana: Madame Joseph-Michel Ginoux', 'Vincent van Gogh', '1888–89'],
+  ['15', 'Adelfas', 'Vincent van Gogh', '1888'],
+  ['16', 'Lirios', 'Vincent van Gogh', '1890'],
+]);
+const lehman = obras([
+  ['21', 'Cristo con la cruz a cuestas', 'El Greco', 'Hacia 1577–87'],
+  ['19', 'Árboles y casas cerca del Jas de Bouffan', 'Paul Cézanne', '1885–86'],
+  ['22', 'Olivos en Collioure', 'Henri Matisse', '1906'],
+]);
+const otras = obras([
+  ['12', 'Los burgueses de Calais', 'Auguste Rodin', 'Modelado en 1884–95, fundido en 1985'],
+  ['18', 'Castillo junto a un río', 'Jan van Goyen', '1647'],
+  ['17', 'Joven arquero', 'Atribuido a Miguel Ángel', 'Hacia 1490'],
+  ['10', 'Carcaj y flechas', 'Arte apache', 'Hacia 1875'],
+]);
+
+const mapa = urlGoogleMaps(40.7794, -73.9632);
+const og = await imagenCompartir(foto('08'), 'center');
+---
+
+<Base tema="arena" imagen={og} titulo="Met, Nueva York" descripcion="Lo que vimos en el Museo Metropolitano de Arte de Nueva York: Egipto y el Templo de Dendur, los Van Gogh y la colección Robert Lehman.">
+  <div class="contenedor">
+    <p class="antetitulo"><a href={url('museos')}>Museos</a> · <a href={rincon}>Nueva York</a></p>
+    <h1 class="titular ancho">Met</h1>
+    <div class="prosa prosa--inicio intro">
+      <p>
+        Al Museo Metropolitano de Arte le dedicamos cuatro horas y no es suficiente. Lo que más nos gustó fue Egipto, que es muy completo. También Grecia, y a mí en lo personal las pinturas. Nos entretuvimos tanto al inicio que terminamos corriendo.
+      </p>
+    </div>
+    <figure class="vista">
+      <Image src={foto('01')} alt="La fachada del Metropolitan Museum of Art, con sus columnas y la fuente en la entrada" widths={[500, 900, 1400]} sizes="(max-width: 64rem) 100vw, 60rem" loading="lazy" />
+      <figcaption>La entrada por la Quinta Avenida.</figcaption>
+    </figure>
+
+    <h2 class="seccion semiancho">El museo</h2>
+    <div class="prosa intro">
+      <p>
+        El Met se fundó en 1870 y es enorme. Solo la colección de arte egipcio tiene cerca de 30.000 objetos, y una buena parte salió de las excavaciones que el propio museo hizo en Egipto durante tres décadas, a partir de 1906.
+      </p>
+    </div>
+
+    <h2 class="seccion semiancho">Cómo llegar</h2>
+    <div class="prosa intro">
+      <p>
+        Está en la Quinta Avenida, al borde de Central Park. Entramos con el New York Pass. Si pueden, déjenle más de una mañana.
+      </p>
+      <p class="llegar">
+        Coordenadas: 40.7794, -73.9632 · <a href={mapa}>Ver en Google Maps</a>
+      </p>
+    </div>
+
+    <h2 class="seccion semiancho">Egipto</h2>
+    <div class="prosa intro">
+      <p>
+        Fue donde más tiempo pasamos.
+      </p>
+    </div>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('08')} alt="Templo de Dendur" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Templo de Dendur</h3>
+        <p class="dato">Arte egipcio</p>
+        <p>
+          Un templo egipcio completo dentro del museo, rodeado de agua y frente a un muro entero de ventanales. El gobierno de Egipto se lo regaló al pueblo de Estados Unidos.
+        </p>
+        <p>
+          Las dos estatuas sentadas de la foto están a la orilla del estanque, mirando hacia el templo.
+        </p>
+      </div>
+    </div>
+    <div class="destacada destacada--inversa">
+      <figure>
+        <Image src={foto('07')} alt="Estatua arrodillada de Hatshepsut" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Estatua arrodillada de Hatshepsut</h3>
+        <p class="dato">Imperio Nuevo, hacia 1473–1458 a. C.</p>
+        <p>
+          Hatshepsut fue una mujer faraón, y aquí aparece como el rey ideal de Egipto: un hombre joven, con el tocado nemes y la barba postiza. Es una de las estatuas más grandes que el tamaño natural que flanqueaban el camino de procesión de su templo en Deir el-Bahari.
+        </p>
+      </div>
+    </div>
+    <div class="obras">
+      {egipto.map((o) => (
+        <figure class="obra">
+          <Image src={o.img} alt={o.autor ? `${o.titulo} (${o.autor})` : o.titulo} widths={[400, 700, 1000]} sizes="(max-width: 48rem) 100vw, (max-width: 75rem) 50vw, 26rem" loading="lazy" />
+          <figcaption>
+            <strong>{o.titulo}</strong>
+            <span>{[o.autor, o.dato].filter(Boolean).join(' · ')}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <h2 class="seccion semiancho">Van Gogh</h2>
+    <div class="prosa intro">
+      <p>
+        Después de La noche estrellada del MoMA, aquí hay cuatro más. El autorretrato lo pintó en París en el verano de 1887, en el reverso de un estudio anterior de una campesina.
+      </p>
+    </div>
+    <div class="obras">
+      {vanGogh.map((o) => (
+        <figure class="obra">
+          <Image src={o.img} alt={o.autor ? `${o.titulo} (${o.autor})` : o.titulo} widths={[400, 700, 1000]} sizes="(max-width: 48rem) 100vw, (max-width: 75rem) 50vw, 26rem" loading="lazy" />
+          <figcaption>
+            <strong>{o.titulo}</strong>
+            <span>{[o.autor, o.dato].filter(Boolean).join(' · ')}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <h2 class="seccion semiancho">La colección Robert Lehman</h2>
+    <div class="prosa intro">
+      <p>
+        Es la colección de pintura de un particular, Robert Lehman, que la reunió a lo largo de sesenta años y la dejó al museo. Llegamos a ella al final, gracias a un chileno que nos encontró perdidos con el mapa; esa historia está en el <a href={rincon}>rincón de Nueva York</a>.
+      </p>
+    </div>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('20')} alt="Dos niñas al piano, de Auguste Renoir" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Dos niñas al piano</h3>
+        <p class="dato">Auguste Renoir · 1892</p>
+        <p>
+          El gobierno francés le pidió a Renoir un cuadro para un museo nuevo de París dedicado a artistas vivos, y él eligió a dos niñas al piano. Pintó cinco versiones para que eligieran; la de la colección Lehman es una de las mejores.
+        </p>
+      </div>
+    </div>
+    <div class="obras">
+      {lehman.map((o) => (
+        <figure class="obra">
+          <Image src={o.img} alt={o.autor ? `${o.titulo} (${o.autor})` : o.titulo} widths={[400, 700, 1000]} sizes="(max-width: 48rem) 100vw, (max-width: 75rem) 50vw, 26rem" loading="lazy" />
+          <figcaption>
+            <strong>{o.titulo}</strong>
+            <span>{[o.autor, o.dato].filter(Boolean).join(' · ')}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <h2 class="seccion semiancho">Otras salas</h2>
+    <figure class="vista">
+      <Image src={foto('11')} alt="El patio de esculturas del Ala Americana del Met, con techo de vidrio y una fachada de piedra al fondo" widths={[500, 900, 1400]} sizes="(max-width: 64rem) 100vw, 60rem" loading="lazy" />
+      <figcaption>El patio Charles Engelhard, en el Ala Americana. Al fondo, la fachada de un banco que estuvo en Wall Street hasta 1915.</figcaption>
+    </figure>
+    <figure class="vista">
+      <Image src={foto('09')} alt="Un salón de época con sillones rojos, chimenea blanca, espejo y lámpara de araña, en el Met" widths={[500, 900, 1400]} sizes="(max-width: 64rem) 100vw, 60rem" loading="lazy" />
+      <figcaption>El salón neorrenacentista: viene de una mansión de Meriden, Connecticut, construida entre 1868 y 1870.</figcaption>
+    </figure>
+    <div class="obras">
+      {otras.map((o) => (
+        <figure class="obra">
+          <Image src={o.img} alt={o.autor ? `${o.titulo} (${o.autor})` : o.titulo} widths={[400, 700, 1000]} sizes="(max-width: 48rem) 100vw, (max-width: 75rem) 50vw, 26rem" loading="lazy" />
+          <figcaption>
+            <strong>{o.titulo}</strong>
+            <span>{[o.autor, o.dato].filter(Boolean).join(' · ')}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <p class="fuentes">
+      Todas las fotos de esta página las tomamos nosotros durante la visita, en abril de 2019.
+    </p>
+    <p class="fuentes fuentes--segunda">
+      Los datos del museo y de las obras salen del <a href="https://www.metmuseum.org/">Metropolitan Museum of Art</a> y de las cartelas de las salas.
+    </p>
+    <p class="volver"><a href={rincon}>← Volver al rincón Nueva York</a></p>
+  </div>
+</Base>
+
+<style>
+  .antetitulo {
+    margin: 3rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+  }
+  .antetitulo a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  .titular {
+    margin: 0.75rem 0 2.5rem;
+    font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+    line-height: 0.95;
+  }
+  .intro {
+    max-width: var(--ancho-texto);
+  }
+  .seccion {
+    margin: 4rem 0 1.5rem;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+  .obras {
+    columns: 3;
+    column-gap: 2rem;
+  }
+  .obra {
+    break-inside: avoid;
+    margin: 0 0 2.25rem;
+  }
+  .obra :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .obra figcaption {
+    margin-top: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .obra figcaption span {
+    color: var(--texto-suave);
+  }
+  .destacada {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    margin: 0 0 3rem;
+  }
+  .destacada--inversa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  }
+  .destacada--inversa figure {
+    order: 2;
+  }
+  .destacada figure {
+    margin: 0;
+  }
+  .destacada :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .destacada h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .destacada .dato {
+    margin: 0.35rem 0 1rem;
+    font-family: var(--fuente);
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+    text-align: left;
+  }
+  .fuentes {
+    margin: 3rem 0 0;
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  .fuentes--segunda {
+    margin-top: 0.5rem;
+  }
+  .llegar {
+    font-family: var(--fuente);
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+  .llegar a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  .fuentes a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 48rem) {
+    .destacada,
+    .destacada--inversa {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .destacada--inversa figure {
+      order: 0;
+    }
+  }
+  .volver {
+    margin: 1.5rem 0 1rem;
+    font-weight: 600;
+  }
+  .volver a {
+    color: var(--acento);
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 75rem) {
+    .obras {
+      columns: 2;
+    }
+  }
+  @media (max-width: 48rem) {
+    .obras {
+      columns: 1;
+    }
+  }
+  .vista {
+    margin: 0 0 1rem;
+    max-width: 60rem;
+  }
+  .vista :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .vista figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+  }
+  .vista--vertical {
+    max-width: 30rem;
+  }
+</style>
