@@ -119,6 +119,13 @@ bajo el título, van los años del primer al último viaje.
     repetida. Todo lo arma `scripts/modelos/parque.py` y lo comprime `comprimir-arboles.mjs`. La posición de cada árbol es
     inventada, porque la ciudad no publica los del parque; el validador revisa que ninguno caiga en agua, prados, paseos ni
     edificios. Falta sumar los hitos en 3D (fuente Bethesda, Belvedere y obelisco ya tienen su espacio despejado).
+  - Recorrido por días (optativo): `dias` en la ciudad (el título de cada día) y `dia` en cada lugar. Cada día se recorre por
+    separado desde su título (`#dia-3` en el enlace), y el tramo entre un día y el siguiente no se camina ni se suma. Nueva York va
+    así, con 18 paradas en cinco días, las frases y fotos del rincón real y los 153 tramos a pie entre todas.
+  - Catedral de San Patricio, Biblioteca Pública, Grand Central, Trinity Church y el arco de Washington Square salen de
+    `scripts/modelos/hitos.py` (45 KB entre los cinco). `contorno.py` deja en `hitos.json` el contorno oficial de cada uno en metros
+    y anota contorno, vecinos y calles para el validador. Son siluetas: agujas, techos, pórticos y ventanas son aproximados, y las
+    lápidas de Trinity tienen posición inventada. Faltan el Puente de Manhattan (Dumbo), la fuente Bethesda y el Bow Bridge.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`. Las cuadras que trae son inventadas: antes de mostrarle a
     Roberto un modelo 3D, probarlo con calles y edificios reales (`datos-nueva-york.py` arma los de Manhattan) y revisar que
     no pise calzadas ni vecinos. Partir siempre del contorno oficial del edificio, nunca de una estimación.
@@ -131,7 +138,7 @@ bajo el título, van los años del primer al último viaje.
     proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.
   - Hoy vive en `src/pages/prueba/` (portada `ciudades.astro`, mapa `[ciudad]/index.astro` y un rincón de ejemplo
     `[ciudad]/relato.astro`): fuera del sitemap y con `noindex` (prop `oculta` de `Base.astro`, que además muestra
-    "Ciudades" en el menú solo ahí). Las fotos y frases de Nueva York son de ejemplo, y Londres es un ejemplo inventado
+    "Ciudades" en el menú solo ahí). Nueva York ya usa el texto y las fotos del rincón real; Londres es un ejemplo inventado
     completo. Al publicar la definitiva, borrar esa carpeta y rehacer cada ciudad con el texto real de Roberto.
 - Nombre, bajada y autor del blog: `src/config.ts`.
 - Dominio y ruta base: `astro.config.mjs` (`SITE` y `BASE`).

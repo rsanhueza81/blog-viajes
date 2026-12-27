@@ -4,3 +4,4 @@ dist/
 .DS_Store
 *.log
 scripts/modelos/edificios.bin.gz
+__pycache__/

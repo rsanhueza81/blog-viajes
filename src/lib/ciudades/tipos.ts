@@ -14,6 +14,9 @@ export type Ciudad = {
   // En el orden en que se cuentan en el rincón: es el orden del recorrido guiado.
   // Los de `referencia` van al final y no entran en el recorrido.
   lugares: Lugar[];
+  // Optativo: título de cada día del viaje. Con esto el recorrido va por capítulos (cada lugar dice su `dia`),
+  // y el tramo entre el último lugar de un día y el primero del siguiente no se camina ni se suma.
+  dias?: string[];
   // Tramos a pie por las calles, "desde-hasta" (scripts/rutas-ciudad.mjs).
   caminos: Record<string, { metros: number; segundos: number; camino: number[][] }>;
   notaRecorrido?: string;

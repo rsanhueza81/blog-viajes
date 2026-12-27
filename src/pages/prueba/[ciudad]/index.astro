@@ -15,7 +15,7 @@ const { ciudad } = Astro.props;
   <div class="contenedor">
     <p class="antetitulo"><a href={url('prueba/ciudades')}>Grandes Ciudades</a></p>
     <h1 class="ancho">{ciudad.nombre}</h1>
-    <p class="aviso">Página de prueba. El recorrido es inventado, las fotos son de otros viajes y los textos son datos generales, solo para ver cómo queda.</p>
+    <p class="aviso">{ciudad.ejemplo ? 'Página de prueba. El recorrido es inventado, las fotos son de otros viajes y los textos son datos generales, solo para ver cómo queda.' : 'Página de prueba, todavía sin publicar en el menú.'}</p>
     <CiudadMapa ciudad={ciudad} />
   </div>
 </Base>

@@ -154,17 +154,17 @@ Con el pase de cinco días entramos al MoMA, al Met, al Empire State, al Top of 
 
 ## El primer día, cerca del hotel
 
-Partimos por el [MoMA](https://www.moma.org/) porque nos quedaba cerca, y entramos apenas llegamos a la ciudad. Yo quería ver sobre todo a Van Gogh y el cuadro de Dalí. Lo que vimos está en la página del [MoMA en la sección Museos](/museos/moma-nueva-york/).
+<span id="moma"></span>Partimos por el [MoMA](https://www.moma.org/) porque nos quedaba cerca, y entramos apenas llegamos a la ciudad. Yo quería ver sobre todo a Van Gogh y el cuadro de Dalí. Lo que vimos está en la página del [MoMA en la sección Museos](/museos/moma-nueva-york/).
 
 Después caminamos hasta la entrada de [Central Park](https://www.centralparknyc.org/). Ese día no nos internamos mucho: vimos la pista de patinaje de Wollman Rink con los edificios de fondo, las ardillas y apenas el comienzo del parque.
 
 <!-- foto -->
 
-En la noche fuimos a Times Square. Me gustó más a esa hora, por el ambiente y la energía que tiene. Entramos a la tienda de M&M y a la de Disney; la de M&M era muy superior.
+<span id="times"></span>En la noche fuimos a Times Square. Me gustó más a esa hora, por el ambiente y la energía que tiene. Entramos a la tienda de M&M y a la de Disney; la de M&M era muy superior.
 
 <!-- foto -->
 
-Queríamos un mirador de noche y otro de día, así que esa misma noche subimos al [Empire State](https://www.esbnyc.com/). Casi no había fila. Arriba corre algo de viento, nada terrible, y tampoco hacía tanto frío, pero en abril igual conviene ir abrigado.
+<span id="empire"></span>Queríamos un mirador de noche y otro de día, así que esa misma noche subimos al [Empire State](https://www.esbnyc.com/). Casi no había fila. Arriba corre algo de viento, nada terrible, y tampoco hacía tanto frío, pero en abril igual conviene ir abrigado.
 
 <!-- foto -->
 
@@ -172,7 +172,7 @@ Queríamos un mirador de noche y otro de día, así que esa misma noche subimos 
 
 ## El Met y un barco al atardecer
 
-Al [Met](https://www.metmuseum.org/) le dedicamos cuatro horas y no bastan. Lo que más nos gustó fue Egipto, que es muy completo. También Grecia y, a mí en lo personal, las pinturas. Terminamos corriendo. El detalle está en la página del [Met en la sección Museos](/museos/met-nueva-york/).
+<span id="met"></span>Al [Met](https://www.metmuseum.org/) le dedicamos cuatro horas y no bastan. Lo que más nos gustó fue Egipto, que es muy completo. También Grecia y, a mí en lo personal, las pinturas. Terminamos corriendo. El detalle está en la página del [Met en la sección Museos](/museos/met-nueva-york/).
 
 El crucero sale del muelle de la calle 42 y dura cerca de tres horas. Nos tocó al atardecer porque era el horario que teníamos disponible, y resultó un acierto. Fuimos en cubierta, con algo de viento y muy buena energía, porque iba bastante gente. Desde el agua Nueva York luce espléndida: los grandes edificios, las luces que se van encendiendo, un buen juego de colores. Los puentes también, con esa mezcla de lo antiguo y lo moderno.
 
@@ -182,7 +182,7 @@ El crucero sale del muelle de la calle 42 y dura cerca de tres horas. Nos tocó 
 
 ## Central Park completo
 
-Le dedicamos una mañana entera. Entramos por la entrada principal y lo recorrimos de punta a punta, hasta el estanque grande del fondo, el que tiene un chorro de agua. Lo que más disfrutamos fueron las zonas con agua, y la fuente Bethesda, la típica pileta que aparece en las películas, igual fue entretenido verla en persona. Las esculturas también son bellas. El parque sorprende por su diversidad: memoriales como el de Strawberry Fields, puentes, estatuas, fuentes, estanques, juegos. Mirándolo ahora, tal vez no era necesario caminar tan al fondo. Habría sido buena idea combinar la caminata con bicicleta.
+<span id="parque"></span>Le dedicamos una mañana entera. Entramos por la entrada principal y lo recorrimos de punta a punta, hasta el estanque grande del fondo, el que tiene un chorro de agua. Lo que más disfrutamos fueron las zonas con agua, y la fuente Bethesda, la típica pileta que aparece en las películas, igual fue entretenido verla en persona. Las esculturas también son bellas. El parque sorprende por su diversidad: memoriales como el de Strawberry Fields, puentes, estatuas, fuentes, estanques, juegos. Mirándolo ahora, tal vez no era necesario caminar tan al fondo. Habría sido buena idea combinar la caminata con bicicleta.
 
 <!-- foto -->
 
@@ -190,7 +190,7 @@ Le dedicamos una mañana entera. Entramos por la entrada principal y lo recorrim
 
 <!-- foto -->
 
-A la vuelta pasamos por Bryant Park. Fue una parada breve: nos detuvimos cerca del carrusel y nos tomamos un café. Al lado está la [Biblioteca Pública](https://www.nypl.org/). Sabíamos que la entrada era gratuita porque lo averiguamos antes, y creo que es de los lugares más lindos por dentro. El salón de estudio es hermoso, como de película. Con Grand Central pasa algo parecido: entramos a fotografiar el interior y es como estar en un set de filmación.
+<span id="biblioteca"></span>A la vuelta pasamos por Bryant Park. Fue una parada breve: nos detuvimos cerca del carrusel y nos tomamos un café. Al lado está la [Biblioteca Pública](https://www.nypl.org/). Sabíamos que la entrada era gratuita porque lo averiguamos antes, y creo que es de los lugares más lindos por dentro. El salón de estudio es hermoso, como de película. <span id="grandcentral"></span>Con Grand Central pasa algo parecido: entramos a fotografiar el interior y es como estar en un set de filmación.
 
 <!-- foto -->
 
@@ -206,47 +206,47 @@ Esa noche fuimos a ver [Aladdin](https://www.broadway.com/shows/aladdin-broadway
 
 ## Del Rockefeller a Brooklyn
 
-Frente al [Rockefeller Center](https://www.rockefellercenter.com/) está la Catedral de San Patricio. No entramos. Es bonito encontrar una iglesia así entre rascacielos, y el contraste con el entorno la realza.
+<span id="catedral"></span>Frente al [Rockefeller Center](https://www.rockefellercenter.com/) está la Catedral de San Patricio. No entramos. Es bonito encontrar una iglesia así entre rascacielos, y el contraste con el entorno la realza.
 
 <!-- foto -->
 
-Bajamos a Washington Square. Había música, ajedrecistas, mucha vida, y nos quedamos un rato a contemplar; no fue solo pasar para seguir el recorrido. Greenwich Village lo caminamos porque queríamos conocerlo y nos quedaba cerca de Chelsea. Sorprende encontrar un barrio tan hermoso en medio de esa ciudad gigante, y además es el típico barrio de las películas y series estadounidenses.
+<span id="washington"></span>Bajamos a Washington Square. Había música, ajedrecistas, mucha vida, y nos quedamos un rato a contemplar; no fue solo pasar para seguir el recorrido. Greenwich Village lo caminamos porque queríamos conocerlo y nos quedaba cerca de Chelsea. Sorprende encontrar un barrio tan hermoso en medio de esa ciudad gigante, y además es el típico barrio de las películas y series estadounidenses.
 
 <!-- foto -->
 
 <!-- foto -->
 
-Almorzamos en [Chelsea Market](https://www.chelseamarket.com/) y lo recomendamos: muy buen lugar y con mucha variedad. Comimos comida mexicana, pero había de todo.
+<span id="chelsea"></span>Almorzamos en [Chelsea Market](https://www.chelseamarket.com/) y lo recomendamos: muy buen lugar y con mucha variedad. Comimos comida mexicana, pero había de todo.
 
-El [High Line](https://www.thehighline.org/) lo hicimos completo. Es un muy buen paseo, y se nota que lo aprovecha mucha gente de la ciudad. Al final está el Vessel, y yo no sabía lo bueno que era. No investigamos lo suficiente y, por tiempo, tampoco habríamos alcanzado.
+<span id="highline"></span>El [High Line](https://www.thehighline.org/) lo hicimos completo. Es un muy buen paseo, y se nota que lo aprovecha mucha gente de la ciudad. Al final está el Vessel, y yo no sabía lo bueno que era. No investigamos lo suficiente y, por tiempo, tampoco habríamos alcanzado.
 
 <!-- foto -->
 
 En la tarde pasamos por el museo de cera, [Madame Tussauds](https://www.madametussauds.com/new-york/), que venía incluido en el pase. Antes habíamos ido al de Londres y llegamos con las expectativas muy altas, así que este no nos llamó la atención.
 
-En la noche cruzamos a Brooklyn para ver a los Nets contra Miami en el [Barclays Center](https://www.barclayscenter.com/). Las entradas las compré por la web, en una ubicación algo lejana, pero se veía lo suficiente. Resultó ser el último partido de Dwyane Wade: se despidió con un triple doble de 25 puntos, 11 rebotes y 10 asistencias, aunque ganó Brooklyn 113 a 94. En primera fila estaban LeBron James, Carmelo Anthony y Chris Paul. Así que, sin pagar un peso más, vimos a grandes estrellas. Fue un regalo.
+<span id="barclays"></span>En la noche cruzamos a Brooklyn para ver a los Nets contra Miami en el [Barclays Center](https://www.barclayscenter.com/). Las entradas las compré por la web, en una ubicación algo lejana, pero se veía lo suficiente. Resultó ser el último partido de Dwyane Wade: se despidió con un triple doble de 25 puntos, 11 rebotes y 10 asistencias, aunque ganó Brooklyn 113 a 94. En primera fila estaban LeBron James, Carmelo Anthony y Chris Paul. Así que, sin pagar un peso más, vimos a grandes estrellas. Fue un regalo.
 
 <!-- foto -->
 
 ## El último día
 
-Subimos al Top of the Rock de día. Había que reservar un día antes; hoy, con el pase, la reserva es obligatoria y se hace desde la aplicación. De los dos miradores me gustó más este, con el Empire State imponente al medio.
+<span id="rockefeller"></span>Subimos al Top of the Rock de día. Había que reservar un día antes; hoy, con el pase, la reserva es obligatoria y se hace desde la aplicación. De los dos miradores me gustó más este, con el Empire State imponente al medio.
 
 <!-- foto -->
 
-A la Estatua de la Libertad se llega en ferry, y la fila para abordarlo es larga: hay que esperar un buen rato. No subimos a la estatua, solo recorrimos la isla. Desde ahí se la ve de cerca, pero también hay postales maravillosas de la bahía y de la ciudad. No alcanzamos a ir a Ellis Island; queda para la próxima.
+<span id="libertad"></span>A la Estatua de la Libertad se llega en ferry, y la fila para abordarlo es larga: hay que esperar un buen rato. No subimos a la estatua, solo recorrimos la isla. Desde ahí se la ve de cerca, pero también hay postales maravillosas de la bahía y de la ciudad. No alcanzamos a ir a Ellis Island; queda para la próxima.
 
 <!-- foto -->
 
-De vuelta en Manhattan pasamos por Trinity Church. Los cementerios nos llamaron la atención por la historia que guarda esta ciudad y por lo céntricos que son: se nota que ahí empezó Nueva York. Parece que cada iglesia antigua tiene el suyo.
+<span id="trinity"></span>De vuelta en Manhattan pasamos por Trinity Church. Los cementerios nos llamaron la atención por la historia que guarda esta ciudad y por lo céntricos que son: se nota que ahí empezó Nueva York. Parece que cada iglesia antigua tiene el suyo.
 
 <!-- foto -->
 
-El [Memorial del 11 de septiembre](https://www.911memorial.org/) es impactante, y sobre todo la exhibición del museo. Recuerdo una ambulancia, las vigas de acero y un carro de bomberos aplastado. Una exhibición muy bien lograda.
+<span id="memorial"></span>El [Memorial del 11 de septiembre](https://www.911memorial.org/) es impactante, y sobre todo la exhibición del museo. Recuerdo una ambulancia, las vigas de acero y un carro de bomberos aplastado. Una exhibición muy bien lograda.
 
 <!-- foto -->
 
-Terminamos cruzando el Puente de Brooklyn al atardecer, lento y con calma, con un buen contraste de colores en el cielo a esa hora. Al otro lado, en Dumbo, descansamos y nos quedamos contemplando la ciudad hasta que oscureció. Volvimos en metro.
+<span id="brooklyn"></span>Terminamos cruzando el Puente de Brooklyn al atardecer, lento y con calma, con un buen contraste de colores en el cielo a esa hora. <span id="dumbo"></span>Al otro lado, en Dumbo, descansamos y nos quedamos contemplando la ciudad hasta que oscureció. Volvimos en metro.
 
 <!-- foto -->
 

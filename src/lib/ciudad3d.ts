@@ -14,6 +14,8 @@ export type LugarCiudad = {
   frase: string;
   lat: number;
   lon: number;
+  // Día del viaje (1, 2, 3...), si el recorrido de la ciudad va por días.
+  dia?: number;
   zoom: number;
   // Metros sobre el suelo a los que flota el punto, para que quede sobre el techo.
   alto: number;

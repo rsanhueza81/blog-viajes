@@ -5,11 +5,11 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import { url } from '../../../lib/datos';
-import { nuevaYork } from '../../../lib/ciudades/nueva-york';
 import { londres } from '../../../lib/ciudades/londres';
 import { recorridoDe } from '../../../lib/ciudades/tipos';
 
-export const getStaticPaths = () => [nuevaYork, londres].map((ciudad) => ({ params: { ciudad: ciudad.id }, props: { ciudad } }));
+// Nueva York ya tiene su rincón real: este ejemplo queda solo para Londres.
+export const getStaticPaths = () => [londres].map((ciudad) => ({ params: { ciudad: ciudad.id }, props: { ciudad } }));
 const { ciudad } = Astro.props;
 
 const archivos = import.meta.glob<{ default: ImageMetadata }>('../../../content/rincones/*/*/*.jpg', { eager: true });
