@@ -78,6 +78,14 @@ const versionIcono = '2';
   </head>
   <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>
+    {
+      SITIO.suscripcion && (
+        <a class="aviso" href="#suscribir">
+          <span>Un correo por cada rincón nuevo</span>
+          <span class="aviso__accion">Suscribirme <span aria-hidden="true">→</span></span>
+        </a>
+      )
+    }
     <header class="contenedor cabecera">
       <a class="marca ancho" href={url()}><img class="marca__logo" src={logoCabecera} width="99" height="60" alt="" />{SITIO.titulo}</a>
       <nav aria-label="Principal">
@@ -113,6 +121,46 @@ const versionIcono = '2';
 </html>
 
 <style>
+  /* Franja de arriba: lleva al formulario de suscripción, que está al final de la página. */
+  .aviso {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    background: var(--fondo-2);
+    /* En celulares angostos la letra baja un poco para que quepa en una línea. */
+    font-size: min(0.8125rem, 3.5vw);
+    line-height: 1.4;
+    color: var(--texto-cuerpo);
+    text-decoration: none;
+  }
+  .aviso__accion {
+    font-weight: 700;
+    color: var(--texto);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  .aviso:hover .aviso__accion {
+    text-decoration-thickness: 3px;
+  }
+  /* El borde de foco va por dentro: por fuera se saldría de la pantalla. */
+  .aviso:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (min-width: 48rem) {
+    .aviso {
+      font-size: 0.875rem;
+    }
+  }
+  /* El formulario va en una banda de color: el pie sigue pegado, sin su línea. */
+  :global(.suscribir) + .pie {
+    margin-top: 0;
+    border-top: 0;
+  }
   .cabecera {
     display: flex;
     justify-content: space-between;

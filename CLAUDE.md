@@ -56,11 +56,17 @@ bajo el título, van los años del primer al último viaje.
 - Vista previa al compartir links (WhatsApp, etc.): cada página lleva una imagen JPEG de 1200x630
   generada con `src/lib/compartir.ts` (en un rincón, su portada). Estadísticas de visitas: Cloudflare
   Web Analytics, con el token en `src/config.ts`.
-- Suscripción por correo: al final de todas las páginas hay un formulario compacto
+- Suscripción por correo: al final de todas las páginas hay un formulario
   (`src/components/Suscribir.astro`) que manda el correo a Buttondown (usuario en `src/config.ts`,
   plan gratis hasta 100 suscriptores). El blog no guarda correos. El aviso de cada rincón nuevo lo
   envía Roberto a mano desde Buttondown, con el texto que se le entrega al publicar. No hay envío
   automático: Roberto no lo quiere por ahora.
+  Roberto lo encontró muy escondido (28 dic 2026: en celular había que bajar hasta 28 pantallas), así que
+  ahora va en una banda de color (`--fondo-2`) con el botón lleno, y arriba de todas las páginas hay una
+  franja fina, "Un correo por cada rincón nuevo · Suscribirme →" (`.aviso` en `Base.astro`), que baja al
+  formulario (`#suscribir`). La franja cabe en una línea desde 320 px: si se cambia el texto, medirlo en
+  320, 360 y 390 px. En la franja y la banda el texto va en `--texto-cuerpo` y `--texto`, no en
+  `--texto-suave` ni `--acento`: sobre `--fondo-2`, en Arena, esos dos no alcanzan el contraste mínimo.
 - Logo "Rincones de Roberto": en `public/marca/`, en WebP. En la cabecera va solo el dibujo, sin
   círculo ni letras, al lado del nombre (`cabecera-pizarra.webp` y `cabecera-arena.webp`); en el pie
   va el logo completo, grande y al centro (`logo-pizarra.webp` y `logo-arena.webp`). Todo en
