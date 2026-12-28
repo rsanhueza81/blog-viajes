@@ -1,5 +1,5 @@
 # Cuanto demora el mapa de una ciudad en quedar listo con sus modelos 3D, y cuanto pesan.
-# Uso: python3 scripts/probar-ciudad/carga.py prueba/nueva-york      (con astro preview y teselas.mjs andando, como capturas.py)
+# Uso: python3 scripts/probar-ciudad/carga.py ciudades/nueva-york      (con astro preview y teselas.mjs andando, como capturas.py)
 # Usar siempre teselas.mjs con calles y edificios reales: con las cuadras inventadas hay menos edificios y mide de menos.
 # El numero sirve para comparar antes y despues en la misma maquina, no para saber cuanto demora un celular.
 import re, sys, time, glob, os

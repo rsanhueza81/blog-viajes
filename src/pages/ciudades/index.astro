@@ -1,34 +1,30 @@
 ---
-// PRUEBA: portada de la sección Grandes Ciudades (mismo formato que Museos).
+// Sección Grandes Ciudades: el recorrido virtual de cada ciudad, en un mapa 3D. El relato va en su rincón.
+// Las ciudades salen de src/lib/ciudades/publicadas.ts.
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/datos';
-import { nuevaYork } from '../../lib/ciudades/nueva-york';
+import { imagenCompartir } from '../../lib/compartir';
 import { recorridoDe } from '../../lib/ciudades/tipos';
-import { londres } from '../../lib/ciudades/londres';
-import portadaNuevaYork from '../../assets/ciudades/nueva-york.jpg';
-// Provisoria: sale del mapa simulado. Cambiarla por una captura del mapa real.
-import portadaLondres from '../../assets/ciudades/londres.jpg';
+import { ciudades } from '../../lib/ciudades/publicadas';
 
-const ciudades = [
-  { ciudad: nuevaYork, portada: portadaNuevaYork, nota: '' },
-  { ciudad: londres, portada: portadaLondres, nota: ', con portada provisoria' },
-];
+const descripcion = 'Las ciudades que recorrí, en un mapa en 3D: dónde queda cada lugar y a qué distancia está uno de otro.';
+const og = await imagenCompartir(ciudades[0].portada);
 ---
 
-<Base tema="pizarra" oculta titulo="Grandes Ciudades (prueba)" descripcion="Prueba de la sección Grandes Ciudades.">
+<Base tema="pizarra" titulo="Grandes Ciudades" descripcion={descripcion} imagen={og}>
   <div class="contenedor">
     <h1 class="ancho">Grandes Ciudades</h1>
-    <p class="bajada">Página de prueba. Las ciudades que recorrí, en un mapa en 3D: dónde queda cada lugar y cómo se llega de uno a otro caminando.</p>
+    <p class="bajada">{descripcion}</p>
     <ul class="ciudades">
-      {ciudades.map(({ ciudad, portada, nota }) => (
+      {ciudades.map(({ ciudad, portada }) => (
         <li>
           <a class="foto" href={url(ciudad.mapa)} tabindex="-1" aria-hidden="true">
             <Image src={portada} alt="" widths={[480, 1065]} sizes="(max-width: 48rem) 100vw, 40rem" />
           </a>
           <div>
             <h2 class="semiancho"><a href={url(ciudad.mapa)}>{ciudad.nombre}</a></h2>
-            <p class="meta">{recorridoDe(ciudad).length} lugares{nota}</p>
+            <p class="meta">{recorridoDe(ciudad).length} lugares{ciudad.dias && ` en ${ciudad.dias.length} días`}</p>
             <p class="links"><a href={url(ciudad.mapa)}>Ver el mapa</a><a href={url(ciudad.relato)}>Leer el relato</a></p>
           </div>
         </li>

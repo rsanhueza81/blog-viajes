@@ -5,6 +5,7 @@ import Relato from '../../components/Relato.astro';
 import Mapa from '../../components/Mapa.astro';
 import { lugaresDe } from '../../lib/lugares';
 import { imagenCompartir } from '../../lib/compartir';
+import { ciudadPublicada } from '../../lib/ciudades/publicadas';
 import { SITIO } from '../../config';
 import {
   fecha,
@@ -37,6 +38,10 @@ const og = await imagenCompartir(rincon.data.portada, rincon.data.portadaRecorte
 // Un título con una palabra muy larga (ej. "Queenstown") no cabe en celular con el tamaño normal.
 const palabraMasLarga = Math.max(...rincon.data.nombre.split(/\s+/).map((p) => p.length));
 const tituloLargo = palabraMasLarga >= 10;
+
+// Si el rincón es de una ciudad con recorrido en Grandes Ciudades, se invita al mapa 3D antes del texto.
+const ciudad = rincon.data.ciudad ? ciudadPublicada(rincon.data.ciudad) : undefined;
+if (rincon.data.ciudad && !ciudad) throw new Error(`${rincon.data.nombre}: la ciudad "${rincon.data.ciudad}" no está en src/lib/ciudades/publicadas.ts.`);
 
 // Lugares del recorrido: numeración compartida entre el mapa y los pies de foto.
 const { lugares, numero } = lugaresDe(rincon);
@@ -96,6 +101,20 @@ const datos = {
           <a href={urlViaje(viaje)}>Viaje: {viaje.data.titulo}</a>
         </p>
       </header>
+
+      {
+        ciudad && (
+          <a class="invita" href={`${url(ciudad.ciudad.mapa)}#recorrer`}>
+            <span>
+              <strong>Recorre la ciudad en el mapa</strong>
+              <small>El mismo orden de este relato, en 3D</small>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        )
+      }
 
       <Relato html={rincon.rendered?.html ?? ''} fotos={fotos} nombre={rincon.data.nombre} />
 
@@ -177,6 +196,35 @@ const datos = {
   .meta a {
     color: var(--texto);
     text-underline-offset: 3px;
+  }
+  /* Invitación al recorrido en 3D: en la misma columna del texto, justo antes de que empiece */
+  .invita {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: var(--ancho-texto);
+    margin: 0 auto 3rem;
+    padding: 1rem 1.25rem;
+    color: #f1ede6;
+    background: #2a3642;
+    border-radius: 6px;
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .invita strong {
+    display: block;
+    font-size: 1.125rem;
+  }
+  .invita small {
+    font-size: 0.9375rem;
+    color: #c3cad1;
+  }
+  .invita svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    color: #f0b560;
   }
   .vecinas {
     display: flex;

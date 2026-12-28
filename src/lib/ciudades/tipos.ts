@@ -1,7 +1,11 @@
 import type { Escena, LugarCiudad } from '../ciudad3d';
 
-/** `fotos`: rutas dentro de src/content/rincones/, en orden; la primera es la del punto en el mapa. */
-export type Lugar = LugarCiudad & { fotos?: { src: string; alt: string }[] };
+/**
+ * `fotos`: rutas dentro de src/content/rincones/, src/assets/museos/ o src/assets/ciudades/, en orden; la primera es la del
+ * punto en el mapa. En la ficha se ven recortadas a lo ancho y el recorte se elige solo; si deja fuera lo importante de una
+ * foto vertical, `encuadre` dice qué parte mostrar. Al ampliarla se ve entera.
+ */
+export type Lugar = LugarCiudad & { fotos?: { src: string; alt: string; encuadre?: 'arriba' | 'abajo' }[] };
 
 export type Ciudad = {
   id: string;
@@ -15,7 +19,7 @@ export type Ciudad = {
   // Los de `referencia` van al final y no entran en el recorrido.
   lugares: Lugar[];
   // Optativo: título de cada día del viaje. Con esto el recorrido va por capítulos (cada lugar dice su `dia`),
-  // y el tramo entre el último lugar de un día y el primero del siguiente no se camina ni se suma.
+  // y el tramo entre el último lugar de un día y el primero del siguiente no se dibuja ni se suma.
   dias?: string[];
   // Tramos a pie por las calles, "desde-hasta" (scripts/rutas-ciudad.mjs).
   caminos: Record<string, { metros: number; segundos: number; camino: number[][] }>;

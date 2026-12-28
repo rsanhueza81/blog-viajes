@@ -1,0 +1,32 @@
+---
+// El recorrido virtual de una ciudad. Una página por cada ciudad de src/lib/ciudades/publicadas.ts.
+import Base from '../../layouts/Base.astro';
+import CiudadMapa from '../../components/CiudadMapa.astro';
+import { url } from '../../lib/datos';
+import { imagenCompartir } from '../../lib/compartir';
+import { recorridoDe } from '../../lib/ciudades/tipos';
+import { ciudades } from '../../lib/ciudades/publicadas';
+
+export const getStaticPaths = () => ciudades.map((c) => ({ params: { ciudad: c.ciudad.id }, props: c }));
+const { ciudad, portada } = Astro.props;
+if (ciudad.mapa !== `ciudades/${ciudad.id}`) throw new Error(`${ciudad.nombre}: \`mapa\` tiene que ser "ciudades/${ciudad.id}".`);
+if (ciudad.ejemplo) throw new Error(`${ciudad.nombre}: es un ejemplo y no se puede publicar.`);
+
+const paradas = recorridoDe(ciudad).length;
+const descripcion = `${ciudad.nombre} en un mapa en 3D: ${paradas} lugares${ciudad.dias ? ` en ${ciudad.dias.length} días` : ''}, con fotos y la distancia entre uno y otro.`;
+const og = await imagenCompartir(portada);
+---
+
+<Base tema="pizarra" titulo={`${ciudad.nombre} en 3D`} descripcion={descripcion} imagen={og}>
+  <div class="contenedor">
+    <p class="antetitulo"><a href={url('ciudades')}>Grandes Ciudades</a></p>
+    <h1 class="ancho">{ciudad.nombre}</h1>
+    <CiudadMapa ciudad={ciudad} />
+  </div>
+</Base>
+
+<style>
+  .antetitulo { margin: 0 0 0.25rem; font-size: 0.9375rem; color: var(--texto-suave); }
+  .antetitulo a { text-underline-offset: 3px; text-decoration-color: var(--acento); }
+  h1 { margin-bottom: 1.5rem; font-size: clamp(2.5rem, 8vw, 5rem); }
+</style>

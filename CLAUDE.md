@@ -79,7 +79,7 @@ bajo el título, van los años del primer al último viaje.
   con `--sin-marca`, porque son obras de otros. Para agregar un museo: crear su página, sumarlo a la
   lista del índice y a `src/pages/sitemap.xml.ts`. Los nombres y fechas de las obras salen de las
   cartelas fotografiadas o de la web del museo, nunca de memoria.
-- Sección **Grandes Ciudades** (en prueba, sin aprobar): el recorrido virtual de cada ciudad, en un mapa 3D con fotos
+- Sección **Grandes Ciudades** ("Ciudades" en el menú, entre Museos y Sobre mí; publicada el 27 dic 2026 con Nueva York): el recorrido virtual de cada ciudad, en un mapa 3D con fotos
   al tocar cada lugar, recorrido guiado y distancias por las calles. La descripción va en el rincón; aquí solo una
   frase por lugar. Los dos se enlazan: `.../<ciudad>/#<lugar>` abre ese lugar en el mapa (`#recorrer` parte el
   recorrido) y "Leer en el relato" lleva al subtítulo con ese mismo id en el rincón.
@@ -120,8 +120,21 @@ bajo el título, van los años del primer al último viaje.
     inventada, porque la ciudad no publica los del parque; el validador revisa que ninguno caiga en agua, prados, paseos ni
     edificios. Falta sumar los hitos en 3D (fuente Bethesda, Belvedere y obelisco ya tienen su espacio despejado).
   - Recorrido por días (optativo): `dias` en la ciudad (el título de cada día) y `dia` en cada lugar. Cada día se recorre por
-    separado desde su título (`#dia-3` en el enlace), y el tramo entre un día y el siguiente no se camina ni se suma. Nueva York va
-    así, con 18 paradas en cinco días, las frases y fotos del rincón real y los 153 tramos a pie entre todas.
+    separado desde su título (`#dia-3` en el enlace), y el tramo entre un día y el siguiente no se dibuja ni se suma. Nueva York va
+    así, con 19 paradas en cinco días, las frases del rincón real y los 171 tramos por las calles entre todas.
+    El recorrido no dice qué se hizo a pie, en metro o en bus (Roberto no lo recuerda y pidió que no importe): muestra la
+    distancia por las calles entre paradas, sin más. No volver a poner "a pie" ni "en metro" en lo que cuenta su viaje; sí se
+    puede en la herramienta para medir entre dos lugares, que es un dato para el lector.
+    Cada día parte con su portada: una ficha sin fotos con el título y las paradas, y el mapa casi desde arriba con la ruta del día.
+  - Optativos de cada lugar (`ciudad3d.ts`): `hora` ('noche' o 'dia': al abrirlo el mapa se pone como estaba en la visita; en Nueva
+    York cada día parte de día y termina de noche), y `paseo` (trazado de un paseo en barco, punteado; al abrir el lugar
+    se ve entero). El crucero de Nueva York pasa por los seis puntos donde las fotos de Roberto guardaron la ubicación.
+  - El hotel va como `referencia` ("Nuestro hotel") porque Roberto lo pidió.
+  - Fotos del recorrido: Roberto quiere que no repitan las del rincón. Se buscan primero entre las que no entraron (en Nueva
+    York, la carpeta `04 Reserva` de su computador) y van en `src/assets/ciudades/<ciudad>/`, preparadas con el mismo script.
+    En cada parada, primero la que identifica el lugar por fuera y después el interior o el detalle; ninguna se repite entre
+    paradas, y las del rincón o de las páginas de museo se usan solo donde no hay otra. En ninguna puede aparecer Roberto
+    (lo pidió): si una foto tiene a alguien en primer plano, se recorta o se cambia.
   - Catedral de San Patricio, Biblioteca Pública, Grand Central, Trinity Church y el arco de Washington Square salen de
     `scripts/modelos/hitos.py` (45 KB entre los cinco). `contorno.py` deja en `hitos.json` el contorno oficial de cada uno en metros
     y anota contorno, vecinos y calles para el validador. Son siluetas: agujas, techos, pórticos y ventanas son aproximados, y las
@@ -129,17 +142,25 @@ bajo el título, van los años del primer al último viaje.
   - Para probar sin el mapa real: `scripts/probar-ciudad/`. Las cuadras que trae son inventadas: antes de mostrarle a
     Roberto un modelo 3D, probarlo con calles y edificios reales (`datos-nueva-york.py` arma los de Manhattan) y revisar que
     no pise calzadas ni vecinos. Partir siempre del contorno oficial del edificio, nunca de una estimación.
-  - Carga del mapa: `python3 scripts/probar-ciudad/carga.py prueba/nueva-york` dice cuánto demora y cuánto pesan los modelos.
+  - Carga del mapa: `python3 scripts/probar-ciudad/carga.py ciudades/nueva-york` dice cuánto demora y cuánto pesan los modelos.
     Medir antes y después de agregar uno o de tocar `ciudad3d.ts`.
   - Validación de los modelos 3D: `node scripts/modelos/validar.mjs <ciudad>` los compara con el contorno, la altura, las
     calles y los vecinos reales, anotados en `scripts/modelos/contornos/<ciudad>.json` (formato en el mismo script). Si uno
     no pasa, no se muestra ni se publica.
   - La portada de cada ciudad es siempre una captura de su propio mapa, de noche, sin puntos ni botones, y en la misma
     proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.
-  - Hoy vive en `src/pages/prueba/` (portada `ciudades.astro`, mapa `[ciudad]/index.astro` y un rincón de ejemplo
-    `[ciudad]/relato.astro`): fuera del sitemap y con `noindex` (prop `oculta` de `Base.astro`, que además muestra
-    "Ciudades" en el menú solo ahí). Nueva York ya usa el texto y las fotos del rincón real; Londres es un ejemplo inventado
-    completo. Al publicar la definitiva, borrar esa carpeta y rehacer cada ciudad con el texto real de Roberto.
+  - Páginas: `src/pages/ciudades/index.astro` (portada de la sección) y `[ciudad].astro` (una por ciudad, en
+    `/ciudades/<ciudad>/`). Las ciudades publicadas están en `src/lib/ciudades/publicadas.ts`: al sumar una ahí, aparece en la
+    portada, tiene su página y entra al mapa del sitio. El `mapa` de la ciudad tiene que ser `ciudades/<id>`, y una con
+    `ejemplo: true` no se deja publicar.
+  - En el rincón de esa ciudad va `ciudad: <id>` en el encabezado del `index.md`: muestra la invitación "Recorre la ciudad en
+    el mapa" antes del texto (`src/pages/[viaje]/[rincon].astro`). Rincón y recorrido se publican el mismo día.
+  - Londres (`londres.ts`, `londres-rutas.json` y su portada) es un ejemplo inventado que quedó guardado, sin publicar: cuando
+    llegue el rincón real de Londres, rehacerlo desde cero con el texto y las fotos de Roberto.
+  - Para probar una ciudad antes de publicarla: una página aparte con la prop `oculta` de `Base.astro` (pide a los buscadores
+    que no la muestren), fuera de `publicadas.ts`, y solo si Roberto lo aprueba. Oculta no es privada.
+  - Con cinco secciones, el menú en celular se reparte a todo el ancho y la letra baja un poco en pantallas de 360 px o menos
+    (`nav` en `Base.astro`). Si se suma una sexta, medirlo en 320, 360 y 390 px.
 - Nombre, bajada y autor del blog: `src/config.ts`.
 - Dominio y ruta base: `astro.config.mjs` (`SITE` y `BASE`).
 

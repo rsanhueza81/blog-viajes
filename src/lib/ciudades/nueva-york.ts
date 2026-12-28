@@ -1,8 +1,10 @@
 // Nueva York: una sola fuente para el mapa 3D, el recorrido guiado y el relato.
 // El orden de `lugares` es el orden en que se cuentan en el blog, y es el que sigue el recorrido.
 //
-// `frase` sale del texto del rincón de Roberto (estados-unidos/nueva-york) y `fotos`, de ese rincón y de las páginas de
-// museo. El recorrido va por días, igual que el relato.
+// `frase` sale del texto del rincón de Roberto (estados-unidos/nueva-york). Las `fotos` son, sobre todo, las que no entraron al
+// rincón (src/assets/ciudades/nueva-york), para que no se repitan; del rincón y de las páginas de museo solo donde no había otra.
+// Primero va la que identifica el lugar por fuera y después el interior o el detalle. En ninguna aparece Roberto: él lo pidió.
+// El recorrido va por días, igual que el relato, y no dice qué tramo se hizo a pie, en metro o en bus: Roberto no lo recuerda.
 //
 // Las distancias (nueva-york-rutas.json) son a pie y por las calles: metros, segundos y trazado de cada
 // par de lugares, sacados del servicio de rutas de OpenStreetMap (routing.openstreetmap.de, perfil a pie)
@@ -30,83 +32,96 @@ import trinityGlb from '../../assets/modelos/trinity.glb?url';
 import arcoGlb from '../../assets/modelos/washington.glb?url';
 
 const ny = 'estados-unidos/nueva-york';
-const f = (archivo: string, alt: string) => ({ src: `${archivo.startsWith('museos/') ? '' : `${ny}/`}${archivo}.jpg`, alt });
+// Tres orígenes: el rincón (sin prefijo), las páginas de museo (`museos/`) y las fotos propias del recorrido (`ciudades/`).
+const f = (archivo: string, alt: string, encuadre?: 'arriba' | 'abajo') => ({ src: `${/^(museos|ciudades)\//.test(archivo) ? '' : `${ny}/`}${archivo}.jpg`, alt, encuadre });
+
+// El crucero: sale del muelle de la calle 42, baja por el Hudson, pasa frente a la Estatua, llega hasta el Puente de Brooklyn y
+// vuelve. Pasa por los seis puntos donde las fotos de Roberto guardaron la ubicación (19:06 a 20:35); entre ellos es aproximado.
+// Se comprobó que no toca tierra con el contorno oficial de la ciudad (salvo el muelle mismo).
+const CRUCERO: number[][] = [[-74.001,40.7629],[-74.00509,40.7631],[-74.01,40.76],[-74.01323,40.75513],[-74.017,40.74],[-74.0215,40.722],[-74.0255,40.708],[-74.031,40.699],[-74.0385,40.6915],[-74.041,40.6885],[-74.04241,40.68763],[-74.0396,40.6889],[-74.03,40.6935],[-74.02,40.6968],[-74.012,40.6985],[-74.001,40.7023],[-73.9975,40.7047],[-73.9965,40.7055],[-73.9975,40.7047],[-74.001,40.7023],[-74.012,40.6985],[-74.02,40.6968],[-74.0222,40.701],[-74.02216,40.70792],[-74.0195,40.722],[-74.015,40.74],[-74.011,40.7551],[-74.008,40.7605],[-74.00509,40.7631],[-74.001,40.7629]];
 
 const lugares: Lugar[] = [
   // Día 1
-  { id: 'moma', nombre: 'MoMA', tipo: 'Museo', dia: 1, lat: 40.7614, lon: -73.9776, zoom: 16.2, alto: 88, mira: 222,
+  { id: 'moma', nombre: 'MoMA', tipo: 'Museo', dia: 1, hora: 'dia', lat: 40.7614, lon: -73.9776, zoom: 16.2, alto: 88, mira: 222,
     edificio: { puntos: [[-73.9776, 40.7614]], radio: 4 },
     frase: 'Fue lo primero que hicimos, porque nos quedaba cerca del hotel. Yo quería ver sobre todo a Van Gogh y el cuadro de Dalí.',
-    fotos: [f('museos/moma-nueva-york/15-jardin-de-esculturas', 'El jardín de esculturas del MoMA, entre los edificios'), f('museos/moma-nueva-york/13-sala-de-diseno', 'Una sala del MoMA con la muestra de diseño')] },
-  { id: 'times', nombre: 'Times Square', tipo: 'Plaza', dia: 1, lat: 40.758, lon: -73.9855, zoom: 16, alto: 60,
+    fotos: [f('ciudades/nueva-york/moma-jardin', 'El jardín de esculturas del MoMA, entre los edificios'), f('museos/moma-nueva-york/01-van-gogh-noche-estrellada', 'La noche estrellada, de Vincent van Gogh'), f('museos/moma-nueva-york/13-sala-de-diseno', 'Una sala del MoMA con la muestra de diseño')] },
+  { id: 'times', nombre: 'Times Square', tipo: 'Plaza', dia: 1, hora: 'noche', lat: 40.758, lon: -73.9855, zoom: 16, alto: 60,
     edificio: { puntos: [[-73.9865, 40.75622]], radio: 6 },
     frase: 'Me gustó más de noche, por el ambiente y la energía que tiene.',
-    fotos: [f('03-times-square', 'Times Square de noche, llena de gente y de pantallas encendidas')] },
-  { id: 'empire', nombre: 'Empire State', tipo: 'Mirador', dia: 1, lat: 40.74844, lon: -73.98566, zoom: 15, alto: 450, mira: 346,
+    fotos: [f('ciudades/nueva-york/times-square-noche', 'Times Square de noche, con las pantallas encendidas y la plaza llena de gente'), f('ciudades/nueva-york/times-square-tienda', 'Una figura gigante de M&M azul dentro de la tienda de Times Square', 'arriba')] },
+  { id: 'empire', nombre: 'Empire State', tipo: 'Mirador', dia: 1, hora: 'noche', lat: 40.74844, lon: -73.98566, zoom: 15, alto: 450, mira: 346,
     edificio: { puntos: [[-73.98566, 40.74844]], radio: 12 },
     frase: 'Subimos de noche y casi no había fila. Arriba corre algo de viento: en abril conviene ir abrigado.',
-    fotos: [f('05-empire-state-vista-nocturna', 'Manhattan iluminado de noche desde el mirador del Empire State'), f('04-empire-state-calle-34', 'El Empire State iluminado de noche, visto desde la calle 34')] },
+    fotos: [f('ciudades/nueva-york/empire-state-calle', 'El Empire State iluminado de noche, visto desde la calle', 'arriba'), f('ciudades/nueva-york/empire-state-vestibulo', 'El mural dorado del vestíbulo del Empire State, con el edificio en relieve'), f('ciudades/nueva-york/empire-state-vista', 'Las luces de Manhattan de noche desde el mirador del Empire State')] },
   // Día 2
-  { id: 'met', nombre: 'The Met', tipo: 'Museo', dia: 2, lat: 40.77945, lon: -73.9633, zoom: 15.95, alto: 40, dentroDe: 'parque', mira: 328,
+  { id: 'met', nombre: 'The Met', tipo: 'Museo', dia: 2, hora: 'dia', lat: 40.77945, lon: -73.9633, zoom: 15.95, alto: 40, dentroDe: 'parque', mira: 328,
     edificio: { puntos: [[-73.9633, 40.77945], [-73.9638, 40.7788], [-73.9628, 40.7801]], radio: 25 },
     frase: 'Le dedicamos cuatro horas y no bastan. Lo que más nos gustó fue Egipto, que es muy completo.',
     fotos: [f('museos/met-nueva-york/01-fachada', 'La fachada del Met, con sus columnas y la fuente en la entrada'), f('museos/met-nueva-york/08-templo-de-dendur', 'El Templo de Dendur dentro del Met, rodeado de agua')] },
+  { id: 'crucero', nombre: 'Crucero al atardecer', tipo: 'Paseo en barco', dia: 2, hora: 'noche', lat: 40.7629, lon: -74.001, zoom: 15.6, alto: 22, paseo: CRUCERO,
+    frase: 'Sale del muelle de la calle 42, pasa frente a la Estatua y llega hasta el Puente de Brooklyn. Fuimos en cubierta, con algo de viento, mientras se encendían las luces.',
+    fotos: [f('ciudades/nueva-york/crucero-zarpe', 'La orilla de Manhattan vista desde el barco al zarpar, al atardecer'), f('ciudades/nueva-york/crucero-estatua', 'La Estatua de la Libertad iluminada al anochecer, vista desde el barco'), f('ciudades/nueva-york/crucero-puente-de-brooklyn', 'El Puente de Brooklyn con las luces encendidas, visto desde el agua al anochecer'), f('ciudades/nueva-york/crucero-manhattan-de-noche', 'Los rascacielos del sur de Manhattan iluminados de noche, vistos desde el barco')] },
   // Día 3
-  { id: 'parque', nombre: 'Central Park', tipo: 'Parque', dia: 3, lat: 40.7765, lon: -73.9708, zoom: 13.8, alto: 25,
+  { id: 'parque', nombre: 'Central Park', tipo: 'Parque', dia: 3, hora: 'dia', lat: 40.7765, lon: -73.9708, zoom: 13.8, alto: 25,
     frase: 'Lo recorrimos de punta a punta en una mañana. Lo que más disfrutamos fueron las zonas con agua y la fuente Bethesda, la típica pileta de las películas.',
-    fotos: [f('12-fuente-bethesda', 'La Fuente Bethesda y su terraza en Central Park, con el lago al fondo'), f('10-bow-bridge', 'El puente Bow Bridge sobre el lago de Central Park, con un bote a remos'), f('11-alicia', 'La escultura de Alicia en el País de las Maravillas en Central Park'), f('02-wollman-rink', 'La pista de patinaje Wollman Rink con los rascacielos detrás')] },
-  { id: 'biblioteca', nombre: 'Biblioteca Pública', tipo: 'Biblioteca', dia: 3, lat: 40.75318, lon: -73.98225, zoom: 16.1, alto: 46, mira: 299,
+    fotos: [f('12-fuente-bethesda', 'La Fuente Bethesda y su terraza en Central Park, con el lago al fondo'), f('ciudades/nueva-york/central-park-lago', 'Un lago de Central Park entre árboles, con un pequeño mirador de madera en la orilla'), f('ciudades/nueva-york/central-park-estanque', 'El estanque grande de Central Park con su chorro de agua y edificios al fondo')] },
+  { id: 'biblioteca', nombre: 'Biblioteca Pública', tipo: 'Biblioteca', dia: 3, hora: 'dia', lat: 40.75318, lon: -73.98225, zoom: 16.1, alto: 46, mira: 299,
     edificio: { puntos: [[-73.98225, 40.75318]], radio: 12 },
     frase: 'La entrada es gratuita y es de los lugares más lindos por dentro. Al lado, en Bryant Park, nos tomamos un café.',
-    fotos: [f('14-biblioteca-publica', 'La sala de lectura de la Biblioteca Pública de Nueva York, con mesas largas y el techo pintado'), f('13-bryant-park', 'El prado de Bryant Park con los edificios alrededor')] },
-  { id: 'grandcentral', nombre: 'Grand Central', tipo: 'Estación', dia: 3, lat: 40.75275, lon: -73.97725, zoom: 16.1, alto: 55, mira: 29,
+    fotos: [f('ciudades/nueva-york/biblioteca-fachada', 'La fachada de mármol de la Biblioteca Pública de Nueva York, con uno de los leones de piedra de la entrada'), f('ciudades/nueva-york/biblioteca-sala', 'Una sala de la Biblioteca Pública con estantes de libros, lámparas de bronce y techo decorado'), f('ciudades/nueva-york/bryant-park', 'Bryant Park con sus mesas y sillas entre los árboles, rodeado de edificios')] },
+  { id: 'grandcentral', nombre: 'Grand Central', tipo: 'Estación', dia: 3, hora: 'dia', lat: 40.75275, lon: -73.97725, zoom: 16.1, alto: 55, mira: 29,
     edificio: { puntos: [[-73.97725, 40.75275]], radio: 10 },
     frase: 'Entramos a fotografiar el interior y es como estar en un set de filmación.',
     fotos: [f('15-grand-central', 'El hall principal de la estación Grand Central visto desde arriba, lleno de gente')] },
   // Día 4
-  { id: 'catedral', nombre: 'Catedral de San Patricio', tipo: 'Iglesia', dia: 4, lat: 40.7585, lon: -73.976, zoom: 16, alto: 108, mira: 119,
+  { id: 'catedral', nombre: 'Catedral de San Patricio', tipo: 'Iglesia', dia: 4, hora: 'dia', lat: 40.7585, lon: -73.976, zoom: 16, alto: 108, mira: 119,
     edificio: { puntos: [[-73.976, 40.7585]], radio: 10 },
     frase: 'No entramos. Es bonito encontrar una iglesia así entre rascacielos, y el contraste con el entorno la realza.',
-    fotos: [f('17-san-patricio', 'La Catedral de San Patricio con la escultura de Atlas del Rockefeller Center en primer plano')] },
-  { id: 'washington', nombre: 'Washington Square', tipo: 'Plaza', dia: 4, lat: 40.73119, lon: -73.99712, zoom: 16.4, alto: 30, mira: 209,
+    fotos: [f('17-san-patricio', 'La Catedral de San Patricio con la escultura de Atlas del Rockefeller Center en primer plano'), f('ciudades/nueva-york/atlas', 'La escultura de bronce de Atlas vista desde abajo, con un rascacielos del Rockefeller Center detrás')] },
+  { id: 'washington', nombre: 'Washington Square', tipo: 'Plaza', dia: 4, hora: 'dia', lat: 40.73119, lon: -73.99712, zoom: 16.4, alto: 30, mira: 209,
     edificio: { puntos: [[-73.99712, 40.73119]], radio: 4 },
     frase: 'Había música, ajedrecistas, mucha vida, y nos quedamos un rato a contemplar. De ahí caminamos Greenwich Village.',
-    fotos: [f('19-washington-square', 'El arco de Washington Square con músicos tocando en la plaza'), f('20-greenwich-village', 'Una calle de Greenwich Village con casas de ladrillo rojo')] },
-  { id: 'chelsea', nombre: 'Chelsea Market', tipo: 'Mercado', dia: 4, lat: 40.7424, lon: -74.006, zoom: 16.1, alto: 52, mira: 66,
+    fotos: [f('ciudades/nueva-york/washington-square-arco', 'El arco de Washington Square en un día despejado, con gente sentada alrededor de la fuente'), f('ciudades/nueva-york/greenwich-village', 'Una calle de Greenwich Village con casas de ladrillo rojo y escaleras de entrada')] },
+  { id: 'chelsea', nombre: 'Chelsea Market', tipo: 'Mercado', dia: 4, hora: 'dia', lat: 40.7424, lon: -74.006, zoom: 16.1, alto: 52, mira: 66,
     edificio: { puntos: [[-74.006, 40.7424], [-74.0054, 40.74214], [-74.0067, 40.7427]], radio: 3 },
     frase: 'Almorzamos aquí y lo recomendamos: muy buen lugar y con mucha variedad.',
     fotos: [f('21-chelsea-market', 'El pasillo interior de Chelsea Market, con un reloj colgante y un arco de ladrillo')] },
-  { id: 'highline', nombre: 'High Line', tipo: 'Parque', dia: 4, lat: 40.745315, lon: -74.006585, zoom: 16.3, alto: 30, mira: 209,
+  { id: 'highline', nombre: 'High Line', tipo: 'Parque', dia: 4, hora: 'dia', lat: 40.745315, lon: -74.006585, zoom: 16.3, alto: 30, mira: 209,
     frase: 'Lo hicimos completo. Es un muy buen paseo, y se nota que lo aprovecha mucha gente de la ciudad.',
-    fotos: [f('22-high-line', 'El paseo del High Line entre edificios de vidrio, con gente caminando')] },
-  { id: 'barclays', nombre: 'Barclays Center', tipo: 'Estadio', dia: 4, lat: 40.68266, lon: -73.97523, zoom: 16.5, alto: 78, mira: 130,
+    fotos: [f('ciudades/nueva-york/high-line-mural', 'El paseo del High Line con un mural de colores en la pared de un edificio'), f('22-high-line', 'El paseo del High Line entre edificios de vidrio, con gente caminando')] },
+  { id: 'barclays', nombre: 'Barclays Center', tipo: 'Estadio', dia: 4, hora: 'noche', lat: 40.68266, lon: -73.97523, zoom: 16.5, alto: 78, mira: 130,
     edificio: { puntos: [[-73.97523, 40.68266]], radio: 4 },
     frase: 'Vinimos a ver a los Nets contra Miami y resultó ser el último partido de Dwyane Wade. Fue un regalo.',
-    fotos: [f('23-barclays-center', 'La entrada del Barclays Center en Brooklyn, con hinchas llegando al partido')] },
+    fotos: [f('23-barclays-center', 'La entrada del Barclays Center en Brooklyn, con hinchas llegando al partido'), f('ciudades/nueva-york/barclays-partido', 'La cancha del Barclays Center vista desde la galería durante el partido de los Nets')] },
   // Día 5
-  { id: 'rockefeller', nombre: 'Top of the Rock', tipo: 'Mirador', dia: 5, lat: 40.759, lon: -73.97927, zoom: 15.5, alto: 275, mira: 338,
+  { id: 'rockefeller', nombre: 'Top of the Rock', tipo: 'Mirador', dia: 5, hora: 'dia', lat: 40.759, lon: -73.97927, zoom: 15.5, alto: 275, mira: 338,
     edificio: { puntos: [[-73.97927, 40.759]], radio: 12 },
     frase: 'Subimos de día. De los dos miradores me gustó más este, con el Empire State imponente al medio.',
-    fotos: [f('24-top-of-the-rock', 'Manhattan de día desde el Top of the Rock, con el Empire State al centro'), f('18-cafe-rockefeller', 'Dos cafés y algo dulce sobre un banco del Rockefeller Center, junto a una guía de Nueva York')] },
-  { id: 'libertad', nombre: 'Estatua de la Libertad', tipo: 'Monumento', dia: 5, lat: 40.68925, lon: -74.0445, zoom: 16.7, alto: 100, mira: 5,
+    fotos: [f('ciudades/nueva-york/top-of-the-rock-vista', 'Manhattan de día desde el Top of the Rock, con el Empire State al centro'), f('ciudades/nueva-york/rockefeller-prometeo', 'La escultura dorada de Prometeo en la plaza del Rockefeller Center, bajo una fila de banderas', 'abajo')] },
+  { id: 'libertad', nombre: 'Estatua de la Libertad', tipo: 'Monumento', dia: 5, hora: 'dia', lat: 40.68925, lon: -74.0445, zoom: 16.7, alto: 100, mira: 5,
     // Se llega en ferry: el tramo a pie termina en el embarcadero de Battery Park.
     embarque: { punto: [-74.016775, 40.703463], nombre: 'el embarcadero de Battery Park' },
     frase: 'La fila para el ferry es larga. No subimos, solo recorrimos la isla, que tiene postales maravillosas de la bahía y de la ciudad.',
-    fotos: [f('25-estatua-de-la-libertad', 'La Estatua de la Libertad vista desde abajo, sobre su pedestal'), f('07-estatua-atardecer', 'La Estatua de la Libertad vista desde el agua al atardecer')] },
-  { id: 'trinity', nombre: 'Trinity Church', tipo: 'Iglesia', dia: 5, lat: 40.70805, lon: -74.01215, zoom: 16.3, alto: 90, mira: 299,
+    fotos: [f('ciudades/nueva-york/estatua-desde-el-ferry', 'La Estatua de la Libertad y su isla vistas desde el ferry'), f('ciudades/nueva-york/estatua-desde-abajo', 'La Estatua de la Libertad vista desde abajo, sobre su pedestal y el fuerte de piedra')] },
+  { id: 'trinity', nombre: 'Trinity Church', tipo: 'Iglesia', dia: 5, hora: 'dia', lat: 40.70805, lon: -74.01215, zoom: 16.3, alto: 90, mira: 299,
     edificio: { puntos: [[-74.01215, 40.70805]], radio: 8 },
     frase: 'Los cementerios nos llamaron la atención por lo céntricos que son: se nota que ahí empezó Nueva York.',
     fotos: [f('26-trinity-church', 'Las lápidas antiguas del cementerio de Trinity Church, rodeadas de edificios')] },
-  { id: 'memorial', nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', dia: 5, lat: 40.711585, lon: -74.013129, zoom: 16.35, alto: 34, mira: 29,
+  { id: 'memorial', nombre: 'Memorial del 11 de septiembre', tipo: 'Memorial', dia: 5, hora: 'dia', lat: 40.711585, lon: -74.013129, zoom: 16.35, alto: 34, mira: 29,
     frase: 'Es impactante, y sobre todo la exhibición del museo.',
-    fotos: [f('27-memorial', 'Una de las piletas del Memorial del 11 de septiembre, con los edificios nuevos alrededor')] },
-  { id: 'brooklyn', nombre: 'Puente de Brooklyn', tipo: 'Puente', dia: 5, lat: 40.705692, lon: -73.996346, zoom: 14.8, alto: 95, mira: 20,
+    fotos: [f('27-memorial', 'Una de las piletas del Memorial del 11 de septiembre, con los edificios nuevos alrededor'), f('ciudades/nueva-york/memorial-columna', 'Una columna de acero cubierta de mensajes y recuerdos, dentro del museo del 11 de septiembre')] },
+  { id: 'brooklyn', nombre: 'Puente de Brooklyn', tipo: 'Puente', dia: 5, hora: 'dia', lat: 40.705692, lon: -73.996346, zoom: 14.8, alto: 95, mira: 20,
     frase: 'Lo cruzamos al atardecer, lento y con calma, con un buen contraste de colores en el cielo.',
-    fotos: [f('28-puente-de-brooklyn', 'La pasarela de madera del Puente de Brooklyn hacia una de sus torres, al atardecer')] },
-  { id: 'dumbo', nombre: 'Dumbo', tipo: 'Barrio', dia: 5, lat: 40.7045, lon: -73.9905, zoom: 15.2, alto: 30, mira: 330,
-    frase: 'Descansamos y nos quedamos contemplando la ciudad hasta que oscureció. Volvimos en metro.',
-    fotos: [f('portada', 'El Puente de Brooklyn y los edificios de Manhattan vistos desde la orilla de Dumbo')] },
+    fotos: [f('ciudades/nueva-york/puente-de-brooklyn-torre', 'Una de las torres de piedra del Puente de Brooklyn entre sus cables, con el cielo del atardecer')] },
+  { id: 'dumbo', nombre: 'Dumbo', tipo: 'Barrio', dia: 5, hora: 'noche', lat: 40.7045, lon: -73.9905, zoom: 15.2, alto: 30, mira: 330,
+    frase: 'Descansamos y nos quedamos contemplando la ciudad hasta que oscureció.',
+    fotos: [f('ciudades/nueva-york/dumbo-puente-de-manhattan', 'El Puente de Manhattan con las luces encendidas al anochecer, visto desde la orilla de Dumbo'), f('portada', 'El Puente de Brooklyn y los edificios de Manhattan vistos desde la orilla de Dumbo')] },
 
+  // El hotel se marca porque Roberto lo pidió y ya lo recomienda en el rincón. Ocupa parte del edificio del Park Central.
+  { id: 'hotel', nombre: 'Nuestro hotel', tipo: 'The Manhattan Club', lat: 40.76472, lon: -73.98119, zoom: 15.8, alto: 118, referencia: true,
+    edificio: { puntos: [[-73.98119, 40.76472]], radio: 6 },
+    frase: 'Nos alojamos aquí, entre Times Square y Central Park. Esa ubicación ordenó todo el viaje: lo primero que hicimos al llegar quedaba a pasos.' },
   { id: 'chrysler', nombre: 'Chrysler', tipo: 'Para ubicarse', lat: 40.75162, lon: -73.9755, zoom: 15.2, alto: 325, referencia: true,
     edificio: { puntos: [[-73.9755, 40.75162]], radio: 10 },
     frase: 'Se terminó en 1930 y mide 319 metros. Es el de la punta art déco.' },
@@ -140,12 +155,12 @@ const estatua = [
 export const nuevaYork: Ciudad = {
   id: 'nueva-york',
   nombre: 'Nueva York',
-  mapa: 'prueba/nueva-york',
+  mapa: 'ciudades/nueva-york',
   relato: 'estados-unidos/nueva-york',
   lugares,
-  dias: ['Cerca del hotel', 'El Met', 'Central Park y la calle 42', 'Del Rockefeller a Brooklyn', 'El último día'],
+  dias: ['Cerca del hotel', 'El Met y el barco', 'Central Park y la calle 42', 'Del Rockefeller a Brooklyn', 'El último día'],
   caminos: rutas,
-  notaRecorrido: 'más el ferry a la Estatua',
+  notaRecorrido: 'sin contar el crucero ni el ferry a la Estatua',
   notaDistancias: 'Central Park se mide desde el lago; el Puente de Brooklyn, hasta la mitad; el High Line, en la calle 19; la Estatua, hasta el embarcadero.',
   escena: {
     rumbo: 29, // Las avenidas de Manhattan quedan verticales

@@ -2,6 +2,7 @@
 // Se arma solo con los rincones y viajes que existan; no hay que mantenerlo a mano.
 import type { APIRoute } from 'astro';
 import { rinconesPublicados, viajesConRincones, url, urlRincon, urlViaje } from '../lib/datos';
+import { ciudades } from '../lib/ciudades/publicadas';
 
 const dia = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -22,6 +23,8 @@ export const GET: APIRoute = async ({ site }) => {
     { ruta: url('museos/museo-picasso-malaga') },
     { ruta: url('museos/met-nueva-york') },
     { ruta: url('museos/moma-nueva-york') },
+    { ruta: url('ciudades') },
+    ...ciudades.map(({ ciudad }) => ({ ruta: url(ciudad.mapa) })),
     { ruta: url('sobre-mi') },
   ];
 

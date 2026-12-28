@@ -90,7 +90,8 @@ const accion = SITIO.suscripcion ? `https://buttondown.com/api/emails/embed-subs
   }
   @media (max-width: 720px) {
     .suscribir__fila {
-      grid-template-columns: 1fr;
+      /* minmax(0, ...) deja que el campo del correo se achique: sin eso, en celulares de 360 px o menos la página se salía del ancho. */
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

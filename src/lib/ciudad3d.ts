@@ -16,6 +16,10 @@ export type LugarCiudad = {
   lon: number;
   // Día del viaje (1, 2, 3...), si el recorrido de la ciudad va por días.
   dia?: number;
+  // Cómo estaba la ciudad cuando se visitó. Al abrir el lugar, el mapa se pone de noche o de día.
+  hora?: Modo;
+  // Paseo en barco que parte de aquí: trazado [lon, lat] por el agua. Se dibuja punteado, y al abrir el lugar se ve entero.
+  paseo?: number[][];
   zoom: number;
   // Metros sobre el suelo a los que flota el punto, para que quede sobre el techo.
   alto: number;
@@ -427,11 +431,19 @@ export function crearCiudad(
       m.flyTo({ center: escena.entrada.centro, zoom: escena.entrada.zoom, pitch: 66, bearing: escena.rumbo, duration: dur(4500), curve: 1.2 });
     },
     /** `tapado` y `lado`: píxeles de abajo y de la izquierda que cubre la ficha; el lugar se centra en lo que queda libre. */
-    ir(l: LugarCiudad, tapado = 0, lado = 0, tramo?: Tramo, ms = 2400) {
+    ir(l: LugarCiudad, tapado = 0, lado = 0, tramo?: Tramo | Tramo[], ms = 2400) {
       activar(l.id);
-      e.tramo = tramo ? [tramo] : [];
+      e.tramo = tramo ? [tramo].flat() : [];
+      if (l.hora) e.modo = l.hora;
       e.aclarar = (Boolean(l.edificio) && !l.referencia) || Boolean(escena.modelos?.some((x) => x.planta && x.lugar === l.id));
       pintar();
+      if (l.paseo) {
+        // Un paseo en barco se mira completo, no solo el muelle.
+        const zona = new maplibregl.LngLatBounds();
+        l.paseo.forEach((c) => zona.extend(c as [number, number]));
+        m.fitBounds(zona, { padding: { top: 56, bottom: tapado + 28, left: lado + 32, right: 32 }, pitch: 20, bearing: escena.rumbo, duration: dur(ms) });
+        return;
+      }
       const alto = m.getContainer().clientHeight;
       const libre = alto - tapado;
       // Con poco espacio libre se mira de un poco más lejos, para que el lugar quepa.
@@ -450,6 +462,19 @@ export function crearCiudad(
       e.aclarar = false;
       pintar();
       m.fitBounds(limites, { padding: MARGEN, pitch: 35, bearing: escena.rumbo, duration: dur(2000) });
+    },
+    /** Varios lugares a la vez, con sus tramos: la portada de un día del recorrido. */
+    varios(ls: LugarCiudad[], tramos: Tramo[], tapado = 0, lado = 0, hora?: Modo) {
+      activar(...ls.map((l) => l.id));
+      e.tramo = tramos;
+      e.aclarar = false;
+      if (hora) e.modo = hora;
+      pintar();
+      const zona = new maplibregl.LngLatBounds();
+      ls.forEach((l) => zona.extend([l.lon, l.lat]));
+      tramos.forEach((t) => [...t.calle, ...t.ferry].forEach((c) => zona.extend(c as [number, number])));
+      // Casi desde arriba, como un plano: así caben todas las paradas, y el contraste con la vista en 3D de cada lugar se nota.
+      m.fitBounds(zona, { padding: { top: 76, bottom: tapado + 36, left: lado + 44, right: 44 }, pitch: 20, bearing: escena.rumbo, maxZoom: 15, duration: dur(2000) });
     },
     entre(a: LugarCiudad, b: LugarCiudad, t: Tramo) {
       activar(a.id, b.id);

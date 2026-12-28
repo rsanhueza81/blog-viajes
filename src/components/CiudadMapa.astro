@@ -24,27 +24,29 @@ recorrido.forEach((a, i) => {
     if (!caminos[`${a.id}-${b.id}`] && !caminos[`${b.id}-${a.id}`]) throw new Error(`${ciudad.nombre}: falta el tramo a pie ${a.id}-${b.id} (scripts/rutas-ciudad.mjs).`);
   });
 });
-// Las fotos salen de los rincones y, para los museos, de sus páginas (src/assets/museos).
+// Las fotos salen de los rincones, de las páginas de museo (src/assets/museos) y de las propias del recorrido (src/assets/ciudades).
 const archivos = {
   ...import.meta.glob<{ default: ImageMetadata }>('../content/rincones/*/*/*.jpg', { eager: true }),
   ...import.meta.glob<{ default: ImageMetadata }>('../assets/museos/*/*.jpg', { eager: true }),
+  ...import.meta.glob<{ default: ImageMetadata }>('../assets/ciudades/*/*.jpg', { eager: true }),
 };
 const archivo = (ruta: string) => {
   const k = Object.keys(archivos).find((r) => r.endsWith(ruta));
   if (!k) throw new Error(`Falta la foto ${ruta}`);
   return archivos[k].default;
 };
-const src = async (ruta: string, width: number, height?: number) =>
-  (await getImage({ src: archivo(ruta), width, height, format: 'webp', ...(height ? { fit: 'cover' as const, position: 'attention' } : {}) })).src;
+const LADO = { arriba: 'top', abajo: 'bottom' } as const;
+const src = async (ruta: string, width: number, height?: number, encuadre?: keyof typeof LADO) =>
+  (await getImage({ src: archivo(ruta), width, height, format: 'webp', ...(height ? { fit: 'cover' as const, position: encuadre ? LADO[encuadre] : 'attention' } : {}) })).src;
 
 const fotos: Record<string, { ficha: string; grande: string; alt: string }[]> = {};
 const miniaturas: Record<string, string> = {};
 for (const l of recorrido) {
-  miniaturas[l.id] = await src(l.fotos![0].src, 138, 138);
-  fotos[l.id] = await Promise.all(l.fotos!.map(async (f) => ({ ficha: await src(f.src, 800, 440), grande: await src(f.src, 1600), alt: f.alt })));
+  miniaturas[l.id] = await src(l.fotos![0].src, 138, 138, l.fotos![0].encuadre);
+  fotos[l.id] = await Promise.all(l.fotos!.map(async (f) => ({ ficha: await src(f.src, 800, 440, f.encuadre), grande: await src(f.src, 1600), alt: f.alt })));
 }
 
-// Con `dias`, el recorrido va por capítulos: cada día se camina por separado y no se suma el salto entre un día y el siguiente.
+// Con `dias`, el recorrido va por capítulos: cada día se recorre por separado y no se suma el salto entre un día y el siguiente.
 const dias = ciudad.dias;
 if (dias) {
   recorrido.forEach((l, i) => {
@@ -60,12 +62,14 @@ const enMaps = (ls: typeof recorrido) => {
 };
 const grupos = (dias ?? ['']).map((titulo, i) => {
   const suyos = dias ? recorrido.filter((l) => l.dia === i + 1) : recorrido;
+  // La distancia por las calles entre una parada y la siguiente. No dice cómo se hizo cada tramo (a pie, en metro o en bus).
   const metros = suyos.slice(1).reduce((s, l, k) => s + tramo(suyos[k], l).metros, 0);
   return { n: i + 1, titulo, lugares: suyos, metros, maps: suyos.length > 1 ? enMaps(suyos) : '' };
 });
 const kmTotal = km(grupos.reduce((s, g) => s + g.metros, 0));
 const relato = url(ciudad.relato);
-const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena, fotos, miniaturas, relato, ejemplo, dias };
+const infoDias = dias && grupos.map((g) => ({ titulo: g.titulo, metros: g.metros, maps: g.maps, paradas: g.lugares.map((l) => l.nombre) }));
+const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena, fotos, miniaturas, relato, ejemplo, dias: infoDias };
 ---
 
 <section class="ciudad" data-modo="noche">
@@ -107,7 +111,7 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
     </div>
     <h2 class="subtitulo semiancho">El recorrido</h2>
     <p class="nota">
-      En el mismo orden del <a href={relato}>relato</a>{dias && ', día por día'}. Son {kmTotal} km a pie{dias && ` entre los ${dias.length} días`}{ciudad.notaRecorrido && `, ${ciudad.notaRecorrido}`}.
+      En el mismo orden del <a href={relato}>relato</a>{dias && ', día por día'}. Son {kmTotal} km por las calles{dias && ` entre los ${dias.length} días`}{ciudad.notaRecorrido && `, ${ciudad.notaRecorrido}`}.
     </p>
     {grupos.map((g) => (
       <>
@@ -118,7 +122,7 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
               <strong>{g.titulo}</strong>
             </button>
             <small>
-              {g.metros > 0 ? `${km(g.metros)} km a pie` : 'Una parada'}
+              {g.metros > 0 ? `${km(g.metros)} km entre paradas` : 'Una parada'}
               {g.maps && <> · <a href={g.maps} target="_blank" rel="noopener">Google Maps</a></>}
             </small>
           </div>
@@ -146,7 +150,7 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
       </label>
       <p class="resultado" role="status" data-resultado></p>
       <p class="nota" data-metro hidden><a target="_blank" rel="noopener">Ver cómo ir en metro</a></p>
-      <p class="fuente">Distancias a pie según las rutas de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. {ciudad.notaDistancias}</p>
+      <p class="fuente">Distancias por las calles, según las rutas de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. {ciudad.notaDistancias}</p>
       {escena.modelos?.filter((x) => x.credito).map(({ lugar, credito }) => (
         <p class="fuente">
           {lugares.find((l) => l.id === lugar)!.nombre} en 3D: adaptada de <a href={credito!.enlace} target="_blank" rel="noopener">{credito!.texto}</a> (<a href={credito!.enlaceLicencia} target="_blank" rel="noopener">{credito!.licencia}</a>).
@@ -176,14 +180,14 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
     relato: string;
     escena: Escena;
     ejemplo: boolean;
-    dias?: string[];
+    dias?: { titulo: string; metros: number; maps: string; paradas: string[] }[];
   };
 
   const s = document.querySelector<HTMLElement>('.ciudad')!;
   const q = <T extends HTMLElement>(sel: string) => s.querySelector<T>(sel)!;
   const { lugares, caminos, escena, fotos, miniaturas, relato, ejemplo, dias }: Datos = JSON.parse(q('[data-datos]').textContent!);
   const recorrido = lugares.filter((l) => !l.referencia);
-  // Por capítulos: entre el último lugar de un día y el primero del siguiente no se camina.
+  // Por capítulos: el último lugar de un día y el primero del siguiente no se unen.
   const mismoDia = (a: LugarCiudad, b: LugarCiudad) => !dias || a.dia === b.dia;
   const estado = q('.estado');
   const ficha = q('.ficha');
@@ -239,6 +243,8 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
       let relojFotos = 0;
       // Si se partió desde el título de un día, el recorrido guiado termina con ese día.
       let soloDia = 0;
+      // Día cuya portada se está mostrando, antes de entrar a su primer lugar. 0 si hay un lugar abierto o nada.
+      let capitulo = 0;
 
       const marcar = (...ids: string[]) =>
         s.querySelectorAll<HTMLElement>('.lugar').forEach((b) => {
@@ -252,25 +258,34 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         andando = false;
         clearTimeout(reloj);
         clearInterval(relojFotos);
-        q('[data-tocar]').textContent = actual && !actual.referencia && actual !== recorrido[0] ? 'Seguir' : 'Recorrer';
+        q('[data-tocar]').textContent = !capitulo && actual && !actual.referencia && actual !== recorrido[0] ? 'Seguir' : 'Recorrer';
         ficha.classList.remove('andando');
       };
       const cerrar = () => {
         pausar();
         actual = null;
         soloDia = 0;
+        capitulo = 0;
         ficha.hidden = true;
         agrandar(false);
         partir.hidden = false;
         marcar();
         direccion('');
       };
-      let tramoActual: Tramo | undefined;
+      let tramoActual: Tramo[] = [];
+      const ponerModo = (modo: 'noche' | 'dia') => {
+        s.dataset.modo = modo;
+        q('[data-modo-boton]').textContent = modo === 'noche' ? 'De día' : 'De noche';
+      };
+      /** Píxeles que tapa la ficha: abajo en el celular, a la izquierda en pantallas grandes. */
+      const tapado = (): [number, number] => {
+        const ancha = ficha.offsetWidth > marco.clientWidth * 0.7;
+        return [ancha ? marco.clientHeight - ficha.offsetTop : 0, ancha ? 0 : ficha.offsetLeft + ficha.offsetWidth];
+      };
       /** Lleva el mapa al lugar abierto, dejándolo en la parte que la ficha no tapa. */
       const enfocar = (ms?: number) => {
-        // En el celular la ficha ocupa todo el ancho; en pantallas grandes queda a un lado.
-        const ancha = ficha.offsetWidth > marco.clientWidth * 0.7;
-        ciudad.ir(actual!, ancha ? marco.clientHeight - ficha.offsetTop : 0, ancha ? 0 : ficha.offsetLeft + ficha.offsetWidth, tramoActual, ms);
+        if (!actual) return;
+        ciudad.ir(actual, ...tapado(), tramoActual, ms);
       };
       /** En el celular la ficha parte baja, para que se vea la ciudad, y se agranda al tocar el texto. */
       const agrandar = (si: boolean) => {
@@ -281,9 +296,12 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         mas.setAttribute('aria-expanded', String(si));
         irAFoto(galeria, foto, false);
       };
-      /** Muestra un lugar. Con `desde`, dibuja además cómo se llega caminando desde el anterior. */
+      /** Muestra un lugar. Con `desde`, dibuja además el camino por las calles desde el anterior. */
       const abrir = (l: LugarCiudad, desde?: LugarCiudad) => {
         actual = l;
+        capitulo = 0;
+        ficha.classList.remove('capitulo');
+        if (l.hora) ponerModo(l.hora);
         const n = recorrido.indexOf(l);
         const suyas = fotos[l.id] ?? [];
         galeria.replaceChildren(
@@ -317,7 +335,7 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         q('[data-paso]').textContent = c
           ? `${pre}${delDia ? `${delDia.indexOf(l) + 1} de ${delDia.length}` : `${n + 1} de ${recorrido.length}`}. A ${largo(c.metros)} de ${desde!.nombre}${c.isla ? ', más el ferry' : ''}`
           : delDia && andando && l === delDia[0]
-            ? `${pre}${dias![l.dia! - 1]}`
+            ? `${pre}1 de ${delDia.length}`
             : cerca
               ? `${pre}Cerca: ${cerca.o.nombre}, a ${largo(cerca.c.metros)}${cerca.c.isla ? ' más el ferry' : ''}`
               : l.tipo;
@@ -326,7 +344,9 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         const leer = q<HTMLAnchorElement>('[data-relato]');
         leer.hidden = Boolean(l.referencia);
         leer.href = `${relato}#${l.id}`;
-        q<HTMLAnchorElement>('[data-google]').href = `https://www.google.com/maps/search/?api=1&query=${l.lat}%2C${l.lon}`;
+        const google = q<HTMLAnchorElement>('[data-google]');
+        google.hidden = false;
+        google.href = `https://www.google.com/maps/search/?api=1&query=${l.lat}%2C${l.lon}`;
         s.querySelectorAll('[data-avance] i').forEach((i, k) => i.classList.toggle('hecho', n >= 0 && k <= n));
 
         ficha.hidden = false;
@@ -339,18 +359,61 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         ficha.style.animation = '';
         marcar(l.id);
         if (!l.referencia) direccion(`#${l.id}`);
-        tramoActual = c ? c.tramo : undefined;
+        tramoActual = [...(c ? [c.tramo] : []), ...(l.paseo ? [{ calle: [], ferry: l.paseo }] : [])];
         enfocar();
+        if (!andando) pausar();
+      };
+      /** Portada de un día: sus paradas y su ruta a la vista, antes de entrar al primer lugar. */
+      const abrirDia = (dia: number) => {
+        const suyos = recorrido.filter((l) => l.dia === dia);
+        const info = dias![dia - 1];
+        capitulo = dia;
+        actual = null;
+        galeria.replaceChildren();
+        ficha.classList.add('sin-fotos', 'capitulo');
+        q('[data-paso]').textContent = `Día ${dia} de ${dias!.length}`;
+        q('[data-nombre]').textContent = info.titulo;
+        const p = info.paradas;
+        q('[data-frase]').textContent = `${p.length > 1 ? `${p.slice(0, -1).join(', ')} y ${p.at(-1)}` : p[0]}.${info.metros ? ` ${largo(info.metros)} entre paradas.` : ''}`;
+        q('[data-relato]').hidden = true;
+        const google = q<HTMLAnchorElement>('[data-google]');
+        google.hidden = !info.maps;
+        google.href = info.maps;
+        const primero = recorrido.indexOf(suyos[0]);
+        s.querySelectorAll('[data-avance] i').forEach((i, k) => i.classList.toggle('hecho', k < primero));
+        ficha.hidden = false;
+        partir.hidden = true;
+        ficha.style.animation = 'none';
+        void ficha.offsetWidth;
+        ficha.style.animation = '';
+        marcar(...suyos.map((l) => l.id));
+        direccion(`#dia-${dia}`);
+        const hora = suyos[0].hora;
+        if (hora) ponerModo(hora);
+        tramoActual = [];
+        ciudad.varios(suyos, completo(dia), ...tapado(), hora);
         if (!andando) pausar();
       };
 
       // --- Recorrido guiado: sigue el orden del relato ---
-      const completo = (dia = 0) =>
-        recorrido.slice(1).flatMap((l, i) => (mismoDia(recorrido[i], l) && (!dia || l.dia === dia) ? [camino(recorrido[i], l).tramo] : []));
+      const completo = (dia = 0): Tramo[] => [
+        ...recorrido.slice(1).flatMap((l, i) => (mismoDia(recorrido[i], l) && (!dia || l.dia === dia) ? [camino(recorrido[i], l).tramo] : [])),
+        ...recorrido.flatMap((l) => (l.paseo && (!dia || l.dia === dia) ? [{ calle: [], ferry: l.paseo }] : [])),
+      ];
       const programar = () => {
         clearTimeout(reloj);
         clearInterval(relojFotos);
-        if (!andando || !actual) return;
+        if (!andando) return;
+        if (capitulo) {
+          // La portada del día se queda un momento y después entra al primer lugar.
+          const dia = capitulo;
+          reloj = window.setTimeout(() => {
+            abrir(recorrido.find((l) => l.dia === dia)!);
+            programar();
+          }, 4400);
+          return;
+        }
+        if (!actual) return;
         const cuantas = Math.max(1, galeria.childElementCount);
         // 2,4 s de vuelo, y después unos 3 s por foto.
         relojFotos = window.setInterval(() => {
@@ -358,8 +421,10 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         }, 3600);
         reloj = window.setTimeout(() => {
           const i = recorrido.indexOf(actual!);
-          if (i < recorrido.length - 1 && (!soloDia || recorrido[i + 1].dia === soloDia)) {
-            abrir(recorrido[i + 1], recorrido[i]);
+          const sig = recorrido[i + 1];
+          if (sig && (!soloDia || sig.dia === soloDia)) {
+            if (dias && !mismoDia(recorrido[i], sig)) abrirDia(sig.dia!);
+            else abrir(sig, recorrido[i]);
             programar();
           } else {
             const dia = soloDia;
@@ -375,15 +440,26 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         agrandar(false);
         ficha.classList.add('andando');
         q('[data-tocar]').textContent = 'Pausar';
-        if (i < 0) abrir(recorrido[0]);
-        else if (i < recorrido.length - 1) abrir(recorrido[i + 1], recorrido[i]);
-        else abrir(recorrido[0]);
+        const partida = () => (dias ? abrirDia(1) : abrir(recorrido[0]));
+        if (capitulo) abrir(recorrido.find((l) => l.dia === capitulo)!);
+        else if (i < 0 || i === recorrido.length - 1) partida();
+        else if (dias && !mismoDia(recorrido[i], recorrido[i + 1])) {
+          soloDia = 0;
+          abrirDia(recorrido[i + 1].dia!);
+        } else abrir(recorrido[i + 1], recorrido[i]);
         programar();
       };
       const pasar = (paso: number) => {
-        const i = actual ? recorrido.indexOf(actual) : -1;
-        const j = i < 0 ? 0 : (i + paso + recorrido.length) % recorrido.length;
-        abrir(recorrido[j], j > 0 ? recorrido[j - 1] : undefined);
+        if (capitulo) {
+          // Desde la portada de un día: adelante entra a su primer lugar; atrás vuelve al último del día anterior.
+          const k = recorrido.findIndex((l) => l.dia === capitulo);
+          abrir(recorrido[paso > 0 ? k : (k - 1 + recorrido.length) % recorrido.length]);
+        } else {
+          const i = actual ? recorrido.indexOf(actual) : -1;
+          const j = i < 0 ? 0 : (i + paso + recorrido.length) % recorrido.length;
+          if (dias && paso > 0 && (i < 0 || !mismoDia(recorrido[i], recorrido[j]))) abrirDia(recorrido[j].dia!);
+          else abrir(recorrido[j], j > 0 ? recorrido[j - 1] : undefined);
+        }
         programar();
       };
       const elegir = (l: LugarCiudad) => {
@@ -393,15 +469,14 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
       };
       /** Recorre solo un día, desde su primer lugar. */
       const andarDia = (dia: number) => {
-        const primero = recorrido.find((l) => l.dia === dia);
-        if (!primero) return false;
+        if (!dias || !recorrido.some((l) => l.dia === dia)) return false;
         pausar();
         soloDia = dia;
         andando = true;
         agrandar(false);
         ficha.classList.add('andando');
         q('[data-tocar]').textContent = 'Pausar';
-        abrir(primero);
+        abrirDia(dia);
         programar();
         return true;
       };
@@ -413,7 +488,9 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         const l = por(id);
         if (l) elegir(l);
         else if (id === 'recorrer') andar();
-        else if (/^dia-\d+$/.test(id) && andarDia(Number(id.slice(4)))) direccion(`#${id}`);
+        else if (/^dia-\d+$/.test(id) && andarDia(Number(id.slice(4)))) {
+          // La portada del día ya dejó su enlace en la dirección.
+        }
         else return false;
         alMapa();
         return true;
@@ -474,10 +551,9 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
         ciudad.todos(completo());
         alMapa();
       });
-      q('[data-modo-boton]').addEventListener('click', (e) => {
+      q('[data-modo-boton]').addEventListener('click', () => {
         const modo = s.dataset.modo === 'noche' ? 'dia' : 'noche';
-        s.dataset.modo = modo;
-        (e.currentTarget as HTMLElement).textContent = modo === 'noche' ? 'De día' : 'De noche';
+        ponerModo(modo);
         ciudad.modo(modo);
       });
 

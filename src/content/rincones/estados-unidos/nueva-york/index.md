@@ -141,6 +141,7 @@ fotos:
   - src: ./18-cafe-rockefeller.jpg
     alt: "Dos cafés, un muffin y un brownie sobre un banco, junto a una guía de Nueva York"
     pie: Un café en el Rockefeller Center, con la guía al lado.
+ciudad: nueva-york
 borrador: false
 ---
 
@@ -174,7 +175,7 @@ Después caminamos hasta la entrada de [Central Park](https://www.centralparknyc
 
 <span id="met"></span>Al [Met](https://www.metmuseum.org/) le dedicamos cuatro horas y no bastan. Lo que más nos gustó fue Egipto, que es muy completo. También Grecia y, a mí en lo personal, las pinturas. Terminamos corriendo. El detalle está en la página del [Met en la sección Museos](/museos/met-nueva-york/).
 
-El crucero sale del muelle de la calle 42 y dura cerca de tres horas. Nos tocó al atardecer porque era el horario que teníamos disponible, y resultó un acierto. Fuimos en cubierta, con algo de viento y muy buena energía, porque iba bastante gente. Desde el agua Nueva York luce espléndida: los grandes edificios, las luces que se van encendiendo, un buen juego de colores. Los puentes también, con esa mezcla de lo antiguo y lo moderno.
+<span id="crucero"></span>El crucero sale del muelle de la calle 42 y dura cerca de tres horas. Nos tocó al atardecer porque era el horario que teníamos disponible, y resultó un acierto. Fuimos en cubierta, con algo de viento y muy buena energía, porque iba bastante gente. Desde el agua Nueva York luce espléndida: los grandes edificios, las luces que se van encendiendo, un buen juego de colores. Los puentes también, con esa mezcla de lo antiguo y lo moderno.
 
 <!-- foto -->
 
