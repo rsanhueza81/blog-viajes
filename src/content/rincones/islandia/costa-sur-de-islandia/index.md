@@ -70,65 +70,57 @@ fotos:
 
 Desde Reykjavík recorrimos en auto la costa sur de Islandia, del 16 al 18 de abril de 2023: cascadas, playas negras, glaciares y lagunas con hielo. Fue un viaje inolvidable.
 
-Un aviso antes de partir: acá el tiempo cambia de un rato a otro, y los planes también. Hay que andar con varias capas de ropa, y con café y una muda a mano.
+Un aviso antes de partir: acá el tiempo cambia de un rato a otro, y los planes también. Conviene andar con varias capas de ropa, y con café y una muda a mano.
 
-La primera parada fue Seljalandsfoss. Estacionas, caminas un poco y llegas a la cascada. Ahí tienes dos opciones: meterte por detrás o seguir por el camino, donde hay una cascada más pequeña. Nosotros nos metimos detrás. Si sigues unos 150 metros más, llegas a un riachuelo que sale de entre dos paredes de roca. Te metes por la orilla, pisando piedras, y adentro está el rincón secreto: Gljúfrabúi, una cascada escondida entre esas paredes. Lleva zapatos que se puedan mojar. Nosotros pagamos solo el estacionamiento, que hoy sale unos 8 dólares.
+La primera parada fue Seljalandsfoss. Estacionamos, caminamos un poco y ahí estaba la cascada, cayendo desde el acantilado. Se puede pasar por detrás del agua o seguir por el camino, hacia una cascada más pequeña; nosotros nos metimos detrás: nos mojamos un poco, no tanto, y desde ahí salen buenas fotos. Unos 150 metros más allá aparece un riachuelo que sale de entre dos paredes de roca. Entramos por la orilla, pisando piedras, y adentro estaba el rincón secreto: Gljúfrabúi, una cascada escondida entre esas paredes, que cae frente a una roca enorme con la luz entrando desde arriba. Mejor ir con zapatos que se puedan mojar. Pagamos solo el estacionamiento, que hoy sale unos 8 dólares.
 
-Skógafoss es impresionante. Abajo te llega el agua y había bastante gente buscando la mejor foto. Al lado hay una escalera de 527 peldaños, que cansa bastante.
+<!-- foto -->
 
-Arriba el paseo sigue: hay un sendero al lado del río, con más cascadas. Puedes caminar un rato y devolverte, que fue lo que hicimos nosotros en unas dos horas, o seguir por horas, e incluso por días, hasta Þórsmörk.
+Skógafoss cae como una cortina ancha. Abajo nos llegaba el agua y había bastante gente buscando la mejor foto. Al lado sube una escalera de 527 peldaños, que cansa bastante. Arriba el paseo sigue por un sendero pegado al río, con más cascadas. Nosotros caminamos un rato y nos devolvimos, en unas dos horas, pero se puede seguir por horas, e incluso por días, hasta Þórsmörk.
 
-Para llegar al avión de Sólheimasandur hay dos opciones: el transfer, un bus que sale del estacionamiento, o caminar. Son unos 3,5 km por lado, como 45 minutos. Nosotros nos fuimos caminando y nos agarró una especie de tormenta, con lluvia y viento. Llegamos mojados al avión, pero fue una gran experiencia. La parada es recomendable.
+Al avión de Sólheimasandur se llega en el transfer, un bus que sale del estacionamiento, o caminando unos 3,5 km por lado, como 45 minutos. Nosotros nos fuimos caminando y nos agarró una especie de tormenta, con lluvia y viento. Llegamos mojados, pero ahí estaba el fuselaje, solo sobre la arena negra, y fue una gran experiencia. La parada la recomiendo. Después de esa caminata, mi consejo es tomar el transfer; y si se va a pie, llevar café y una muda de ropa por si agarra el agua.
 
-Mi consejo: trata de tomar el transfer. Y si caminas, lleva café y una muda de ropa por si te agarra el agua.
+<!-- foto -->
 
-Las playas negras las vimos en dos tandas. Había lluvia, así que no se veía tan claro, pero igual se apreciaba lo lindo que era.
+Las playas negras las vimos en dos tandas. Esa tarde subimos al mirador de Dyrhólaey con lluvia, viento, frío y algo de niebla. No se veía tan claro, pero abajo se distinguían la arena negra, un peñón solo en medio de la playa y las líneas blancas de las olas.
 
-Esa tarde subimos al mirador de Dyrhólaey. Había viento, estaba helado y con algo de niebla, pero era hermoso.
+<!-- foto -->
 
-A la mañana siguiente, a primera hora, fuimos a Reynisfjara. Grandes olas y poca gente a esa hora.
+A la mañana siguiente, a primera hora, fuimos a Reynisfjara: columnas de basalto en el acantilado, dos rocas puntiagudas saliendo del mar, olas grandes y poca gente a esa hora. Esas olas son peligrosas: de repente llega una mucho más adentro que las demás, sin aviso, y puede arrastrar a cualquiera. Por eso conviene no acercarse a la orilla ni darle la espalda al mar, y hacerles caso a las luces de advertencia de la playa.
 
-Ojo con las olas: son peligrosas. De repente llega una mucho más adentro que las demás, sin aviso, y te puede arrastrar.
+<!-- foto -->
 
-No te acerques a la orilla ni le des la espalda al mar, y hazle caso a las luces de advertencia que hay en la playa.
+Lo siguiente fueron los glaciares. Subimos al Falljökull con Arctic Adventures, en su tour [Glacier Explorer](https://adventures.is/iceland/day-tours/glacier-tours/glacier-tours-on-vatnajokull/glacier-explorer/), que sale de Skaftafell: varias horas de subida con un guía. Nos comentaban que no es recomendable subir sin guía, porque el glaciar va cambiando y el riesgo es alto; ellos van constantemente y saben por dónde ir.
 
-Lo siguiente fueron los glaciares. Subimos al Falljökull con Arctic Adventures, en su tour [Glacier Explorer](https://adventures.is/iceland/day-tours/glacier-tours/glacier-tours-on-vatnajokull/glacier-explorer/), que sale de Skaftafell. Son varias horas de subida con un guía.
+Lo primero que hicieron fue revisarnos los zapatos: si no son los adecuados se arrienda un par, y los crampones se arriendan por separado. Después un bucecito nos llevó hasta el inicio del glaciar. Partimos subiendo sin crampones y, cuando apareció el hielo, nos enseñaron a ponérnoslos. No era tan simple: había que hacer algunas maniobras, dar saltos y estar atento al suelo, entre lomos de hielo blanco y azul y con la niebla encima. Lo que más recuerdo de arriba es la inmensidad del glaciar.
 
-Nos comentaban que no es recomendable subir sin guía, porque el glaciar va cambiando y hay mucho riesgo. Ellos van constantemente y saben por dónde ir.
+<!-- foto -->
 
-Lo primero que hacen es revisar tus zapatos. Si no son los adecuados, arriendas un par, y los crampones se arriendan por separado. Después un bucecito te lleva hasta el inicio del glaciar.
+Ese mismo día alcanzamos a ir a Svartifoss. El camino va entre mucha vegetación, tiene hartos escalones y resultó más largo de lo que pensábamos: después del glaciar no es tan simple, aunque tampoco es tan demandante. Al final espera la cascada, encajonada entre columnas de basalto oscuro, con el río bajando entre piedras. Fue una buena forma de terminar el día.
 
-Partes subiendo sin crampones y, cuando aparece el hielo, te enseñan a ponértelos. No era tan simple: había que hacer algunas maniobras, dar saltos y estar atento al suelo.
+<!-- foto -->
 
-Ese mismo día alcanzamos a ir a Svartifoss. Si vas cansado, la caminata no es tan simple, pero tampoco es tan demandante.
+Jökulsárlón es una laguna al pie de un glaciar, llena de bloques de hielo blancos y celestes que flotan en un agua quieta. No tiene ni cien años: apareció cuando el glaciar empezó a retroceder, y sigue creciendo. Los bloques se desprenden del glaciar, flotan hasta el mar y las olas devuelven varios a la playa del frente.
 
-El camino era lindo. Buena opción para terminar el día.
+<!-- foto -->
 
-Jökulsárlón es muy lindo. Es una laguna al pie de un glaciar, llena de bloques de hielo flotando.
+Esa playa es Diamond Beach. Caminamos hasta ahí desde la laguna y encontramos los bloques repartidos por la arena negra, algunos tan transparentes que parecen de vidrio.
 
-La laguna no tiene ni cien años: apareció cuando el glaciar empezó a retroceder, y sigue creciendo.
+<!-- foto -->
 
-Los bloques se desprenden del glaciar, flotan hasta el mar y las olas devuelven varios a la playa del frente.
+Pero creo que lo mejor de todo fue el paseo en zodiac por Fjallsárlón, otra laguna, más chica, también al pie de un glaciar. Lo hicimos con [Fjallsárlón Iceberg Boat Tours](https://fjallsarlon.is/fjallsarlon-glacier-lagoon-iceberg-boat-tour). Nos pasaron un traje y un chaleco salvavidas, y el bote avanzó entre los hielos hasta acercarse a la pared del glaciar, un frente de hielo azul que cierra el fondo de la laguna. Fueron unos 45 minutos. Estar entre los hielos y tan cerca del glaciar es algo que yo no había experimentado nunca.
 
-Esa playa es Diamond Beach, de arena negra.
-
-Caminamos hasta ahí desde la laguna. Verla con los bloques de hielo era muy atractivo.
-
-Pero creo que lo mejor de todo fue el paseo en zodiac por Fjallsárlón.
-
-Es otra laguna, más chica, también al pie de un glaciar. Lo hicimos con [Fjallsárlón Iceberg Boat Tours](https://fjallsarlon.is/fjallsarlon-glacier-lagoon-iceberg-boat-tour).
-
-Te pasan un traje y un chaleco salvavidas, y el bote va entre los hielos hasta acercarse a la pared del glaciar. Son unos 45 minutos.
-
-Muy entretenido.
+<!-- foto -->
 
 ## Una anécdota
 
 La del avión, cuando quedamos mojados, es la mejor. Y la subida de la escalera de Skógafoss, que no nos tomamos tan en serio: sirve para comunicarse con los dioses nórdicos.
 
+<!-- foto -->
+
 ## Lo que quedó pendiente
 
-Meternos hacia el interior por el sur. Había unas montañas que decían que eran lindas, como Landmannalaugar y Þórsmörk, pero no pudimos.
+Meternos hacia el interior por el sur. Nos habían recomendado unas montañas, como Landmannalaugar y Þórsmörk, pero no pudimos.
 
 ## ¿Volvería?
 

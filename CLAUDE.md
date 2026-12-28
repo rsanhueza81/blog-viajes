@@ -292,9 +292,12 @@ rincón se escribe así.
 - Antes de mostrarle el texto, contar los comodines ("muy", "buen/buena", "lindo/hermoso/bonito/bello", "hay") y bajarlos.
   Referencia: Nueva York quedó con 2 "muy" y 1 "buen" en 1.400 palabras; antes tenía 7 y 8.
 - Las frases de las fichas de Ciudades en 3D salen del rincón: si cambia el texto del rincón, se actualizan también.
-- Queenstown y Glenorchy se corrigió igual el 28 dic 2026 (de 15 "muy", 11 "buen" y 15 "hay" a 0, 2 y 3). Faltan tres: Costa
-  Sur de Islandia (cae en tono de guía), Málaga, Ronda y Granada, e Isla de Skye. Se corrigen cuando Roberto lo pida, de a
-  uno y mostrándole el antes y el después.
+- Queenstown y Glenorchy se corrigió igual el 28 dic 2026 (de 15 "muy", 11 "buen" y 15 "hay" a 0, 2 y 3), y Costa Sur de
+  Islandia también: salió el tono de guía ("estacionas", "lleva", "no te acerques") y los párrafos de una línea se juntaron
+  (de 30 a 16). Ojo con eso: sin marcas, las fotos se reparten según la cantidad de párrafos, así que al juntar párrafos
+  hay que poner las marcas `<!-- foto -->` (una por grupo de fotos, en el orden de `fotos`) y revisar la maqueta.
+  Faltan dos: Málaga, Ronda y Granada, e Isla de Skye. Se corrigen cuando Roberto lo pida, de a uno y mostrándole el antes
+  y el después.
 
 ## Reglas
 
