@@ -57,7 +57,7 @@ const rincones = defineCollection({
           })
         )
         .default([]),
-      // Si el rincón es de una ciudad con recorrido en Grandes Ciudades: su id (ej. nueva-york). Muestra la invitación al mapa.
+      // Si el rincón es de una ciudad con recorrido en Ciudades en 3D: su id (ej. nueva-york). Muestra la invitación al mapa.
       ciudad: z.string().optional(),
       borrador: z.boolean().default(false),
     }),

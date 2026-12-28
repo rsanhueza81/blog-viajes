@@ -79,7 +79,8 @@ bajo el título, van los años del primer al último viaje.
   con `--sin-marca`, porque son obras de otros. Para agregar un museo: crear su página, sumarlo a la
   lista del índice y a `src/pages/sitemap.xml.ts`. Los nombres y fechas de las obras salen de las
   cartelas fotografiadas o de la web del museo, nunca de memoria.
-- Sección **Grandes Ciudades** ("Ciudades" en el menú, entre Museos y Sobre mí; publicada el 27 dic 2026 con Nueva York): el recorrido virtual de cada ciudad, en un mapa 3D con fotos
+- Sección **Ciudades en 3D** (así se llama en el menú y en el título de su página; va entre Museos y Sobre mí; publicada el 27 dic
+  2026 con Nueva York; antes se llamaba "Grandes Ciudades", y así puede aparecer en notas antiguas): el recorrido virtual de cada ciudad, en un mapa 3D con fotos
   al tocar cada lugar, recorrido guiado y distancias por las calles. La descripción va en el rincón; aquí solo una
   frase por lugar. Los dos se enlazan: `.../<ciudad>/#<lugar>` abre ese lugar en el mapa (`#recorrer` parte el
   recorrido) y "Leer en el relato" lleva al subtítulo con ese mismo id en el rincón.
@@ -160,7 +161,8 @@ bajo el título, van los años del primer al último viaje.
   - Para probar una ciudad antes de publicarla: una página aparte con la prop `oculta` de `Base.astro` (pide a los buscadores
     que no la muestren), fuera de `publicadas.ts`, y solo si Roberto lo aprueba. Oculta no es privada.
   - Con cinco secciones, el menú en celular se reparte a todo el ancho y la letra baja un poco en pantallas de 360 px o menos
-    (`nav` en `Base.astro`). Si se suma una sexta, medirlo en 320, 360 y 390 px.
+    (`nav` en `Base.astro`). Con "Ciudades en 3D" cabe en una línea desde 320 px, con unos 10 px entre secciones: no queda
+    espacio para nombres más largos. Si se suma una sexta o se alarga un nombre, medirlo en 320, 360 y 390 px.
 - Nombre, bajada y autor del blog: `src/config.ts`.
 - Dominio y ruta base: `astro.config.mjs` (`SITE` y `BASE`).
 

@@ -19,7 +19,7 @@ const og = await imagenCompartir(portada);
 
 <Base tema="pizarra" titulo={`${ciudad.nombre} en 3D`} descripcion={descripcion} imagen={og}>
   <div class="contenedor">
-    <p class="antetitulo"><a href={url('ciudades')}>Grandes Ciudades</a></p>
+    <p class="antetitulo"><a href={url('ciudades')}>Ciudades en 3D</a></p>
     <h1 class="ancho">{ciudad.nombre}</h1>
     <CiudadMapa ciudad={ciudad} />
   </div>

@@ -39,7 +39,7 @@ const og = await imagenCompartir(rincon.data.portada, rincon.data.portadaRecorte
 const palabraMasLarga = Math.max(...rincon.data.nombre.split(/\s+/).map((p) => p.length));
 const tituloLargo = palabraMasLarga >= 10;
 
-// Si el rincón es de una ciudad con recorrido en Grandes Ciudades, se invita al mapa 3D antes del texto.
+// Si el rincón es de una ciudad con recorrido en Ciudades en 3D, se invita al mapa 3D antes del texto.
 const ciudad = rincon.data.ciudad ? ciudadPublicada(rincon.data.ciudad) : undefined;
 if (rincon.data.ciudad && !ciudad) throw new Error(`${rincon.data.nombre}: la ciudad "${rincon.data.ciudad}" no está en src/lib/ciudades/publicadas.ts.`);
 

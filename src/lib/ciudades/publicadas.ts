@@ -1,4 +1,4 @@
-// Las ciudades publicadas en la sección Grandes Ciudades, en el orden en que se muestran.
+// Las ciudades publicadas en la sección Ciudades en 3D, en el orden en que se muestran.
 // Para sumar una: crear su archivo en esta carpeta (ver nueva-york.ts), su portada en src/assets/ciudades/<ciudad>.jpg
 // (una captura de su propio mapa, de noche, sin puntos ni botones) y agregarla aquí. Con eso aparece en la portada de la
 // sección, tiene su página en /ciudades/<ciudad>/ y entra al mapa del sitio.

@@ -1,5 +1,5 @@
 ---
-// Sección Grandes Ciudades: el recorrido virtual de cada ciudad, en un mapa 3D. El relato va en su rincón.
+// Sección Ciudades en 3D (antes "Grandes Ciudades"): el recorrido virtual de cada ciudad, en un mapa 3D. El relato va en su rincón.
 // Las ciudades salen de src/lib/ciudades/publicadas.ts.
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
@@ -8,13 +8,13 @@ import { imagenCompartir } from '../../lib/compartir';
 import { recorridoDe } from '../../lib/ciudades/tipos';
 import { ciudades } from '../../lib/ciudades/publicadas';
 
-const descripcion = 'Las ciudades que recorrí, en un mapa en 3D: dónde queda cada lugar y a qué distancia está uno de otro.';
+const descripcion = 'Recorre conmigo las ciudades grandes que he visitado, parada por parada, con sus fotos y el camino entre una y otra.';
 const og = await imagenCompartir(ciudades[0].portada);
 ---
 
-<Base tema="pizarra" titulo="Grandes Ciudades" descripcion={descripcion} imagen={og}>
+<Base tema="pizarra" titulo="Ciudades en 3D" descripcion={descripcion} imagen={og}>
   <div class="contenedor">
-    <h1 class="ancho">Grandes Ciudades</h1>
+    <h1 class="ancho">Ciudades en 3D</h1>
     <p class="bajada">{descripcion}</p>
     <ul class="ciudades">
       {ciudades.map(({ ciudad, portada }) => (
