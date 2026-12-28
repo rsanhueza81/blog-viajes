@@ -64,7 +64,8 @@ const datos = {
   url: direccion,
   mainEntityOfPage: direccion,
   ...(og && { image: new URL(og.src, Astro.site).href }),
-  ...(rincon.data.publicado && { datePublished: rincon.data.publicado.toISOString().slice(0, 10) }),
+  // Google pide fecha con hora y zona horaria: se usa el mediodía de Chile del día de publicación.
+  ...(rincon.data.publicado && { datePublished: `${rincon.data.publicado.toISOString().slice(0, 10)}T12:00:00-03:00` }),
   author: { '@type': 'Person', name: SITIO.autor, url: new URL(url('sobre-mi'), Astro.site).href },
   publisher: { '@type': 'Person', name: SITIO.autor },
   isPartOf: { '@type': 'Blog', name: SITIO.titulo, url: new URL(url(), Astro.site).href },
