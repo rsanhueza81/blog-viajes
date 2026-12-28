@@ -256,6 +256,9 @@ export function crearCiudad(
   maplibregl.setWorkerUrl(workerUrl);
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dur = (ms: number) => (quieto ? 0 : ms);
+  // En celular (y con "reducir movimiento") el mapa parte directo en la vista de entrada, sin el vuelo desde arriba:
+  // pide cerca de la mitad de piezas al servidor del mapa y la ciudad se ve antes. En computador se mantiene el vuelo.
+  const directo = quieto || matchMedia('(max-width: 48rem)').matches;
   const e: Estado = { modo: 'noche', aclarar: false, tramo: [], listos: new Set() };
   const propios = lugares.filter((l) => !l.referencia);
 
@@ -267,8 +270,9 @@ export function crearCiudad(
   const m = new maplibregl.Map({
     container: caja,
     style: estilo(escena, lugares, e),
-    bounds: limites,
-    fitBoundsOptions: { padding: MARGEN },
+    ...(directo
+      ? { center: escena.entrada.centro, zoom: escena.entrada.zoom, pitch: 66 }
+      : { bounds: limites, fitBoundsOptions: { padding: MARGEN } }),
     bearing: escena.rumbo,
     minZoom: 9.5,
     maxZoom: 18,
@@ -325,7 +329,14 @@ export function crearCiudad(
   // cada cambio obliga a recalcular los edificios. Si uno falla, los demás aparecen igual y ese queda con sus bloques.
   const capa = (x: Modelo) => `modelo-${x.lugar}`;
   // El mapa avisa más de una vez que su estilo está listo: se bajan y arman solo la primera.
+  // Primero el mapa: los modelos esperan a que termine de dibujarse, para no competir con él por la conexión. El tope es por
+  // si algo queda pegado; en computador es corto, porque el vuelo de entrada no deja al mapa quieto hasta que termina.
+  const mapaDibujado = new Promise<void>((listo) => {
+    m.once('idle', () => listo());
+    setTimeout(listo, directo ? 8000 : 2500);
+  });
   const bajarModelos = async () => {
+    await mapaDibujado;
     const { capaModelo } = await import('./modelos3d');
     const llegadas = await Promise.allSettled(escena.modelos!.map((x) => capaModelo(x, capa(x), CERCA + 0.2, () => e.modo)));
     return llegadas.flatMap((r, i) => {
@@ -426,8 +437,9 @@ export function crearCiudad(
 
   return {
     mapa: m,
-    /** Entrada: de la ciudad completa desde arriba, a la vista elegida para esa ciudad. */
+    /** Entrada: de la ciudad completa desde arriba, a la vista elegida para esa ciudad. En celular ya partió ahí. */
     entrada() {
+      if (directo) return;
       m.flyTo({ center: escena.entrada.centro, zoom: escena.entrada.zoom, pitch: 66, bearing: escena.rumbo, duration: dur(4500), curve: 1.2 });
     },
     /** `tapado` y `lado`: píxeles de abajo y de la izquierda que cubre la ficha; el lugar se centra en lo que queda libre. */

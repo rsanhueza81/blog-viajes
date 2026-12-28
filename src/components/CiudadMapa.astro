@@ -1,15 +1,17 @@
 ---
 // El recorrido virtual de una ciudad: mapa 3D, ficha con fotos, recorrido guiado y distancias por las calles.
 // Todo sale del archivo de la ciudad (src/lib/ciudades/<ciudad>.ts).
-import { getImage } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { url } from '../lib/datos';
 import { recorridoDe, type Ciudad } from '../lib/ciudades/tipos';
 
 interface Props {
   ciudad: Ciudad;
+  // Imagen fija que se muestra mientras carga el mapa (la portada de la ciudad). Optativa.
+  espera?: ImageMetadata;
 }
-const { ciudad } = Astro.props;
+const { ciudad, espera } = Astro.props;
 const recorrido = recorridoDe(ciudad);
 const { lugares, caminos, escena, ejemplo = false } = ciudad;
 
@@ -75,6 +77,7 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
 <section class="ciudad" data-modo="noche">
   <div class="marco">
     <div class="mapa" role="region" aria-label={`Mapa en 3D de ${ciudad.nombre}`}></div>
+    {espera && <Image class="espera" src={espera} alt="" widths={[480, 800, 1065]} sizes="(max-width: 48rem) 100vw, 60rem" loading="eager" fetchpriority="high" />}
     <p class="estado" role="status">Cargando la ciudad…</p>
     <button type="button" class="partir" data-partir hidden>Recorrer la ciudad</button>
     <article class="ficha" hidden>
@@ -499,6 +502,12 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
       ciudad.mapa.once('load', () => {
         listo = true;
         estado.hidden = true;
+        // La imagen de espera se desvanece y sale: ya está la ciudad debajo.
+        const espera = s.querySelector<HTMLElement>('.espera');
+        if (espera) {
+          espera.classList.add('fuera');
+          setTimeout(() => espera.remove(), 700);
+        }
         if (actual || segunEnlace()) return;
         partir.hidden = false;
         ciudad.entrada();
@@ -598,7 +607,10 @@ const datos = { lugares: lugares.map(({ fotos: _, ...l }) => l), caminos, escena
   .marco { position: relative; height: min(50rem, 86vh); background: #18222c; scroll-margin: 0.5rem; overflow: hidden; }
   .marco:global(.maplibregl-pseudo-fullscreen) { margin: 0; }
   .mapa { position: absolute; inset: 0; font-family: var(--fuente); }
-  .estado { position: absolute; inset: 0; margin: 0; padding: 1.5rem; display: grid; place-items: center; text-align: center; pointer-events: none; }
+  /* Mientras carga: la portada de la ciudad tapa el recuadro, con el aviso encima. */
+  .marco :global(.espera) { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity 0.6s; }
+  .marco :global(.espera.fuera) { opacity: 0; }
+  .estado { position: absolute; inset: 0; z-index: 5; margin: 0; padding: 1.5rem; display: grid; place-items: center; text-align: center; pointer-events: none; text-shadow: 0 1px 6px #0b1218, 0 0 18px #0b1218; }
   .estado[hidden], .ficha[hidden], .partir[hidden], .ficha a[hidden], .nota[hidden] { display: none; }
   .partir { position: absolute; z-index: 4; left: 50%; bottom: 3.25rem; transform: translateX(-50%); min-height: 48px; padding: 0 1.5rem; font: inherit; font-size: 1.0625rem; font-weight: 700; white-space: nowrap; color: #1d2731; background: #f0b560; border: 0; border-radius: 999px; box-shadow: 0 4px 18px rgb(0 0 0 / 0.45); cursor: pointer; }
   .partir:hover { background: #ffc978; }

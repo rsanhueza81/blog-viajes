@@ -74,6 +74,7 @@ const versionIcono = '2';
     <meta name="theme-color" content={tema === 'arena' ? '#d9cfbf' : '#2a3642'} />
     <link rel="sitemap" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sitemap.xml`} />
     {datos && <script type="application/ld+json" set:html={JSON.stringify(datos)} />}
+    <slot name="head" />
   </head>
   <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>

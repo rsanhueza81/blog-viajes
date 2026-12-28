@@ -18,10 +18,12 @@ const og = await imagenCompartir(portada);
 ---
 
 <Base tema="pizarra" titulo={`${ciudad.nombre} en 3D`} descripcion={descripcion} imagen={og}>
+  <!-- Abre de inmediato la conexión con el servidor del mapa: sus piezas se piden apenas carga la librería. -->
+  <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
   <div class="contenedor">
     <p class="antetitulo"><a href={url('ciudades')}>Ciudades en 3D</a></p>
     <h1 class="ancho">{ciudad.nombre}</h1>
-    <CiudadMapa ciudad={ciudad} />
+    <CiudadMapa ciudad={ciudad} espera={portada} />
   </div>
 </Base>
 

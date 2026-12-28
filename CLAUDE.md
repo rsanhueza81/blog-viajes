@@ -145,11 +145,22 @@ bajo el título, van los años del primer al último viaje.
     no pise calzadas ni vecinos. Partir siempre del contorno oficial del edificio, nunca de una estimación.
   - Carga del mapa: `python3 scripts/probar-ciudad/carga.py ciudades/nueva-york` dice cuánto demora y cuánto pesan los modelos.
     Medir antes y después de agregar uno o de tocar `ciudad3d.ts`.
+  - Para que cargue antes en el celular (Roberto avisó que no cargaba muy rápido, 28 dic 2026): en celular el mapa parte
+    directo en la vista de entrada, sin el vuelo desde arriba (`directo` en `ciudad3d.ts`; en computador el vuelo sigue), con
+    lo que pide 28 piezas al servidor del mapa en vez de 54. Los modelos se piden cuando el mapa ya se dibujó
+    (`mapaDibujado`), para no competir con él por la conexión: por eso `carga.py`, que espera hasta el último modelo, subió de
+    12 a 14,6 s; es lo esperado. La página empieza a bajar la librería del mapa apenas abre (`adelantarMapa` en
+    `astro.config.mjs`) y abre antes la conexión con el servidor del mapa (`preconnect` en `[ciudad].astro`). Mientras tanto
+    se ve la portada de la ciudad (`espera` en `CiudadMapa.astro`). Nada de esto se pudo medir en un teléfono real desde la
+    sesión: lo confirma Roberto. Si sigue lento, lo siguiente es cargar los árboles y los modelos lejanos solo al acercarse.
   - Validación de los modelos 3D: `node scripts/modelos/validar.mjs <ciudad>` los compara con el contorno, la altura, las
     calles y los vecinos reales, anotados en `scripts/modelos/contornos/<ciudad>.json` (formato en el mismo script). Si uno
     no pasa, no se muestra ni se publica.
   - La portada de cada ciudad es siempre una captura de su propio mapa, de noche, sin puntos ni botones, y en la misma
-    proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas.
+    proporción (`src/assets/ciudades/<ciudad>.jpg`). Nunca una foto: Roberto quiere que todas se vean parejas. La saca
+    `scripts/probar-ciudad/portada.py <ciudad> <lon> <lat> <zoom> <inclinación> <giro>`, con un monumento modelado que se
+    reconozca al centro (Nueva York: el Empire State desde el sur, `-73.9848 40.7503 15.55 63 29`). Esa misma imagen se ve
+    en el recuadro del mapa mientras carga.
   - Páginas: `src/pages/ciudades/index.astro` (portada de la sección) y `[ciudad].astro` (una por ciudad, en
     `/ciudades/<ciudad>/`). Las ciudades publicadas están en `src/lib/ciudades/publicadas.ts`: al sumar una ahí, aparece en la
     portada, tiene su página y entra al mapa del sitio. El `mapa` de la ciudad tiene que ser `ciudades/<id>`, y una con
