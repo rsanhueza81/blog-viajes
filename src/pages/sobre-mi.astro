@@ -3,15 +3,25 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { imagenCompartir } from '../lib/compartir';
 import { rinconesPublicados } from '../lib/datos';
+import { SITIO } from '../config';
 import estante from '../assets/sobre-mi/estante-guias.jpg';
 import mochila from '../assets/sobre-mi/mochila-ilustracion.jpg';
 
 // Sin retrato por ahora: al compartir se usa la portada del rincón más reciente, como en la portada.
 const rincones = await rinconesPublicados();
 const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada, rincones[0].rincon.data.portadaRecorte) : undefined;
+// Ficha de perfil para buscadores (no se ve): esta página es la del autor del blog.
+const direccion = new URL(Astro.url.pathname, Astro.site).href;
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: direccion,
+  inLanguage: SITIO.idioma,
+  mainEntity: { '@type': 'Person', name: SITIO.autor, description: 'Valdiviano radicado en Santiago de Chile.', url: direccion },
+};
 ---
 
-<Base imagen={og} titulo="Sobre mí" descripcion="Soy Roberto, valdiviano radicado en Santiago de Chile. Aquí junto los rincones a los que volvería.">
+<Base imagen={og} titulo="Sobre mí" descripcion="Soy Roberto, valdiviano radicado en Santiago de Chile. Aquí junto los rincones a los que volvería." datos={datos} migas={[{ nombre: 'Sobre mí', ruta: Astro.url.pathname }]}>
   <div class="contenedor">
     <h1 class="titular ancho">Sobre mí</h1>
     <div class="sobre">

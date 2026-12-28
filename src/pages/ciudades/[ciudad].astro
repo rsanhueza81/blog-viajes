@@ -19,7 +19,7 @@ const descripcionBuscadores = `${ciudad.nombre} en un mapa en 3D: ${paradas} par
 const og = await imagenCompartir(portada);
 ---
 
-<Base tema="pizarra" titulo={`${ciudad.nombre} en 3D`} descripcion={descripcion} descripcionBuscadores={descripcionBuscadores} imagen={og}>
+<Base tema="pizarra" titulo={`${ciudad.nombre} en 3D`} descripcion={descripcion} descripcionBuscadores={descripcionBuscadores} imagen={og} migas={[{ nombre: 'Ciudades en 3D', ruta: url('ciudades') }, { nombre: `${ciudad.nombre} en 3D`, ruta: Astro.url.pathname }]}>
   <!-- Abre de inmediato la conexión con el servidor del mapa: sus piezas se piden apenas carga la librería. -->
   <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
   <div class="contenedor">

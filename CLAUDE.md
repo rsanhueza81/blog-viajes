@@ -60,6 +60,10 @@ bajo el título, van los años del primer al último viaje.
   pestaña del navegador y Roberto no quiso cambiar nada visible (28 dic 2026).
   Google Search Console: propiedad de dominio verificada el 28 dic 2026 con un registro TXT en Cloudflare
   (no borrarlo), con el mapa del sitio enviado. Se ve con la cuenta personal de Roberto.
+  Otras fichas invisibles (`src/lib/fichas.ts`, 28 dic 2026): ruta de navegación (`migas` en `Base.astro`) en todas
+  las páginas menos la portada; ficha de artículo en las páginas de museo (con el museo como tema) y de viaje; ficha
+  de perfil en Sobre mí. Una página nueva de museo o sección lleva sus `migas`. No se agregaron TouristAttraction,
+  TouristTrip ni Museum como ficha principal: Google no los usa para resultados enriquecidos.
 - Vista previa al compartir links (WhatsApp, etc.): cada página lleva una imagen JPEG de 1200x630
   generada con `src/lib/compartir.ts` (en un rincón, su portada). Estadísticas de visitas: Cloudflare
   Web Analytics, con el token en `src/config.ts`.
@@ -273,6 +277,8 @@ Sus viajes ya los hizo: trae fotos y recuerdos, no escribe en vivo.
    Roberto lo pide para recomendarlo (ej. Riverside Apartments en Isla de Skye). Se le muestra
    el mapa para que confirme que cada punto está bien antes de seguir.
 3. Se le hacen dos o tres preguntas cortas por foto (qué hacía ahí, qué recuerda, algún dato útil).
+   Conviene pedir de entrada algún dato práctico, contado como experiencia suya: cómo llegaron, cuánto
+   demoraron, qué hubo que reservar. Es lo que la gente busca en Google, y no convierte el texto en guía.
 4. Al final, después de las preguntas por foto, se le pregunta por cuatro secciones optativas.
    Cada una se incluye solo si tiene contenido; si responde "no" o "nada", esa sección no va
    (nunca se rellena ni se inventa):

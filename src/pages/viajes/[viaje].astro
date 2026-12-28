@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Mosaico from '../../components/Mosaico.astro';
 import { imagenCompartir } from '../../lib/compartir';
-import { cuantos, rangoViaje, viajesConRincones, type RinconConViaje, type Viaje } from '../../lib/datos';
+import { fichaArticulo } from '../../lib/fichas';
+import { cuantos, rangoViaje, url, viajesConRincones, type RinconConViaje, type Viaje } from '../../lib/datos';
 
 export async function getStaticPaths() {
   const viajes = await viajesConRincones();
@@ -14,9 +15,21 @@ export async function getStaticPaths() {
 
 const { viaje, rincones } = Astro.props as { viaje: Viaje; rincones: RinconConViaje[] };
 const og = await imagenCompartir(rincones[rincones.length - 1].rincon.data.portada, rincones[rincones.length - 1].rincon.data.portadaRecorte);
+// Fichas para buscadores (no se ven).
+const datos = fichaArticulo({
+  sitio: Astro.site!,
+  ruta: Astro.url.pathname,
+  titulo: viaje.data.titulo,
+  descripcion: viaje.data.descripcionBuscadores ?? viaje.data.descripcion ?? `Rincones de ${viaje.data.titulo}`,
+  imagen: og,
+});
+const migas = [
+  { nombre: 'Viajes', ruta: url('viajes') },
+  { nombre: viaje.data.titulo, ruta: Astro.url.pathname },
+];
 ---
 
-<Base tema="arena" imagen={og} titulo={viaje.data.titulo} descripcion={viaje.data.descripcion ?? `Rincones de ${viaje.data.titulo}`} descripcionBuscadores={viaje.data.descripcionBuscadores}>
+<Base tema="arena" imagen={og} titulo={viaje.data.titulo} descripcion={viaje.data.descripcion ?? `Rincones de ${viaje.data.titulo}`} descripcionBuscadores={viaje.data.descripcionBuscadores} datos={datos} migas={migas}>
   <div class="contenedor">
     <header class="cabeza">
       <h1 class="ancho">{viaje.data.titulo}</h1>

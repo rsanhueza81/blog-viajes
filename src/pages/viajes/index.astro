@@ -9,7 +9,7 @@ const ultimo = viajes[0]?.rincones.at(-1)?.rincon;
 const og = ultimo ? await imagenCompartir(ultimo.data.portada, ultimo.data.portadaRecorte) : undefined;
 ---
 
-<Base tema="arena" imagen={og} titulo="Viajes" descripcion="Todos los viajes, cada uno con sus rincones">
+<Base tema="arena" imagen={og} titulo="Viajes" descripcion="Todos los viajes, cada uno con sus rincones" migas={[{ nombre: 'Viajes', ruta: Astro.url.pathname }]}>
   <div class="contenedor">
     <h1 class="titular ancho">Viajes</h1>
     {viajes.length === 0 ? <p>Todavía no hay viajes publicados.</p> : <Viajes viajes={viajes} nivel="h2" conDescripcion />}

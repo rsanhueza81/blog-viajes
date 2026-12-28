@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { imagenCompartir } from '../../lib/compartir';
 import { urlGoogleMaps } from '../../lib/lugares';
 import { url } from '../../lib/datos';
+import { fichaArticulo, museo } from '../../lib/fichas';
 
 const archivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/museos/moma-nueva-york/*.jpg', { eager: true });
 const foto = (n: string) => {
@@ -29,9 +30,22 @@ const coleccion = obras([
 
 const mapa = urlGoogleMaps(40.7614, -73.9776);
 const og = await imagenCompartir(foto('15'), 'center');
+// Fichas para buscadores (no se ven).
+const datos = fichaArticulo({
+  sitio: Astro.site!,
+  ruta: Astro.url.pathname,
+  titulo: 'MoMA, Nueva York',
+  descripcion: 'La noche estrellada, La persistencia de la memoria, Las señoritas de Avignon, El mundo de Cristina y un Pollock: lo que vimos en el MoMA.',
+  imagen: og,
+  sobre: museo('Museo de Arte Moderno (MoMA)', 'Nueva York', 'US'),
+});
+const migas = [
+  { nombre: 'Museos', ruta: url('museos') },
+  { nombre: 'MoMA, Nueva York', ruta: Astro.url.pathname },
+];
 ---
 
-<Base tema="arena" imagen={og} titulo="MoMA, Nueva York" descripcion="Lo que vimos en el Museo de Arte Moderno de Nueva York: Van Gogh, Dalí, Picasso, Matisse, Miró y la muestra de diseño con el Fiat 500." descripcionBuscadores="La noche estrellada, La persistencia de la memoria, Las señoritas de Avignon, El mundo de Cristina y un Pollock: lo que vimos en el MoMA.">
+<Base tema="arena" imagen={og} titulo="MoMA, Nueva York" descripcion="Lo que vimos en el Museo de Arte Moderno de Nueva York: Van Gogh, Dalí, Picasso, Matisse, Miró y la muestra de diseño con el Fiat 500." descripcionBuscadores="La noche estrellada, La persistencia de la memoria, Las señoritas de Avignon, El mundo de Cristina y un Pollock: lo que vimos en el MoMA." datos={datos} migas={migas}>
   <div class="contenedor">
     <p class="antetitulo"><a href={url('museos')}>Museos</a> · <a href={rincon}>Nueva York</a></p>
     <h1 class="titular ancho">MoMA</h1>

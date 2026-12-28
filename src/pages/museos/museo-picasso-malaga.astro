@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { imagenCompartir } from '../../lib/compartir';
 import { urlGoogleMaps } from '../../lib/lugares';
 import { url } from '../../lib/datos';
+import { fichaArticulo, museo } from '../../lib/fichas';
 
 const archivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/museos/museo-picasso-malaga/*.jpg', { eager: true });
 const foto = (n: string) => {
@@ -35,10 +36,23 @@ const blanchard = [
 
 const mapa = urlGoogleMaps(36.7217, -4.4183);
 const og = await imagenCompartir(foto('16'), 'top');
+// Fichas para buscadores (no se ven).
+const datos = fichaArticulo({
+  sitio: Astro.site!,
+  ruta: Astro.url.pathname,
+  titulo: 'Museo Picasso Málaga',
+  descripcion: 'Lo que vimos en el Museo Picasso Málaga, ordenado por año, con Las tres Gracias y Jacqueline sentada, la muestra de María Blanchard y cómo llegar.',
+  imagen: og,
+  sobre: museo('Museo Picasso Málaga', 'Málaga', 'ES'),
+});
+const migas = [
+  { nombre: 'Museos', ruta: url('museos') },
+  { nombre: 'Museo Picasso Málaga', ruta: Astro.url.pathname },
+];
 const rincon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/espana-y-portugal/malaga-ronda-y-granada/`;
 ---
 
-<Base tema="arena" imagen={og} titulo="Museo Picasso Málaga" descripcion="Una selección de lo que vimos en el Museo Picasso Málaga, ordenada por año, y la muestra de María Blanchard." descripcionBuscadores="Lo que vimos en el Museo Picasso Málaga, ordenado por año, con Las tres Gracias y Jacqueline sentada, la muestra de María Blanchard y cómo llegar.">
+<Base tema="arena" imagen={og} titulo="Museo Picasso Málaga" descripcion="Una selección de lo que vimos en el Museo Picasso Málaga, ordenada por año, y la muestra de María Blanchard." descripcionBuscadores="Lo que vimos en el Museo Picasso Málaga, ordenado por año, con Las tres Gracias y Jacqueline sentada, la muestra de María Blanchard y cómo llegar." datos={datos} migas={migas}>
   <div class="contenedor">
     <p class="antetitulo"><a href={url('museos')}>Museos</a> · <a href={rincon}>Málaga, Ronda y Granada</a></p>
     <h1 class="titular ancho">Museo Picasso Málaga</h1>

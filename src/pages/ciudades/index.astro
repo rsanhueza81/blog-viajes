@@ -12,7 +12,7 @@ const descripcion = 'Recorre conmigo las ciudades grandes que he visitado, parad
 const og = await imagenCompartir(ciudades[0].portada);
 ---
 
-<Base tema="pizarra" titulo="Ciudades en 3D" descripcion={descripcion} imagen={og}>
+<Base tema="pizarra" titulo="Ciudades en 3D" descripcion={descripcion} imagen={og} migas={[{ nombre: 'Ciudades en 3D', ruta: Astro.url.pathname }]}>
   <div class="contenedor">
     <h1 class="ancho">Ciudades en 3D</h1>
     <p class="bajada">{descripcion}</p>

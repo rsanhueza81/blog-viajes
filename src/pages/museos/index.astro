@@ -46,7 +46,7 @@ const museos = [
 const og = await imagenCompartir(museos[0].portada, 'top');
 ---
 
-<Base tema="arena" imagen={og} titulo="Museos" descripcion="Los museos de mis viajes, para quien quiere profundizar: historia, obras y cómo llegar.">
+<Base tema="arena" imagen={og} titulo="Museos" descripcion="Los museos de mis viajes, para quien quiere profundizar: historia, obras y cómo llegar." migas={[{ nombre: 'Museos', ruta: Astro.url.pathname }]}>
   <div class="contenedor">
     <h1 class="titular ancho">Museos</h1>
     <ul class="museos">

@@ -70,9 +70,14 @@ const datos = {
   isPartOf: { '@type': 'Blog', name: SITIO.titulo, url: new URL(url(), Astro.site).href },
   ...(pais && { contentLocation: { '@type': 'Place', name: pais } }),
 };
+const migas = [
+  { nombre: 'Viajes', ruta: url('viajes') },
+  { nombre: viaje.data.titulo, ruta: urlViaje(viaje) },
+  { nombre: rincon.data.nombre, ruta: Astro.url.pathname },
+];
 ---
 
-<Base tema="arena" titulo={rincon.data.nombre} descripcion={rincon.data.resumen} descripcionBuscadores={rincon.data.descripcionBuscadores} imagen={og} tipo="article" datos={datos}>
+<Base tema="arena" titulo={rincon.data.nombre} descripcion={rincon.data.resumen} descripcionBuscadores={rincon.data.descripcionBuscadores} imagen={og} tipo="article" datos={datos} migas={migas}>
   <article class="contenedor">
     <Image
       src={rincon.data.portada}
