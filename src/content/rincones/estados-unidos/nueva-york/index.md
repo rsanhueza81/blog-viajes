@@ -155,17 +155,17 @@ Con el pase de cinco días entramos al MoMA, al Met, al Empire State, al Top of 
 
 ## El primer día, cerca del hotel
 
-<span id="moma"></span>Partimos por el [MoMA](https://www.moma.org/) porque nos quedaba cerca, y entramos apenas llegamos a la ciudad. Yo quería ver sobre todo a Van Gogh y el cuadro de Dalí. Lo que vimos está en la página del [MoMA en la sección Museos](/museos/moma-nueva-york/).
+<span id="moma"></span>Partimos por el [MoMA](https://www.moma.org/) porque nos quedaba cerca, y entramos apenas llegamos a la ciudad. Yo quería ver sobre todo *La noche estrellada* de Van Gogh y *La persistencia de la memoria* de Dalí. Lo que vimos está en la página del [MoMA en la sección Museos](/museos/moma-nueva-york/).
 
 Después caminamos hasta la entrada de [Central Park](https://www.centralparknyc.org/). Ese día no nos internamos mucho: vimos la pista de patinaje de Wollman Rink con los edificios de fondo, las ardillas y apenas el comienzo del parque.
 
 <!-- foto -->
 
-<span id="times"></span>En la noche fuimos a Times Square. Me gustó más a esa hora, por el ambiente y la energía que tiene. Entramos a la tienda de M&M y a la de Disney; la de M&M era muy superior.
+<span id="times"></span>En la noche fuimos a Times Square. Me gustó más a esa hora, por el ambiente: las pantallas, la gente, el ruido y ese caos. Entramos a la tienda de M&M y a la de Disney; la de M&M era muy superior: gigante y con muchos rincones instagrameables.
 
 <!-- foto -->
 
-<span id="empire"></span>Queríamos un mirador de noche y otro de día, así que esa misma noche subimos al [Empire State](https://www.esbnyc.com/). Casi no había fila. Arriba corre algo de viento, nada terrible, y tampoco hacía tanto frío, pero en abril igual conviene ir abrigado.
+<span id="empire"></span>Queríamos un mirador de noche y otro de día, así que esa misma noche subimos al [Empire State](https://www.esbnyc.com/). Casi no había fila. Desde arriba se ve toda la ciudad, y de noche, con todas esas luces, es hermosa. Corre algo de viento, nada terrible, y tampoco hacía tanto frío, pero en abril igual conviene ir abrigado.
 
 <!-- foto -->
 
@@ -173,9 +173,9 @@ Después caminamos hasta la entrada de [Central Park](https://www.centralparknyc
 
 ## El Met y un barco al atardecer
 
-<span id="met"></span>Al [Met](https://www.metmuseum.org/) le dedicamos cuatro horas y no bastan. Lo que más nos gustó fue Egipto, que es muy completo. También Grecia y, a mí en lo personal, las pinturas. Terminamos corriendo. El detalle está en la página del [Met en la sección Museos](/museos/met-nueva-york/).
+<span id="met"></span>Al [Met](https://www.metmuseum.org/) le dedicamos cuatro horas y no bastan. Lo que más nos gustó fue Egipto, con el Templo de Dendur y la tumba de Perneb. También Grecia y, a mí, las pinturas. Terminamos corriendo. El detalle está en la página del [Met en la sección Museos](/museos/met-nueva-york/).
 
-<span id="crucero"></span>El crucero sale del muelle de la calle 42 y dura cerca de tres horas. Nos tocó al atardecer porque era el horario que teníamos disponible, y resultó un acierto. Fuimos en cubierta, con algo de viento y muy buena energía, porque iba bastante gente. Desde el agua Nueva York luce espléndida: los grandes edificios, las luces que se van encendiendo, un buen juego de colores. Los puentes también, con esa mezcla de lo antiguo y lo moderno.
+<span id="crucero"></span>El crucero sale del muelle de la calle 42 y dura cerca de tres horas. Nos tocó al atardecer porque era el horario que teníamos disponible, y resultó un acierto. Fuimos en cubierta, con algo de viento y un ambiente animado, porque iba bastante gente. El barco pasa frente a la Estatua de la Libertad y llega hasta el Puente de Brooklyn antes de volver. Desde el agua Nueva York luce espléndida: los rascacielos del sur de Manhattan y las luces que se van encendiendo a medida que oscurece. Los puentes también, con esa mezcla de lo antiguo y lo moderno.
 
 <!-- foto -->
 
@@ -183,7 +183,7 @@ Después caminamos hasta la entrada de [Central Park](https://www.centralparknyc
 
 ## Central Park completo
 
-<span id="parque"></span>Le dedicamos una mañana entera. Entramos por la entrada principal y lo recorrimos de punta a punta, hasta el estanque grande del fondo, el que tiene un chorro de agua. Lo que más disfrutamos fueron las zonas con agua, y la fuente Bethesda, la típica pileta que aparece en las películas, igual fue entretenido verla en persona. Las esculturas también son bellas. El parque sorprende por su diversidad: memoriales como el de Strawberry Fields, puentes, estatuas, fuentes, estanques, juegos. Mirándolo ahora, tal vez no era necesario caminar tan al fondo. Habría sido buena idea combinar la caminata con bicicleta.
+<span id="parque"></span>Le dedicamos una mañana entera. Entramos por la entrada principal y lo recorrimos de punta a punta, hasta el estanque grande del fondo, el que tiene un chorro de agua. Lo que más disfrutamos fue el agua: el lago con el Bow Bridge y la fuente Bethesda, la pileta de tantas películas, que fue entretenido ver en persona. También nos gustaron las esculturas, como la de Alicia en el País de las Maravillas. El parque sorprende por su diversidad: el memorial de Strawberry Fields, puentes, fuentes, estanques, juegos. Mirándolo ahora, tal vez no era necesario caminar tan al fondo, y habría convenido combinar la caminata con bicicleta.
 
 <!-- foto -->
 
@@ -191,7 +191,7 @@ Después caminamos hasta la entrada de [Central Park](https://www.centralparknyc
 
 <!-- foto -->
 
-<span id="biblioteca"></span>A la vuelta pasamos por Bryant Park. Fue una parada breve: nos detuvimos cerca del carrusel y nos tomamos un café. Al lado está la [Biblioteca Pública](https://www.nypl.org/). Sabíamos que la entrada era gratuita porque lo averiguamos antes, y creo que es de los lugares más lindos por dentro. El salón de estudio es hermoso, como de película. <span id="grandcentral"></span>Con Grand Central pasa algo parecido: entramos a fotografiar el interior y es como estar en un set de filmación.
+<span id="biblioteca"></span>A la vuelta pasamos por Bryant Park. Fue una parada breve: nos detuvimos cerca del carrusel y nos tomamos un café. Al lado está la [Biblioteca Pública](https://www.nypl.org/). Sabíamos que la entrada era gratuita porque lo averiguamos antes, y creo que es de los interiores que más nos gustaron: el salón de lectura, con sus mesas largas, las lámparas y el techo pintado. <span id="grandcentral"></span>Con Grand Central pasa algo parecido: entramos a fotografiar el interior y es como estar en un set de filmación.
 
 <!-- foto -->
 
@@ -207,19 +207,19 @@ Esa noche fuimos a ver [Aladdin](https://www.broadway.com/shows/aladdin-broadway
 
 ## Del Rockefeller a Brooklyn
 
-<span id="catedral"></span>Frente al [Rockefeller Center](https://www.rockefellercenter.com/) está la Catedral de San Patricio. No entramos. Es bonito encontrar una iglesia así entre rascacielos, y el contraste con el entorno la realza.
+<span id="catedral"></span>Frente al [Rockefeller Center](https://www.rockefellercenter.com/) está la Catedral de San Patricio. No entramos. Una iglesia así entre rascacielos no pasa inadvertida: es ese contraste lo que la hace destacar.
 
 <!-- foto -->
 
-<span id="washington"></span>Bajamos a Washington Square. Había música, ajedrecistas, mucha vida, y nos quedamos un rato a contemplar; no fue solo pasar para seguir el recorrido. Greenwich Village lo caminamos porque queríamos conocerlo y nos quedaba cerca de Chelsea. Sorprende encontrar un barrio tan hermoso en medio de esa ciudad gigante, y además es el típico barrio de las películas y series estadounidenses.
+<span id="washington"></span>Bajamos a Washington Square. Había música, ajedrecistas, mucha vida, y nos quedamos un rato a contemplar; no fue solo pasar para seguir el recorrido. Greenwich Village lo caminamos porque queríamos conocerlo y nos quedaba cerca de Chelsea. Sorprende encontrar, en medio de una ciudad de ese tamaño, un barrio así, de casas de ladrillo rojo con escaleras a la calle, que además uno reconoce de inmediato por las series estadounidenses.
 
 <!-- foto -->
 
 <!-- foto -->
 
-<span id="chelsea"></span>Almorzamos en [Chelsea Market](https://www.chelseamarket.com/) y lo recomendamos: muy buen lugar y con mucha variedad. Comimos comida mexicana, pero había de todo.
+<span id="chelsea"></span>Almorzamos en [Chelsea Market](https://www.chelseamarket.com/) y lo recomendamos por la variedad: nosotros elegimos comida mexicana, pero había muchas otras cocinas.
 
-<span id="highline"></span>El [High Line](https://www.thehighline.org/) lo hicimos completo. Es un muy buen paseo, y se nota que lo aprovecha mucha gente de la ciudad. Al final está el Vessel, y yo no sabía lo bueno que era. No investigamos lo suficiente y, por tiempo, tampoco habríamos alcanzado.
+<span id="highline"></span>El [High Line](https://www.thehighline.org/) lo hicimos completo. Es un paseo elevado, entre edificios, y se nota que lo aprovecha mucha gente de la ciudad. Al final está el Vessel, y yo no sabía lo que nos estábamos perdiendo. No investigamos lo suficiente y, por tiempo, tampoco habríamos alcanzado.
 
 <!-- foto -->
 
@@ -243,11 +243,11 @@ En la tarde pasamos por el museo de cera, [Madame Tussauds](https://www.madametu
 
 <!-- foto -->
 
-<span id="memorial"></span>El [Memorial del 11 de septiembre](https://www.911memorial.org/) es impactante, y sobre todo la exhibición del museo. Recuerdo una ambulancia, las vigas de acero y un carro de bomberos aplastado. Una exhibición muy bien lograda.
+<span id="memorial"></span>El [Memorial del 11 de septiembre](https://www.911memorial.org/) es impactante, y sobre todo la exhibición del museo. Recuerdo una ambulancia y las vigas de acero.
 
 <!-- foto -->
 
-<span id="brooklyn"></span>Terminamos cruzando el Puente de Brooklyn al atardecer, lento y con calma, con un buen contraste de colores en el cielo a esa hora. <span id="dumbo"></span>Al otro lado, en Dumbo, descansamos y nos quedamos contemplando la ciudad hasta que oscureció. Volvimos en metro.
+<span id="brooklyn"></span>Terminamos cruzando el Puente de Brooklyn al atardecer, lento y con calma, con el cielo en naranjas y celestes de distintas tonalidades. <span id="dumbo"></span>Al otro lado, en Dumbo, descansamos y nos quedamos contemplando la ciudad hasta que oscureció. Volvimos en metro.
 
 <!-- foto -->
 

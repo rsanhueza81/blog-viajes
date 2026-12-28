@@ -269,6 +269,32 @@ Sus viajes ya los hizo: trae fotos y recuerdos, no escribe en vivo.
    computador y la portada. Se publica solo cuando él da el ok explícito ("publica"). Si pide
    cambios, se corrige y se le muestra la maqueta de nuevo. Nunca publicar directo.
 
+## Redacción de los rincones (acordado, 28 dic 2026)
+
+Roberto encontró que el texto salía básico y vago. Aprobó el estilo de la corrección de Nueva York: al armar o corregir un
+rincón se escribe así.
+
+- Nada de adjetivos comodín solos: "muy lindo", "hermoso", "impresionante", "muy buen lugar", "buena energía", "un buen juego
+  de colores". Decir qué se veía, qué había o qué pasó. Si queda alguno, que sea porque él lo dijo y no hay más detalle.
+- Nombres en vez de genéricos: la obra, la sala, la escultura, el plato. "La persistencia de la memoria", no "el cuadro de
+  Dalí"; "el lago con el Bow Bridge", no "las zonas con agua".
+- Verbos con contenido en vez de "es", "hay" y "tiene" uno tras otro.
+- No repetir la misma comparación o muletilla más de dos veces por rincón (en Nueva York era "de película", cuatro veces), y
+  variar los arranques de frase.
+- Primera persona, no instrucciones al lector como en una guía ("estacionas, caminas y llegas"). Los consejos van como
+  experiencia propia.
+- Un mirador o un paisaje siempre dice qué se veía.
+- De dónde sale el detalle, en este orden: sus palabras, lo que se ve en sus fotos y sus páginas de museo. Nunca de memoria
+  ni de guías. Lo que salga de las fotos y no de sus palabras se le lista al mostrarle el texto, para que lo quite si no le
+  suena.
+- Si una frase solo dice que algo era lindo y no hay de dónde sacar más, se le pregunta qué veía, qué había o por qué le
+  gustó. En las preguntas por foto conviene pedirlo de entrada.
+- Antes de mostrarle el texto, contar los comodines ("muy", "buen/buena", "lindo/hermoso/bonito/bello", "hay") y bajarlos.
+  Referencia: Nueva York quedó con 2 "muy" y 1 "buen" en 1.400 palabras; antes tenía 7 y 8.
+- Las frases de las fichas de Ciudades en 3D salen del rincón: si cambia el texto del rincón, se actualizan también.
+- Los otros cuatro rincones publicados tienen el mismo problema (Queenstown y Glenorchy es el más flojo, y Costa Sur de
+  Islandia cae en tono de guía). Se corrigen cuando Roberto lo pida, de a uno y mostrándole el antes y el después.
+
 ## Reglas
 
 - El texto de los rincones es de Roberto: ordenar y corregir está bien, inventar experiencias no.
