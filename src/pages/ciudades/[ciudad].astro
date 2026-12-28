@@ -14,10 +14,12 @@ if (ciudad.ejemplo) throw new Error(`${ciudad.nombre}: es un ejemplo y no se pue
 
 const paradas = recorridoDe(ciudad).length;
 const descripcion = `${ciudad.nombre} en un mapa en 3D: ${paradas} lugares${ciudad.dias ? ` en ${ciudad.dias.length} días` : ''}, con fotos y la distancia entre uno y otro.`;
+// Solo para el resultado de Google.
+const descripcionBuscadores = `${ciudad.nombre} en un mapa en 3D: ${paradas} paradas${ciudad.dias ? ` en ${ciudad.dias.length} días` : ''}, con fotos de cada una y la distancia por las calles entre una y otra.`;
 const og = await imagenCompartir(portada);
 ---
 
-<Base tema="pizarra" titulo={`${ciudad.nombre} en 3D`} descripcion={descripcion} imagen={og}>
+<Base tema="pizarra" titulo={`${ciudad.nombre} en 3D`} descripcion={descripcion} descripcionBuscadores={descripcionBuscadores} imagen={og}>
   <!-- Abre de inmediato la conexión con el servidor del mapa: sus piezas se piden apenas carga la librería. -->
   <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
   <div class="contenedor">

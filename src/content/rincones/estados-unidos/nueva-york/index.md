@@ -4,6 +4,7 @@ fecha: 2019-04-07
 publicado: 2026-12-27
 viaje: estados-unidos
 resumen: Cinco días en Nueva York con el New York Pass, entre miradores de día y de noche, el Met, Central Park completo, Aladdin en Broadway y la despedida de Dwyane Wade en Brooklyn.
+descripcionBuscadores: "Cinco días en Nueva York con el New York Pass: miradores de día y de noche, el Met, Central Park completo, Aladdin en Broadway y un partido de la NBA."
 portada: ./portada.jpg
 portadaAlt: El Puente de Brooklyn y los edificios de Manhattan vistos desde la orilla de Dumbo, con una ola rompiendo en las piedras
 portadaLugar: Dumbo

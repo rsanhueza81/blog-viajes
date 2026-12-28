@@ -4,6 +4,7 @@ fecha: 2026-03-22
 publicado: 2026-12-06
 viaje: nueva-zelanda
 resumen: Tres días con base en Queenstown, entre el luge del cerro, el camino por el lago hasta Glenorchy, un atardecer en un vapor de 1912 y una lancha rápida por el cañón del Shotover.
+descripcionBuscadores: "Tres días con base en Queenstown: el luge del Skyline, el camino por el lago hasta Glenorchy, el vapor TSS Earnslaw al atardecer y el Shotover Jet."
 portada: ./portada.jpg
 portadaAlt: Queenstown y el lago Wakatipu al atardecer, vistos desde la góndola, con las montañas rojas al fondo
 portadaLugar: Skyline Queenstown

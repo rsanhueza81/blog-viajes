@@ -16,7 +16,7 @@ const { viaje, rincones } = Astro.props as { viaje: Viaje; rincones: RinconConVi
 const og = await imagenCompartir(rincones[rincones.length - 1].rincon.data.portada, rincones[rincones.length - 1].rincon.data.portadaRecorte);
 ---
 
-<Base tema="arena" imagen={og} titulo={viaje.data.titulo} descripcion={viaje.data.descripcion ?? `Rincones de ${viaje.data.titulo}`}>
+<Base tema="arena" imagen={og} titulo={viaje.data.titulo} descripcion={viaje.data.descripcion ?? `Rincones de ${viaje.data.titulo}`} descripcionBuscadores={viaje.data.descripcionBuscadores}>
   <div class="contenedor">
     <header class="cabeza">
       <h1 class="ancho">{viaje.data.titulo}</h1>

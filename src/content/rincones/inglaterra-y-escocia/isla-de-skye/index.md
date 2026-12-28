@@ -5,6 +5,7 @@ publicado: 2026-11-28
 viaje: inglaterra-y-escocia
 pais: Escocia
 resumen: Llegamos a Skye bajando desde Orcadas y la recorrimos en tres días, entre castillos, cascadas, agujas de roca, animales sueltos por los campos y el Fairy Glen, que es mágico.
+descripcionBuscadores: "Tres días por la Isla de Skye: Eilean Donan, el Old Man of Storr, Neist Point, las Fairy Pools, el Quiraing y el Fairy Glen, entre ovejas y vacas chasconas."
 portada: ./portada.jpg
 portadaAlt: Las agujas de roca del Old Man of Storr, con lagunas y el mar de fondo
 portadaLugar: Old Man of Storr

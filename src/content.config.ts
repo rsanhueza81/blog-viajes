@@ -12,6 +12,8 @@ const viajes = defineCollection({
     inicio: z.coerce.date(),
     fin: z.coerce.date().optional(),
     descripcion: z.string().optional(),
+    // Versión corta para el resultado de Google (hasta unos 155 caracteres). No se ve en el blog. Opcional.
+    descripcionBuscadores: z.string().optional(),
   }),
 });
 
@@ -29,6 +31,8 @@ const rincones = defineCollection({
       // Si el rincón está en otro país que el resto del viaje.
       pais: z.string().optional(),
       resumen: z.string(),
+      // Descripción para el resultado de Google (hasta unos 155 caracteres). No se ve en el blog ni al compartir. Opcional.
+      descripcionBuscadores: z.string().optional(),
       portada: image(),
       portadaAlt: z.string().default(''),
       // Lugar de la portada (nombre de uno de los `lugares`), opcional.

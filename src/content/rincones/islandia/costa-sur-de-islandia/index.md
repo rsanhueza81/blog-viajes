@@ -4,6 +4,7 @@ fecha: 2023-04-16
 publicado: 2026-11-22
 viaje: islandia
 resumen: Desde Reykjavík recorrimos en auto la costa sur de Islandia, entre cascadas, playas negras, glaciares y lagunas con hielo.
+descripcionBuscadores: "Tres días en auto desde Reykjavík por la costa sur de Islandia: Seljalandsfoss, Skógafoss, Reynisfjara, el glaciar Falljökull y la laguna Jökulsárlón."
 portada: ./portada.jpg
 portadaAlt: La cascada Seljalandsfoss cayendo desde un acantilado
 portadaLugar: Seljalandsfoss

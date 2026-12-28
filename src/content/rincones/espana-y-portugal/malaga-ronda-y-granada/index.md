@@ -5,6 +5,7 @@ publicado: 2026-12-19
 viaje: espana-y-portugal
 pais: España
 resumen: Cuatro días en Andalucía con base en Málaga, entre las pasarelas del Caminito del Rey, un día en Ronda, la Alhambra y un paseo en catamarán que no estaba en los planes.
+descripcionBuscadores: "Cuatro días en Andalucía con base en Málaga y en auto: las pasarelas del Caminito del Rey, el Puente Nuevo de Ronda y la Alhambra con el Generalife."
 portada: ./portada.jpg
 portadaAlt: El Patio de los Arrayanes de la Alhambra, con la Torre de Comares reflejada en el estanque
 portadaLugar: Palacios Nazaríes

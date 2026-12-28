@@ -53,6 +53,13 @@ bajo el título, van los años del primer al último viaje.
   una ficha JSON-LD de schema.org (`BlogPosting`) armada en la página del rincón, y la portada una
   de `Blog`. Cada rincón tiene `publicado` (el día en que salió en el blog) y cada foto un `alt`
   que describe lo que muestra; si falta el `alt`, se usa el `pie`.
+  `descripcionBuscadores` (prop de `Base.astro`, y campo optativo en rincones y viajes) es la descripción que
+  muestra Google bajo el resultado, de hasta unos 155 caracteres, con los nombres de lugares y obras que la gente
+  busca, sacados del texto de Roberto. No se ve en el blog ni al compartir: la vista previa de WhatsApp sigue
+  usando `resumen` o `descripcion`. Los títulos no se tocaron, porque el título de Google es el mismo de la
+  pestaña del navegador y Roberto no quiso cambiar nada visible (28 dic 2026).
+  Google Search Console: propiedad de dominio verificada el 28 dic 2026 con un registro TXT en Cloudflare
+  (no borrarlo), con el mapa del sitio enviado. Se ve con la cuenta personal de Roberto.
 - Vista previa al compartir links (WhatsApp, etc.): cada página lleva una imagen JPEG de 1200x630
   generada con `src/lib/compartir.ts` (en un rincón, su portada). Estadísticas de visitas: Cloudflare
   Web Analytics, con el token en `src/config.ts`.
@@ -193,6 +200,7 @@ pais: Islandia            # opcional; se muestra en cada rincón
 inicio: 2025-07-01
 fin: 2025-07-15           # opcional
 descripcion: Una línea sobre el viaje.   # opcional
+descripcionBuscadores: "Versión corta para Google, hasta unos 155 caracteres."   # opcional; no se ve en el blog
 ---
 ```
 
@@ -222,6 +230,7 @@ publicado: 2026-12-06             # día en que se publica en el blog
 viaje: islandia              # id del archivo en src/content/viajes
 pais: Islandia                    # opcional, solo si es distinto al del viaje
 resumen: Una o dos frases para buscadores y redes.
+descripcionBuscadores: "Hasta unos 155 caracteres, con los lugares que la gente busca"   # opcional; solo para Google
 portada: ./portada.jpg
 portadaAlt: Descripción breve de la foto principal
 portadaLugar: Seljalandsfoss      # opcional, uno de los nombres de `lugares`

@@ -10,6 +10,9 @@ import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-norma
 interface Props {
   titulo?: string;
   descripcion?: string;
+  // Descripción solo para el resultado de Google (meta description). No se ve en la página ni al compartir:
+  // la vista previa de WhatsApp y otras redes sigue usando `descripcion`.
+  descripcionBuscadores?: string;
   imagen?: ImagenCompartir;
   // 'pizarra' (oscuro, portada) o 'arena' (claro, rincones y viajes)
   tema?: 'pizarra' | 'arena';
@@ -21,7 +24,7 @@ interface Props {
   oculta?: boolean;
 }
 
-const { titulo, descripcion = SITIO.bajada, imagen, tema = 'pizarra', tipo = 'website', datos, oculta = false } = Astro.props;
+const { titulo, descripcion = SITIO.bajada, descripcionBuscadores, imagen, tema = 'pizarra', tipo = 'website', datos, oculta = false } = Astro.props;
 const tituloPagina = titulo ? `${titulo} | ${SITIO.titulo}` : `${SITIO.titulo}: ${SITIO.bajada}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const ruta = Astro.url.pathname;
@@ -46,7 +49,7 @@ const versionIcono = '2';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <title>{tituloPagina}</title>
-    <meta name="description" content={descripcion} />
+    <meta name="description" content={descripcionBuscadores ?? descripcion} />
     {oculta && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonica} />
     <link rel="icon" href={`${base}/favicon.ico?v=${versionIcono}`} sizes="48x48" />
