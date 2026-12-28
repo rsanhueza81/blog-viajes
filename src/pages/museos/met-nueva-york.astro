@@ -18,17 +18,13 @@ const obras = (lista: string[][]) => lista.map(([n, titulo, autor, dato]) => ({ 
 const rincon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/estados-unidos/nueva-york/`;
 
 const egipto = obras([
-  ['02', 'Tumba de Perneb', '', 'Arte egipcio'],
   ['05', 'Momia y ataúd de Tasheriteniset', '', '332–30 a. C.'],
   ['03', 'Estatua de la diosa Sejmet', '', 'Reinado de Amenhotep III, hacia 1390–1352 a. C.'],
-  ['04', 'Libro de los Muertos del sacerdote Imhotep', '', 'Hacia 332–200 a. C.'],
   ['06', 'Sarcófago de Harkhebit', '', '595–526 a. C.'],
 ]);
 const vanGogh = obras([
   ['13', 'Autorretrato con sombrero de paja', 'Vincent van Gogh', '1887'],
-  ['14', 'La arlesiana: Madame Joseph-Michel Ginoux', 'Vincent van Gogh', '1888–89'],
   ['15', 'Adelfas', 'Vincent van Gogh', '1888'],
-  ['16', 'Lirios', 'Vincent van Gogh', '1890'],
 ]);
 const lehman = obras([
   ['21', 'Cristo con la cruz a cuestas', 'El Greco', 'Hacia 1577–87'],
@@ -36,9 +32,7 @@ const lehman = obras([
   ['22', 'Olivos en Collioure', 'Henri Matisse', '1906'],
 ]);
 const otras = obras([
-  ['12', 'Los burgueses de Calais', 'Auguste Rodin', 'Modelado en 1884–95, fundido en 1985'],
   ['18', 'Castillo junto a un río', 'Jan van Goyen', '1647'],
-  ['17', 'Joven arquero', 'Atribuido a Miguel Ángel', 'Hacia 1490'],
   ['10', 'Carcaj y flechas', 'Arte apache', 'Hacia 1875'],
 ]);
 
@@ -52,7 +46,7 @@ const og = await imagenCompartir(foto('08'), 'center');
     <h1 class="titular ancho">Met</h1>
     <div class="prosa prosa--inicio intro">
       <p>
-        Al Museo Metropolitano de Arte le dedicamos cuatro horas y no es suficiente. Lo que más nos gustó fue Egipto, que es muy completo. También Grecia, y a mí en lo personal las pinturas. Nos entretuvimos tanto al inicio que terminamos corriendo.
+        Al Museo Metropolitano de Arte le dedicamos cuatro horas y no es suficiente. Lo que más nos gustó fue Egipto, con el Templo de Dendur y la tumba de Perneb. También Grecia, y a mí en lo personal las pinturas. Nos entretuvimos tanto al inicio que terminamos corriendo.
       </p>
     </div>
     <figure class="vista">
@@ -89,9 +83,12 @@ const og = await imagenCompartir(foto('08'), 'center');
       </figure>
       <div class="prosa">
         <h3 class="semiancho">Templo de Dendur</h3>
-        <p class="dato">Arte egipcio</p>
+        <p class="dato">Época romana, reinado de Augusto</p>
         <p>
-          Un templo egipcio completo dentro del museo, rodeado de agua y frente a un muro entero de ventanales. El gobierno de Egipto se lo regaló al pueblo de Estados Unidos.
+          Un templo egipcio completo dentro del museo, rodeado de agua y frente a un muro entero de ventanales. La sala es imponente: el mejor espacio abierto dedicado a Egipto que he visto en un museo.
+        </p>
+        <p>
+          Lo mandó a construir el emperador Augusto hace unos dos mil años, a orillas del Nilo. En 1963 lo desarmaron para que no quedara bajo el agua de la represa de Asuán, y dos años después Egipto se lo regaló a Estados Unidos por su ayuda para salvar esos monumentos. En el Met se inauguró en 1978.
         </p>
         <p>
           Las dos estatuas sentadas de la foto están a la orilla del estanque, mirando hacia el templo.
@@ -100,6 +97,21 @@ const og = await imagenCompartir(foto('08'), 'center');
     </div>
     <div class="destacada destacada--inversa">
       <figure>
+        <Image src={foto('02')} alt="La fachada de la tumba de Perneb, con figuras pintadas a los lados de la entrada" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Tumba de Perneb</h3>
+        <p class="dato">Imperio Antiguo, hacia 2381–2323 a. C.</p>
+        <p>
+          Es una tumba de verdad, traída desde Saqqara. Perneb fue administrador del palacio hace más de 4.300 años. El museo le compró la fachada y la capilla al gobierno egipcio en 1913, y desde 1916 está armada a la entrada de las salas de Egipto.
+        </p>
+        <p>
+          Entramos a la capilla: las figuras pintadas de las paredes estaban muy bien conservadas, todavía con color.
+        </p>
+      </div>
+    </div>
+    <div class="destacada">
+      <figure>
         <Image src={foto('07')} alt="Estatua arrodillada de Hatshepsut" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
       </figure>
       <div class="prosa">
@@ -107,6 +119,21 @@ const og = await imagenCompartir(foto('08'), 'center');
         <p class="dato">Imperio Nuevo, hacia 1473–1458 a. C.</p>
         <p>
           Hatshepsut fue una mujer faraón, y aquí aparece como el rey ideal de Egipto: un hombre joven, con el tocado nemes y la barba postiza. Es una de las estatuas más grandes que el tamaño natural que flanqueaban el camino de procesión de su templo en Deir el-Bahari.
+        </p>
+      </div>
+    </div>
+    <div class="destacada destacada--inversa">
+      <figure>
+        <Image src={foto('04')} alt="Una sección del Libro de los Muertos de Imhotep, con columnas de jeroglíficos y figuras dibujadas en tinta" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Libro de los Muertos del sacerdote Imhotep</h3>
+        <p class="dato">Hacia 332–200 a. C.</p>
+        <p>
+          Un papiro de más de veinte metros, que ocupa dos salas a lo largo. Lo escribieron para Imhotep, un sacerdote del dios Horus, y su ataúd apareció en 1913 en el cementerio de Meir.
+        </p>
+        <p>
+          La escena donde más gente se detiene es la del peso del corazón: Imhotep se presenta ante Osiris, y ahí se decide si pasa a la vida eterna o muere para siempre. La de la foto es otra de las secciones, con columnas de jeroglíficos y figuras dibujadas en tinta.
         </p>
       </div>
     </div>
@@ -125,8 +152,38 @@ const og = await imagenCompartir(foto('08'), 'center');
     <h2 class="seccion semiancho">Van Gogh</h2>
     <div class="prosa intro">
       <p>
-        Después de La noche estrellada del MoMA, aquí hay cuatro más. El autorretrato lo pintó en París en el verano de 1887, en el reverso de un estudio anterior de una campesina.
+        Después de La noche estrellada del MoMA, aquí vimos cuatro más. El autorretrato lo pintó en París en el verano de 1887, en el reverso de un estudio anterior de una campesina.
       </p>
+    </div>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('16')} alt="Lirios, de Vincent van Gogh" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Lirios</h3>
+        <p class="dato">Vincent van Gogh · 1890</p>
+        <p>
+          El fondo que hoy se ve blanco era rosado: Van Gogh buscaba un efecto suave entre rosados, verdes y violetas, pero los rojos que usó se fueron apagando con el tiempo.
+        </p>
+        <p>
+          Los pintó en mayo de 1890, justo antes de dejar el asilo de Saint-Rémy, junto con otros tres ramos.
+        </p>
+      </div>
+    </div>
+    <div class="destacada destacada--inversa">
+      <figure>
+        <Image src={foto('14')} alt="La arlesiana: Madame Joseph-Michel Ginoux, de Vincent van Gogh" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">La arlesiana: Madame Joseph-Michel Ginoux</h3>
+        <p class="dato">Vincent van Gogh · 1888–89</p>
+        <p>
+          Es Marie Ginoux, la dueña del Café de la Gare de Arles, con el traje típico de la zona, apoyada en una mesa con libros sobre un fondo amarillo.
+        </p>
+        <p>
+          Van Gogh la pintó dos veces. La primera versión, que según él le tomó una hora, está en el Museo de Orsay, en París; esta es la segunda.
+        </p>
+      </div>
     </div>
     <div class="obras">
       {vanGogh.map((o) => (
@@ -179,6 +236,36 @@ const og = await imagenCompartir(foto('08'), 'center');
       <Image src={foto('09')} alt="Un salón de época con sillones rojos, chimenea blanca, espejo y lámpara de araña, en el Met" widths={[500, 900, 1400]} sizes="(max-width: 64rem) 100vw, 60rem" loading="lazy" />
       <figcaption>El salón neorrenacentista: viene de una mansión de Meriden, Connecticut, construida entre 1868 y 1870.</figcaption>
     </figure>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('12')} alt="Los burgueses de Calais, de Auguste Rodin: seis figuras de bronce de pie" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Los burgueses de Calais</h3>
+        <p class="dato">Auguste Rodin · Modelado en 1884–95, fundido en 1985</p>
+        <p>
+          No conocía la historia cuando les saqué la foto. Son seis vecinos principales de Calais que en 1347, con la ciudad sitiada, se entregaron como rehenes al rey de Inglaterra para que levantara el cerco.
+        </p>
+        <p>
+          Rodin les hizo las manos, las cabezas y los pies más grandes de lo normal y, aunque van juntos, cada uno parece estar solo.
+        </p>
+      </div>
+    </div>
+    <div class="destacada destacada--inversa">
+      <figure>
+        <Image src={foto('17')} alt="Cupido, escultura de mármol de Miguel Ángel, sin brazos, en una sala del Met" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Cupido</h3>
+        <p class="dato">Miguel Ángel · Hacia 1490</p>
+        <p>
+          Allá nos contaron que era de Miguel Ángel; no sabíamos que estaba en el museo. Es un joven de mármol al que le faltan los brazos y parte de las piernas, y que antes se conocía como el Joven arquero.
+        </p>
+        <p>
+          Estuvo décadas sobre una fuente en una mansión de la Quinta Avenida, hoy oficina cultural de la embajada de Francia, sin que nadie lo tuviera por un Miguel Ángel. El Estado francés se lo presta al Met desde 2009.
+        </p>
+      </div>
+    </div>
     <div class="obras">
       {otras.map((o) => (
         <figure class="obra">
