@@ -75,8 +75,9 @@ bajo el título, van los años del primer al último viaje.
   profundizar más que en el rincón. La lista está en `src/pages/museos/index.astro` y cada museo es
   una página propia en esa carpeta (primer caso: `museo-picasso-malaga.astro`), con una descripción,
   cómo llegar con coordenadas, unas pocas obras destacadas con texto y una grilla con el resto. Sus
-  fotos van en `src/assets/museos/<id>/`, recortadas al interior del cuadro (sin marco) y preparadas
-  con `--sin-marca`, porque son obras de otros. Para agregar un museo: crear su página, sumarlo a la
+  fotos van en `src/assets/museos/<id>/`. Los cuadros van recortados al interior (sin marco) y preparados
+  con `--sin-marca`, porque son obras de otros; las esculturas, los objetos en su sala y las vistas llevan
+  la marca de Roberto. Para agregar un museo: crear su página, sumarlo a la
   lista del índice y a `src/pages/sitemap.xml.ts`. Los nombres y fechas de las obras salen de las
   cartelas fotografiadas o de la web del museo, nunca de memoria.
 - Sección **Ciudades en 3D** (así se llama en el menú y en el título de su página; va entre Museos y Sobre mí; publicada el 27 dic
@@ -196,8 +197,11 @@ descripcion: Una línea sobre el viaje.   # opcional
    Endereza, achica a 2400 px y borra los metadatos, incluida la ubicación GPS.
    También les pone la marca de autor: un cerro con sol y las iniciales RST, chica, en la esquina
    inferior derecha (`scripts/marca.mjs`). El color sale solo: blanca con sombra, o gris oscuro si esa
-   esquina de la foto es muy clara. Con `--sin-marca` no la pone: usarlo en fotos de obras de otros
-   (ej. los cuadros del Museo Picasso). Las fotos publicadas antes de la marca se marcaron con
+   esquina de la foto es muy clara. Con `--sin-marca` no la pone: usarlo solo en cuadros y otras obras
+   planas recortadas al interior (ej. los cuadros del Museo Picasso), donde la marca caería sobre la obra y
+   se leería como firmarla. Las esculturas y los objetos fotografiados en su sala (ej. la tumba de Perneb, el
+   Fiat 500 del MoMA) y las vistas de salas, fachadas y jardines sí llevan la marca: el encuadre es de
+   Roberto (acordado el 28 dic 2026; él notó que en museos casi ninguna foto la tenía). Las fotos publicadas antes de la marca se marcaron con
    `scripts/marcar-publicadas.mjs`, que anota las ya marcadas en `scripts/marca/marcadas.json`.
    El repo es público, así que esto no es opcional.
    Si vienen en HEIC (iPhone), sharp no las lee: convertirlas antes a JPEG con
