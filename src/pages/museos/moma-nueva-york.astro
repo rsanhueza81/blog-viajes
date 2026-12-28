@@ -19,15 +19,12 @@ const rincon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/estados-unidos/nu
 
 const coleccion = obras([
   ['02', 'La tormenta', 'Edvard Munch', '1893'],
-  ['03', 'Las señoritas de Avignon', 'Pablo Picasso', 'París, junio-julio de 1907'],
   ['05', 'La danza (I)', 'Henri Matisse', 'París, comienzos de 1909'],
   ['04', 'Hombre con guitarra', 'Georges Braque', 'Céret, verano de 1911 a comienzos de 1912'],
   ['10', 'Persona lanzando una piedra a un pájaro', 'Joan Miró', 'Montroig, 1926'],
   ['11', 'Interior holandés (I)', 'Joan Miró', 'Montroig, julio-diciembre de 1928'],
   ['12', 'Naturaleza muerta con zapato viejo', 'Joan Miró', 'París, 1937'],
   ['06', 'Fulang-Chang y yo', 'Frida Kahlo', '1937'],
-  ['09', 'El mundo de Cristina', 'Andrew Wyeth', '1948'],
-  ['08', 'One: Number 31, 1950', 'Jackson Pollock', '1950'],
 ]);
 
 const mapa = urlGoogleMaps(40.7614, -73.9776);
@@ -100,6 +97,54 @@ const og = await imagenCompartir(foto('15'), 'center');
     </div>
 
     <h2 class="seccion semiancho">La colección</h2>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('03')} alt="Las señoritas de Avignon, de Pablo Picasso" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">Las señoritas de Avignon</h3>
+        <p class="dato">Pablo Picasso · París, junio-julio de 1907</p>
+        <p>
+          Es un cuadro hipnótico, y no sabía que era tan grande: casi dos metros y medio por lado. Son cinco mujeres desnudas armadas con planos quebrados, y las dos de la derecha tienen la cara como una máscara.
+        </p>
+        <p>
+          Picasso lo pintó a los 25 años. Cuentan que impactó a los primeros que lo vieron en su taller de París, y pasaron casi nueve años antes de que lo mostrara en público. El título alude a las prostitutas de un barrio de Barcelona.
+        </p>
+        <p>
+          Más de Picasso en la página del <a href={url('museos/museo-picasso-malaga')}>Museo Picasso Málaga</a>.
+        </p>
+      </div>
+    </div>
+    <div class="destacada destacada--inversa">
+      <figure>
+        <Image src={foto('09')} alt="El mundo de Cristina, de Andrew Wyeth" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">El mundo de Cristina</h3>
+        <p class="dato">Andrew Wyeth · 1948</p>
+        <p>
+          Aparece en Oblivion, la película, y creo que no por casualidad: habla de nostalgia, de soledad, de perseverancia y del deseo de volver a casa, que son justo sus grandes temas.
+        </p>
+        <p>
+          La mujer existió. Christina Olson era vecina del pintor en Maine y no podía caminar por una enfermedad muscular; no quiso usar silla de ruedas y se movía arrastrándose con los brazos. Wyeth la vio un día desde su ventana, cruzando el campo, y de ahí salió el cuadro. Arriba de la loma, a lo lejos, se ve su casa.
+        </p>
+      </div>
+    </div>
+    <div class="destacada">
+      <figure>
+        <Image src={foto('08')} alt="One: Number 31, 1950, de Jackson Pollock" widths={[500, 800, 1100]} sizes="(max-width: 48rem) 100vw, 30rem" loading="lazy" />
+      </figure>
+      <div class="prosa">
+        <h3 class="semiancho">One: Number 31, 1950</h3>
+        <p class="dato">Jackson Pollock · 1950</p>
+        <p>
+          Quería ver un Pollock en persona: siempre me había llamado la atención, y nos gustó de verdad. Esa locura de trazos inquieta y, al mismo tiempo, lo deja a uno pegado al cuadro.
+        </p>
+        <p>
+          Mide más de cinco metros de ancho. Pollock ponía la tela en el suelo y se movía alrededor, chorreando y lanzando la pintura desde arriba. Es uno de los tres cuadros del tamaño de una pared que hizo en 1950.
+        </p>
+      </div>
+    </div>
     <div class="obras">
       {coleccion.map((o) => (
         <figure class="obra">
