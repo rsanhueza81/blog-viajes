@@ -64,6 +64,14 @@ bajo el título, van los años del primer al último viaje.
   las páginas menos la portada; ficha de artículo en las páginas de museo (con el museo como tema) y de viaje; ficha
   de perfil en Sobre mí. Una página nueva de museo o sección lleva sus `migas`. No se agregaron TouristAttraction,
   TouristTrip ni Museum como ficha principal: Google no los usa para resultados enriquecidos.
+- Pinterest (28 dic 2026): cuenta de empresa "Rincones de Roberto" (la cuenta personal de Roberto, convertida), con
+  rinconesderoberto.cl reclamado por la etiqueta `p:domain_verify` de `Base.astro` (no sacarla). Pinterest crea los pines
+  solo desde los canales RSS (`src/lib/rss.ts`): uno general en `/rss.xml` y uno por viaje en `/viajes/<viaje>/rss.xml`,
+  cada uno conectado a un tablero con el nombre del viaje (Configuración › Crear Pines en lote). Cada rincón entra con su
+  portada y todas sus fotos, en JPEG de 1400 px, con el nombre, `descripcionBuscadores` y el enlace al rincón. Las fotos de
+  obras de otros autores (cuadros) llevan `obra: true` en `fotos` y quedan fuera del canal; en el blog no cambia nada.
+  Un rincón nuevo de un viaje que ya existe entra solo. Un viaje nuevo necesita su tablero y conectar su canal en
+  Pinterest: ofrecérselo a Roberto al publicar.
 - Vista previa al compartir links (WhatsApp, etc.): cada página lleva una imagen JPEG de 1200x630
   generada con `src/lib/compartir.ts` (en un rincón, su portada). Estadísticas de visitas: Cloudflare
   Web Analytics, con el token en `src/config.ts`.
