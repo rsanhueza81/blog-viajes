@@ -58,6 +58,8 @@ const rincones = defineCollection({
             alt: z.string().optional(),
             // Nombre de uno de los `lugares`, opcional.
             lugar: z.string().optional(),
+            // Foto de una obra de otro autor, como un cuadro: queda fuera del canal RSS y de Pinterest. No cambia nada en el blog.
+            obra: z.boolean().default(false),
           })
         )
         .default([]),

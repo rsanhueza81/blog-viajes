@@ -86,9 +86,11 @@ fotos:
   - src: ./20-museo-picasso-1.jpg
     alt: "Un cuadro cubista de Picasso en tonos grises y verdes, con marco dorado, en el Museo Picasso Málaga"
     lugar: Museo Picasso Málaga
+    obra: true
   - src: ./21-museo-picasso-2.jpg
     alt: "Un cuadro de Picasso de una figura en un sillón rojo a rayas, en el Museo Picasso Málaga"
     lugar: Museo Picasso Málaga
+    obra: true
     pie: Dos obras de Pablo Picasso en el Museo Picasso Málaga.
   - src: ./02-catamaran.jpg
     alt: "La cubierta de un catamarán navegando por la bahía de Málaga, con la costa al fondo"

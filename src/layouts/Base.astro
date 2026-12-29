@@ -55,6 +55,9 @@ const versionIcono = '2';
     <meta name="description" content={descripcionBuscadores ?? descripcion} />
     {oculta && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonica} />
+    <link rel="alternate" type="application/rss+xml" title="Rincones de Roberto" href={url('rss.xml').replace(/\/$/, '')} />
+    {/* Verificación del sitio en Pinterest. No se ve. */}
+    <meta name="p:domain_verify" content="c2a0a9516ae351ddca374babc87c7fdc" />
     <link rel="icon" href={`${base}/favicon.ico?v=${versionIcono}`} sizes="48x48" />
     <link rel="icon" href={`${base}/marca/favicon-32.png?v=${versionIcono}`} type="image/png" sizes="32x32" />
     <link rel="icon" href={`${base}/marca/favicon-64.png?v=${versionIcono}`} type="image/png" sizes="64x64" />
