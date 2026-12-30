@@ -2,6 +2,7 @@
 // Formulario para recibir un correo cuando se publica un rincón nuevo.
 // Los correos los guarda y los envía Buttondown; el blog no guarda nada.
 import { SITIO } from '../config';
+import { url } from '../lib/datos';
 const accion = SITIO.suscripcion ? `https://buttondown.com/api/emails/embed-subscribe/${SITIO.suscripcion}` : '';
 ---
 
@@ -11,7 +12,7 @@ const accion = SITIO.suscripcion ? `https://buttondown.com/api/emails/embed-subs
       <div class="contenedor suscribir__fila">
         <div>
           <h2 id="t-suscribir" class="semiancho">Avísame cuando haya un rincón nuevo</h2>
-          <p>Un correo por cada rincón que publico. Nada más.</p>
+          <p>Un correo por cada rincón que publico. Nada más. <a href={url('privacidad')}>Privacidad</a></p>
         </div>
         <form action={accion} method="post" target="_blank">
           <label class="oculto" for="correo-suscribir">Tu correo</label>

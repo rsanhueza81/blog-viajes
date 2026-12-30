@@ -26,6 +26,7 @@ export const GET: APIRoute = async ({ site }) => {
     { ruta: url('ciudades') },
     ...ciudades.map(({ ciudad }) => ({ ruta: url(ciudad.mapa) })),
     { ruta: url('sobre-mi') },
+    { ruta: url('privacidad') },
   ];
 
   const cuerpo = paginas

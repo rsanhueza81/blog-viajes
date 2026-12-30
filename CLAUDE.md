@@ -86,6 +86,8 @@ bajo el título, van los años del primer al último viaje.
   formulario (`#suscribir`). La franja cabe en una línea desde 320 px: si se cambia el texto, medirlo en
   320, 360 y 390 px. En la franja y la banda el texto va en `--texto-cuerpo` y `--texto`, no en
   `--texto-suave` ni `--acento`: sobre `--fondo-2`, en Arena, esos dos no alcanzan el contraste mínimo.
+- **Privacidad y contacto** (`src/pages/privacidad.astro`, 30 dic 2026): enlazada en el pie y junto al formulario. Si se agrega
+  o cambia un servicio que reciba datos de los lectores (correo, estadísticas, mapas), actualizar su texto y su fecha.
 - Logo "Rincones de Roberto": en `public/marca/`, en WebP. En la cabecera va solo el dibujo, sin
   círculo ni letras, al lado del nombre (`cabecera-pizarra.webp` y `cabecera-arena.webp`); en el pie
   va el logo completo, grande y al centro (`logo-pizarra.webp` y `logo-arena.webp`). Todo en

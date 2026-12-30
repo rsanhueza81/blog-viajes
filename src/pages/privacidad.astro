@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { imagenCompartir } from '../lib/compartir';
+import { rinconesPublicados } from '../lib/datos';
+
+const correo = 'r.sanhueza.tri@gmail.com';
+const rincones = await rinconesPublicados();
+const og = rincones[0] ? await imagenCompartir(rincones[0].rincon.data.portada, rincones[0].rincon.data.portadaRecorte) : undefined;
+---
+
+<Base imagen={og} titulo="Privacidad y contacto" descripcion="Qué datos pasan por este blog, para qué los uso y cómo escribirme." migas={[{ nombre: 'Privacidad y contacto', ruta: Astro.url.pathname }]}>
+  <div class="contenedor">
+    <h1 class="titular ancho">Privacidad y contacto</h1>
+    <div class="prosa prosa--inicio">
+      <p>Rincones es mi blog personal de viajes. No vendo nada, no tengo publicidad y no me interesa seguirte por internet. Igual te cuento qué datos pasan por aquí y para qué.</p>
+
+      <h2>Si te suscribes</h2>
+      <p>Te pido solo tu correo, y lo uso para avisarte cuando publico un rincón nuevo. Nada más. No lo vendo ni se lo entrego a nadie para que te mande publicidad.</p>
+      <p>La lista la administro con un servicio externo de envío de correos, que guarda los datos en Estados Unidos y puede registrar datos técnicos, como tu dirección IP o la fecha en que te suscribiste.</p>
+      <p>Puedes salirte cuando quieras con el enlace que viene al final de cada correo. Si prefieres, escríbeme y te borro yo.</p>
+
+      <h2>Si solo vienes a leer</h2>
+      <p>Uso una herramienta de estadísticas para saber cuántas visitas tiene cada página. No usa cookies para medir las visitas ni me dice quién eres.</p>
+      <p>Los mapas se cargan desde servicios externos (OpenStreetMap y OpenFreeMap), que reciben tu dirección IP para poder mostrártelos.</p>
+
+      <h2>Enlaces a otros sitios</h2>
+      <p>En los rincones enlazo restaurantes, parques, mapas y otros lugares que recomiendo. Cada sitio tiene sus propias reglas de privacidad.</p>
+
+      <h2>Tus datos son tuyos</h2>
+      <p>Puedes preguntarme qué datos tuyos tengo, pedirme que los corrija o los borre, u oponerte a que los use. Me escribes y lo resuelvo.</p>
+
+      <h2>Fotos y textos</h2>
+      <p>Los relatos son míos y las fotos son de Daniela y mías. Si quieres usar alguna, pregúntame antes. Y si apareces en una foto y prefieres no estar, avísame y la saco.</p>
+
+      <h2 id="contacto">Contacto</h2>
+      <p>Para cualquier cosa, incluso para contarme de un rincón que debería conocer, escríbeme a <a href={`mailto:${correo}`}>{correo}</a>.</p>
+      <p>Roberto Sanhueza<br />Santiago de Chile</p>
+      <p class="fecha">Última actualización: 30 de diciembre de 2026</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .titular {
+    margin: 3.5rem 0 3rem;
+    font-size: clamp(2.5rem, 7vw, 6.5rem);
+    line-height: 0.92;
+  }
+  .prosa a {
+    overflow-wrap: anywhere;
+  }
+  .fecha {
+    font-size: 1rem;
+    color: var(--texto-suave);
+  }
+</style>
